@@ -80,6 +80,7 @@ import { initCourseBoard, openCourses, renderCourses, openCourse, openCourseModu
          openReceiveCourse, receiveStep, receiveCourseFile, previewReceivedCourse,
          confirmReceivedCourse, loadStarterCourse, findReadingForIdea, copyReadingPrompt,
          copyDraftingPrompt, showDraftingPrompt,
+         saveCourseArtifact,
          COURSE_CAT_IDS, shelfMatches, syllabusOwned } from './course-board.js';
 /* main.js opens rooms through this file, never through the panel modules. */
 export { openCourses };
@@ -843,6 +844,15 @@ function renderChatQuickActions(d){
        again. The calendar is for appointments; this is for what you actually
        sat down to do. */
     html+=`<button class="btn ghost" onclick="openDailyTasks()">📋 Today's tasks</button>`;
+    /* ★ THE OTHER HALF OF WHAT HE KEEPS. He has held the visitor's TIME since
+       he was built and knew nothing about their WORK — asking him "where am I?"
+       got an invitation to describe it, which is the machine asking the person
+       for what is already in the save. butlerCourseRead() fixed the grounding;
+       this is the one press that uses it, and it is only offered when there is
+       actually a course to be on. */
+    if((data.courses||[]).some(c=>c && !c.archived && (c.steps||[]).length)){
+      html+=`<button class="btn ghost" onclick="askSebastianWhereIAm()">📋 Where am I on the board?</button>`;
+    }
     if(hasReply) html+=`<button class="btn ghost" id="sebPlanBtn" onclick="sendSebastianPlanToToday()">📋 Send this plan to today</button>`;
   }
   /* THE RECEIPT. What was searched and what came back, including nothing, and
@@ -1061,6 +1071,16 @@ function noteSearchReceipt(d){
       ${r.hits.length ? '' : 'Nothing you have written matches, which is a real answer.'}
       ${offer}
     </div>`;
+}
+/* ★ "WHERE AM I ON THE BOARD?" — one press, and the press IS the ask.
+   It sends the visitor's question rather than filling the box for them,
+   because a button that types into an input and waits is a button that did
+   half a thing. Nothing is written and nothing moves; the answer arrives in
+   the conversation they are already in. */
+export function askSebastianWhereIAm(){
+  const d=state.dialog;
+  if(!d||!d.chat) return;
+  sendChatMessage('Where am I on the course board right now, and what is the next concrete thing to do?');
 }
 export function sendCurrentChatMessage(){
   const input=document.getElementById('chatInput');
@@ -14463,7 +14483,7 @@ Object.assign(window, {
   forgetMemoryItem, forgetAllMemory,
   openLocalAIPanel, renderLocalAIPanel,
   openStorage, copyStorageCommand, setBookCap,
-  closeDialog, sendCurrentChatMessage, toggleChatSpeak, skipChatTyping, toggleRevealPause, minimizeChat, restoreChat,
+  closeDialog, sendCurrentChatMessage, askSebastianWhereIAm, toggleChatSpeak, skipChatTyping, toggleRevealPause, minimizeChat, restoreChat,
   openBadges, openRecordsHall, recordOpen, openIndex, setIndexCategory, setIndexSearch, clearIndexSearch, openIndexItem,
   openCatalog, catalogOpen,
   openCalendar, calShiftMonth, calSelectDay, calBackToMonth, addCalendarEvent, removeCalendarEvent,
@@ -14532,7 +14552,7 @@ Object.assign(window, {
   sidxUseTidyTitle, sidxShowFilenames, openTitleTidy,
   openShelf, openCourses, // both reachable from inline onclicks — see the guard in test/smoke.mjs
   checkMyMachine, copyPullCommand, checkOllama, repairBookAuthors, clearNeedsSort,
-  openBookIntake, termSubmit, termQuick, openTheDay, currentDayItems,
+  openBookIntake, termSubmit, termQuick, openTheDay, currentDayItems, saveCourseArtifact,
   openStandUp, standUpAnswer, standUpItem, endStandUp,
   openReport, copyReport, saveReport, reportText,
   markNoteSeen,

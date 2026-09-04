@@ -6612,9 +6612,28 @@ for (const d of SEED_LIBRARY) {
      A field stored and never shown is this project's oldest bug (groundingFor()
      had no caller for weeks while two documents said it was load-bearing).
      Check the STATEMENT, not the word. --- */
-  if (!/\$\{courseProse\(s\.body\)\}/.test(ovC)) {
-    fail('overlays.js: the Course Board detail view does not render a step body through courseProse(). '
-       + 'The Board can store a full module and show a bare heading — stored but invisible.');
+  /* ⚠ THE SHAPE CHANGED ON 2026-09-04 and the property did not. This used to
+     look for `${courseProse(s.body)}` — the whole module as one wall. The room
+     renders `intro` and then each part, so the check is now: the open module
+     goes through moduleRoom(), and moduleRoom() paints through courseProse().
+
+     ⚠ AND IT MUST NOT PAINT s.body AS WELL. That is the other half, and it is
+     the more expensive one: intro plus parts plus the raw body is every
+     paragraph on screen TWICE, which is a bug this project has shipped once
+     and found only by looking at a picture. The reconstruction guard over the
+     real course file holds the pieces add up; this holds that the raw body is
+     not also printed beside them. */
+  if (!/\$\{moduleRoom\(s, c, i\)\}/.test(ovC)) {
+    fail('the Course Board detail view no longer renders the open module through moduleRoom(). '
+       + 'A module would show as a bare heading — stored but invisible.');
+  }
+  if (!/function moduleRoom[\s\S]{0,1800}?courseProse\(/.test(ovC)) {
+    fail('moduleRoom() does not paint through courseProse(), so a module\'s paragraphs would render as '
+       + 'one run-on block with the newlines swallowed.');
+  }
+  if (/\$\{courseProse\(s\.body\)\}/.test(ovC)) {
+    fail('the Course Board renders courseProse(s.body) AND the split parts — that is every paragraph of '
+       + 'the module on screen twice. The room paints intro + parts, never the raw body as well.');
   }
   if (!/c\.intro\?[\s\S]{0,400}courseProse\(c\.intro\)/.test(ovC)) {
     fail('overlays.js: the course intro is stored and never rendered. The opening intention is required '
@@ -7242,6 +7261,63 @@ for (const d of SEED_LIBRARY) {
       }
       if (!/three sentences/.test(rp.practice || '')) {
         fail('moduleParts() dropped the last line of a real multi-line practice');
+      }
+      /* ★ THE SPLIT RECONSTRUCTS THE WHOLE MODULE (2026-09-04). The Course
+         Board renders `intro` and then the parts in `order`, and NEVER the raw
+         body as well — printing both is how the same paragraph ended up on
+         screen twice on 2026-08-15, found only by looking at a picture.
+
+         So the renderer is only honest if the pieces add back up to the whole.
+         Everything except the `**Label:**` markers themselves must survive,
+         because the room supplies those headings itself. Against the REAL
+         course file: a tidy fixture is exactly what hid the truncation bug
+         this same block was written for. */
+      const LABEL_RE = /\*\*[A-Z][^*\n]*:\*\*/g;
+      const norm = t => String(t).replace(LABEL_RE, ' ').replace(/\s+/g, ' ').trim();
+      for (const [i, s] of ((CF2.parseCourse(realMd, { user: 'user 1' }).lesson || {}).steps || []).entries()) {
+        const p = CF2.moduleParts(s.body);
+        const rebuilt = [p.intro, ...p.order.map(k => p[k])].filter(Boolean).join('\n');
+        if (norm(rebuilt) !== norm(s.body)) {
+          const a = norm(rebuilt).length, b = norm(s.body).length;
+          fail(`moduleParts(): module ${i + 1} of the real Junior EE course does not survive the split — `
+             + (a === b
+                 ? `same length (${a}), different text, so the pieces have been REORDERED or swapped rather `
+                   + `than lost.`
+                 : a < b ? `intro + parts is ${a} characters against the body's ${b}, so ${b - a} are LOST.`
+                         : `intro + parts is ${a} characters against the body's ${b}, so ${a - b} are `
+                           + `DUPLICATED — that is the same paragraph twice on screen.`)
+             + ` The Course Board renders the pieces and not the raw body, so this is what a person sees.`);
+          break;
+        }
+      }
+      /* THE LABEL THAT WAS NOT IN THE LIST. Both real course files write
+         `**Body:**` — 8 times and 5 — and nothing read it until 2026-09-04, so
+         the module's teaching text had no name and the Board printed the lot as
+         one wall. Its key is bodyText, never body: a step already has .body. */
+      if (!rp.bodyText || rp.bodyText.length < 200) {
+        fail('moduleParts() does not read **Body:** out of the real module. That is the teaching text — '
+           + 'without it the room has an objective and a practice with nothing between them.');
+      }
+      if ('body' in rp) {
+        fail("moduleParts() keys the Body part as `body`, which collides with step.body meaning the WHOLE "
+           + 'module. Use bodyText — this is the "by the end" lesson, applied before it bites.');
+      }
+      /* A MODULE WITH NO LABELS IS ALL INTRO — the backwards-compatible case,
+         and the reason every checklist course pinned before today renders
+         exactly as it did. Module 9 of the real course is that module. */
+      const plain = CF2.moduleParts('Just some prose.\n\nAnd a second paragraph.');
+      if (plain.intro !== 'Just some prose.\n\nAnd a second paragraph.' || plain.order.length) {
+        fail('moduleParts(): a module with no labels must come back whole as `intro` with no parts — '
+           + `got intro of ${plain.intro.length} chars and ${plain.order.length} part(s). Every thin course `
+           + 'pinned before the split depends on that.');
+      }
+      /* THE ORDER IS THE AUTHOR'S, not ours. A course that puts the practice
+         before the reading meant it, and a renderer that reshuffles is editing
+         somebody else's teaching. */
+      const rev = CF2.moduleParts('**Practice:** do it.\n\n**Objective:** know it.');
+      if (rev.order.join(',') !== 'practice,objective') {
+        fail(`moduleParts(): order must follow the body, not PART_LABELS — got [${rev.order.join(', ')}] `
+           + 'for a module that writes Practice before Objective.');
       }
     }
     const bodyAfter = CF2.parseCourse(doc, { user: 'user 1' }).lesson.steps[0].body;

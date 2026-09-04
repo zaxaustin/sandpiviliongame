@@ -279,6 +279,178 @@ export function openCourses(){
 }
 /* EXPORTED so a room that changed a course can redraw the board it is
    standing on — the Inheritance Hall does exactly that. */
+/* ================================================================
+   ★ THE MODULE AS A ROOM (2026-09-04).
+
+   Until today the open module rendered `courseProse(s.body)` — the entire
+   module as one undifferentiated wall of prose. The labels its author wrote
+   were in there, as bold text, doing nothing: the objective, the teaching, the
+   practice, the reflection and the artifact all ran together at one size in one
+   colour, and the thing you were supposed to DO looked exactly like the thing
+   you were supposed to READ.
+
+   The steward's whole complaint about the Board was that it "reads as a list,
+   not a place you enter". This is the fix, and note what it is NOT: no new
+   content, no new field, nothing asked of any author. `moduleParts()` already
+   knew every one of these labels — it just had nowhere to put them.
+
+   THREE RULES:
+
+   1 · THE AUTHOR'S ORDER, NEVER OURS. `parts.order` is the order they appear
+       in the body. A module that puts the practice before the reading meant
+       that, and a renderer that sorts by its own table is editing somebody
+       else's teaching.
+   2 · EVERYTHING IS RENDERED ONCE. `intro` (whatever came before the first
+       label) plus the parts, and never the raw body as well — npm test holds
+       that they reconstruct against the real Junior EE file. Printing both is
+       exactly the bug found on 2026-08-15 by looking at a screenshot: the same
+       paragraph on screen twice.
+   3 · AN UNKNOWN SHAPE FALLS BACK TO THE OLD ONE. A module with no labels has
+       everything in `intro` and renders precisely as it did before today, which
+       is what makes this safe for every course pinned before today.
+
+   The BODY gets the Reader's own `--read-size` and `--read-lead`. Not its ink
+   and not its parchment — this is a board, not a book — but a person reading a
+   module and a person reading a page are doing the same thing with their eyes,
+   and those two tokens were made shared in August for that reason. */
+const ROOM_PARTS = {
+  objective:  { icon:'🧭', label:'What this module is for' },
+  theory:     { icon:'🧠', label:'The theoretical minimum — rebuild these from a blank page' },
+  bodyText:   { icon:'',   label:'' },                       // the teaching text: no heading, it IS the room
+  resources:  { icon:'📚', label:'Go through this first' },
+  practice:   { icon:'✍',  label:'Practice — the part you actually do' },
+  reflection: { icon:'🤔', label:'Reflection' },
+  artifact:   { icon:'🔨', label:'What you end up holding' },
+  byTheEnd:   { icon:'🎯', label:'By the end of this module' },
+  repeat:     { icon:'📅', label:'How often' },
+};
+/* ★ THE PATH, SO YOU ALWAYS KNOW WHERE YOU ARE (2026-09-04).
+
+   One module is open and the rest are collapsed — right, and decided long ago
+   ("nine modules of real prose all expanded is a document, not a course you are
+   walking"). What it cost was position: a progress bar says how MUCH, never
+   WHERE, and on a nine-module course the open one is somewhere down a scroll
+   with no sense of the shape around it.
+
+   DERIVED, AND NOTHING IS STORED. The pips come from `c.steps` and
+   `openModuleOf()` — the same derivation the module list itself uses, so the
+   rail cannot disagree with the room below it about which one is open.
+
+   ⚠ NOTHING HERE LOCKS. Every pip is pressable, including ones far ahead. This
+   is a map, not a gate: the Pavilion's rule is that the gate is on the claim
+   and never on the learning, and reading ahead in a course you own is not a
+   claim about anything.
+
+   ⚠ AND A THIN CHECKLIST NEVER GROWS ONE. A three-line list has no path to
+   show, and a rail over it would be ceremony — the caller passes only courses
+   with a real module in them. */
+function pathRail(c, openMod){
+  const steps = (c && c.steps) || [];
+  if(steps.length < 2 || !steps.some(s=>s && s.body)) return '';
+  return `<div class="row" id="coursePathRail" style="margin-top:9px;gap:4px;flex-wrap:wrap;align-items:center">
+    ${steps.map((s,i)=>{
+      const here = i===openMod;
+      const col = here ? '#ffd98a' : s.done ? '#7fa36b' : '#8a7a63';
+      return `<button class="btn ghost" title="${esc(s.title||('Module '+(i+1)))}"
+        onclick="openCourseModule(${c.id},${i})"
+        style="font-size:10.5px;padding:2px 7px;min-width:26px;border-color:${col};color:${col}
+               ${here?';background:#2a2013':''}">${s.done?'✓':(i+1)}</button>`;
+    }).join('')}
+    <span class="meta" style="margin-left:6px;opacity:.7">${
+      openMod>=0 && steps[openMod] ? esc(steps[openMod].title||('Module '+(openMod+1))) : ''}</span>
+  </div>`;
+}
+
+/* ★ WHAT YOU MADE, AND WHERE YOU PUT IT (2026-09-04).
+
+   `**Artifact:**` has been in every high-standard module since the format was
+   written, and it was the one part of the contract with nowhere to answer. The
+   checklist listed it under "yours to say — nobody can check them for you",
+   correctly, and then offered no way to say it. So the module asked you to
+   build a motor and the Pavilion had no idea whether you had.
+
+   ⚠ IT STAYS UNCOUNTED. This does not tick anything, does not enter the "N of
+   M", and does not mark the module done. A link is not a motor — the machine
+   is recording what you told it, not verifying it, and the moment a pasted URL
+   starts completing a module the checklist is measuring typing. Rule 9's whole
+   point: the numbers do not judge you.
+
+   ONE PRESS, never an autosave. It is a write into the visitor's record, so
+   rule 9 question 1 applies and there is a button. */
+const artKey = (c, i) => String(c.id) + ':' + i;
+function artifactOf(c, i){
+  return (data.courseArtifacts && data.courseArtifacts[artKey(c, i)]) || '';
+}
+export function saveCourseArtifact(id, i){
+  const c=data.courses.find(x=>x.id===id); if(!c) return;
+  const el=document.getElementById('cArt'+i); if(!el) return;
+  const v=el.value.trim();
+  if(!data.courseArtifacts) data.courseArtifacts={};
+  /* Clearing it is a real thing to want — you moved the file, or you were
+     wrong about what you had. Delete rather than store an empty string, so
+     "have I answered this" is one question with one answer. */
+  if(v) data.courseArtifacts[artKey(c, i)]=v;
+  else delete data.courseArtifacts[artKey(c, i)];
+  persist();
+  logActivity(v ? 'Linked what "'+(c.steps[i]||{}).title+'" asked you to make.'
+                : 'Cleared the artifact on "'+(c.steps[i]||{}).title+'".');
+  /* ⚠ NO BADGE HERE, and the badge guard is what stopped it. The first version
+     fired 'first-artifact' from this press; its description is "Finish a module
+     that asked you to make something, HAVING WORKED IT YOURSELF", and pasting a
+     link is not that — it is not even necessarily true that anything was made.
+     Awarding it here would have made the badge's own sentence false, which is
+     precisely the failure the guard names (first-note once said "add a note in
+     the Reader" while firing for planting a bequest). It still fires where it
+     always did: marking the module done with an attempt kept. */
+  blip(v?784:520,.06);
+  renderCourses();
+}
+/* The slot, drawn under the Artifact part and nowhere else — a module that
+   does not ask for one does not grow an empty box. */
+function artifactSlot(c, i){
+  const have=artifactOf(c, i);
+  return `<div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap">
+    <input type="text" id="cArt${i}" value="${esc(have)}" style="flex:1;min-width:220px"
+      placeholder="a link, a file path, or one line saying where it is">
+    <button class="btn ghost" style="font-size:11px;padding:4px 10px"
+      onclick="saveCourseArtifact(${c.id},${i})">${have?'Update':'I made this'}</button>
+  </div>
+  <div class="meta" style="margin-top:4px;opacity:.75">${have
+    ? 'Kept on this machine, and never inside a course you hand on. It ticks nothing — nobody can check this for you.'
+    : 'Nothing here yet. This is yours to say, and saying it does not mark the module done.'}</div>`;
+}
+
+function moduleRoom(s, c, i){
+  const p = moduleParts(s && s.body);
+  const bodyStyle = 'margin-top:6px;font-size:var(--read-size);line-height:var(--read-lead);color:#e9ddc6';
+  const out = [];
+  /* Whatever the author wrote before naming anything. On a module with no
+     labels this is the whole of it, and this is the ONLY branch that runs. */
+  if(p.intro) out.push(`<div class="stepBody" style="${bodyStyle}">${courseProse(p.intro)}</div>`);
+  for(const key of (p.order || [])){
+    const meta = ROOM_PARTS[key];
+    /* A label this room has no entry for still gets rendered — silently
+       dropping a part would be the "stored but invisible" failure this whole
+       change is about, and PART_LABELS can grow without anyone remembering to
+       come back here. */
+    const head = meta && meta.label
+      ? `<div class="meta" style="margin:14px 0 2px;color:#c9a86a">${meta.icon} ${esc(meta.label)}</div>` : '';
+    if(key === 'bodyText' || !meta){
+      /* ⚠ EXTRA AIR, AND IT CAME FROM THE SCREENSHOT. The teaching text is the
+         one part with no heading — deliberately, it IS the room — but that left
+         it separated from the objective above it by an ordinary paragraph gap,
+         so "what this module is for" and "here is the physics" read as one
+         continuous passage. Nothing in the markup was wrong; it just looked
+         wrong, which is the only way this kind of thing is ever found. */
+      out.push(head + `<div class="stepBody" style="${bodyStyle}${head?'':';margin-top:16px'}">${courseProse(p[key])}</div>`);
+    } else {
+      out.push(head + `<div class="stepBody" style="margin-top:2px;font-size:13.5px;line-height:1.6;color:#e2d5bd">${courseProse(p[key])}</div>`
+        + (key === 'artifact' && c ? artifactSlot(c, i) : ''));
+    }
+  }
+  return out.join('');
+}
+
 export function renderCourses(){
   const el=document.getElementById('coursePanel');
   const v=state.courseView;
@@ -758,6 +930,26 @@ Write a logbook entry in the desk">${esc(v.draftSteps||'')}</textarea>
       })()}
       <div class="meta" style="margin-top:10px">${done} of ${c.steps.length} ${st.full?'modules':'steps'}</div>
       <div class="prog" style="margin-top:5px"><div style="width:${pct}%"></div></div>
+      ${pathRail(c, openMod)}
+      ${/* ★ SEBASTIAN, ON THE COURSE ITSELF (2026-09-04). "as long as we can
+            have Sebastian help and fix the course board that will be very
+            good." He knows where you are on the board now — butlerCourseRead()
+            in ui/residents.js puts the course, the module you are on and what
+            is left into his day-read — so this is a door to somebody who can
+            actually answer, rather than a button that opens a stranger.
+
+            COURSE-LEVEL, not per-module: it sits with "N of M modules" because
+            the question it answers is about the whole path, and a sixth button
+            in the module's action row would bury the ones that do the work.
+
+            It only OPENS him. It asks nothing and sends nothing — the first
+            word is still the visitor's, which is the difference between a
+            resident and a popup. */''}
+      <div class="row" style="margin-top:8px">
+        <button class="btn ghost" style="font-size:11px;padding:3px 10px"
+          onclick="talkTo('sebastian')" title="He can see which module you are on, and what is left">
+          🤵 Ask Sebastian about this course</button>
+      </div>
       <div style="margin-top:12px">
         ${c.steps.map((s,i)=>{
           /* ONE MODULE OPEN. The steward: "Only the current module is fully
@@ -794,7 +986,7 @@ Write a logbook entry in the desk">${esc(v.draftSteps||'')}</textarea>
             <div style="flex:1">
               <div class="tt">${esc(s.title)}</div>
               ${s.practice?`<div class="pp">${esc(s.practice)}</div>`:''}
-              <div class="stepBody" style="margin-top:6px;font-size:13px;line-height:1.55;color:#e2d5bd">${courseProse(s.body)}</div>
+              ${moduleRoom(s, c, i)}
               ${(function(){
                 /* ★ THE MODULE'S BOOK, AS A DOOR. A title sitting in prose is a
                    sentence; a title the Board can resolve is a way in.
@@ -884,6 +1076,16 @@ Write a logbook entry in the desk">${esc(v.draftSteps||'')}</textarea>
                 })()}
                 ${ttsAvailable()?`<button class="btn ghost" id="cmSpeak" onclick="toggleCourseSpeak(${c.id},${i})">${
                   isSpeaking()?'⏹ Stop':'🔊 Read it to me'}</button>`:''}
+                ${(function(){
+                  /* ★ THE NEXT ROOM. Marking a module done already advances the
+                     open one, because openModuleOf() takes the first not-done —
+                     but that conflates two different acts. Reading ahead is not
+                     claiming to have finished, and a person who wants to see
+                     what is coming had to scroll down and press a collapsed
+                     heading. One press, and it does NOT tick anything. */
+                  if(i >= c.steps.length-1) return '';
+                  return `<button class="btn ghost" onclick="openCourseModule(${c.id},${i+1})">→ Next room</button>`;
+                })()}
                 ${s.url?`<a class="btn ghost" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">→ visit</a>`:''}
               </div>
               <div class="meta" id="courseMsg" style="margin-top:6px;min-height:0"></div>
@@ -891,10 +1093,72 @@ Write a logbook entry in the desk">${esc(v.draftSteps||'')}</textarea>
           </div>`;
         }).join('')}
       </div>
-      ${st.missing.length?`<details style="margin-top:14px"><summary class="meta" style="cursor:pointer">Ready for others? ${st.missing.length} thing${st.missing.length===1?'':'s'} the standard asks for</summary>
-        <ul class="meta" style="margin:6px 0 0;padding-left:18px">${st.missing.map(m=>`<li style="margin:3px 0">${esc(m)}</li>`).join('')}</ul>
-        <div class="meta" style="margin-top:6px;opacity:.75">Nothing here blocks anything. A checklist you keep for yourself is a fine thing to keep.</div>
-      </details>`:''}
+      ${(function(){
+        /* ★ READY FOR OTHERS — OPEN ON YOUR OWN COURSE, FOLDED ON SOMEBODY
+           ELSE'S (2026-09-04).
+
+           This was one `<details>` for every course, and it was wrong in two
+           different directions at once. On a course you RECEIVED, a list of
+           things "the standard asks for" is a critique of a stranger's work
+           that you cannot act on — rightly folded away. On a course YOU wrote
+           it is the single most useful thing on the screen, because making a
+           course another person can walk is half of what graduation is
+           (plans/THE-THREE-TIERS.md §4), and it was hidden behind a triangle.
+
+           `mine` is DERIVED, never stored. createCourse() writes no `by` at
+           all, and a received course carries its author's — so "no by, or by
+           is me" is exactly the set of courses you are responsible for, with
+           no new field and no migration.
+
+           ⚠ AND IT SAYS SO WHEN THERE IS NOTHING LEFT. The old block rendered
+           only when something was missing, so a course that had met every
+           piece showed silence — indistinguishable from a course nobody had
+           checked. Rule 5: prefer a loud right thing. */
+        /* ⚠ AND IT MUST ALSO BE A COURSE. The first version tested only "did
+           you write it", and LOOKING at the result killed it: a three-line
+           personal checklist called "Tidy the shed" — sort the tools, throw out
+           the rusted ones, put up one shelf — was handed an open box announcing
+           "Ready for others? 5 things the standard asks for", then told it had
+           no opening intention, no stated outcome, no licence and no
+           prerequisites. That is the guilt inventory data/the-day.js refuses,
+           aimed at a to-do list about a shed.
+
+           `st.full` is the same test standingBadge() already uses to say
+           "personal tracking" instead of "full course". A checklist you keep
+           for yourself is a fine thing to keep, and the fold said so all along
+           — the bug was making it loud, not the sentence. */
+        const mine = st.full && (!c.by || (c.by.user && c.by.user === currentUser()));
+        if(!st.missing.length){
+          return mine
+            ? `<div class="meta" style="margin-top:14px;color:#7fa36b">✓ Ready for others — nothing left
+                 that the standard asks for. Whether a stranger could actually walk it is still yours to
+                 judge, and nobody can check that for you.</div>`
+            : '';
+        }
+        /* ⚠ TWO CLOSING SENTENCES, because one of them became false. The line
+           has always read "a checklist you keep for yourself is a fine thing to
+           keep" — exactly right under a fold on a course nobody else will read,
+           and a small lie the moment this box is open on a full course you are
+           preparing to hand on, which is not a checklist and is not for
+           yourself. Read off the screenshot. Both still say the same load-
+           bearing thing first: nothing here blocks anything. */
+        const rowsFor = tail => `<ul class="meta" style="margin:6px 0 0;padding-left:18px">${
+          st.missing.map(m=>`<li style="margin:3px 0">${esc(m)}</li>`).join('')}</ul>
+          <div class="meta" style="margin-top:6px;opacity:.75">${tail}</div>`;
+        const rows = rowsFor('Nothing here blocks anything. A checklist you keep for yourself is a fine '
+                           + 'thing to keep.');
+        if(!mine){
+          return `<details style="margin-top:14px"><summary class="meta" style="cursor:pointer">Ready for
+            others? ${st.missing.length} thing${st.missing.length===1?'':'s'} the standard asks for</summary>
+            ${rows}</details>`;
+        }
+        return `<div id="courseReady" style="margin-top:14px;padding:10px 13px;border-left:3px solid #c9a86a;
+                     background:#241c12;border-radius:0 7px 7px 0">
+          <div class="meta" style="margin:0;color:#ffd98a">Ready for others? ${st.missing.length}
+            thing${st.missing.length===1?'':'s'} the standard asks for</div>
+          ${rowsFor('Nothing here blocks anything. This is what stands between a course that works for you '
+                  + 'and one somebody who never met you could walk.')}</div>`;
+      })()}
       ${pct===100?'<p style="color:#ffd98a;margin-top:12px">The path is walked. Everything turns to sand — pin another when you’re ready.</p>':''}
       ${/* HOUSEKEEPING FOLDS AWAY, THE WORK DOES NOT. A date picker and a
             category dropdown sat permanently under a course you are walking —
