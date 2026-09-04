@@ -32,6 +32,11 @@ import { CHARTER, WORK_CHARTER, BUTLER_CHARTER } from '../data/charter.js';
 import { rosterBlock, stanceBlock, ROLES } from '../data/roles.js';
 import { catalogueBrief, briefCaveat } from '../data/catalogue-brief.js';
 import { referenceBlock } from '../data/reference.js';
+/* Sebastian's course read. `courseStanding` is the SAME judgement the Board's
+   badge and its ready-for-others list make — he must not have a second opinion
+   about whether a course is finishable by a stranger. */
+import { courseStanding } from '../data/course-format.js';
+import { currentUser } from '../data/note-versions.js';
 /* groundingPlan() DECIDES, this file PERFORMS. Not lookupTerms() directly any
    more: extracting the terms here and searching on them was performing a plan
    without ever asking for one, which is how lookup.js came to describe a
@@ -472,7 +477,7 @@ function carriedLines(){
       const n=gatherNotes().find(x=>x.key===e.ref);
       if(!n){ out.push({ e, line:'', why:'gone' }); continue; }
       const body=String(n.text||'').trim().replace(/\s+/g,' ');
-      out.push({ e, line:`- 🗒 "${n.title}" (${n.where})`
+      out.push({ e, line:`- 🗒️ "${n.title}" (${n.where})`
         +(body?`\n    ${body.slice(0, CARRY_EXCERPT)}${body.length>CARRY_EXCERPT?'…':''}`:'') });
     } else {
       out.push({ e, line:`- ${(KINDS[e.kind]||{icon:'·'}).icon} ${e.label||e.ref}` });
@@ -1238,6 +1243,55 @@ export function setSebMode(m){
   data.settings.sebMode=m; persist();
   if(state.dialog && state.dialog.agent==='sebastian') renderChatQuickActions(state.dialog);
 }
+/* ★ WHERE THE VISITOR IS ON THE BOARD (2026-09-04). The steward: "as long as we
+   can have Sebastian help and fix the course board that will be very good."
+
+   He kept the visitor's TIME and knew nothing about their WORK — he could say
+   "you have two steps left today" and not "you are on module 3 of 9 of the
+   electronics course". Asking him "where am I?" got an invitation to describe
+   it, which is the machine asking the person for what is already in the save.
+
+   THREE THINGS AND NO MORE, and the restraint is the design rather than
+   laziness. Every line in a system prompt is paid for on every message, forever
+   (CLAUDE.md rule 4 and the "don't force the model to conform" decision), and a
+   Butler reciting nine module titles is the Monk carrying 294 books again.
+
+   CAPPED AND NAMES ITS REMAINDER, like every other list he carries. Derived on
+   read, stores nothing, and costs one pass over data.courses on a day with no
+   courses at all. */
+function butlerCourseRead(){
+  const live=(data.courses||[]).filter(c=>c && !c.archived && (c.steps||[]).length);
+  if(!live.length) return '';
+  const line=c=>{
+    const steps=c.steps||[];
+    const done=steps.filter(s=>s.done).length;
+    /* The same rule the Board itself uses to decide which module is open —
+       the first not-done one with a body — so he and the screen cannot
+       disagree about where the visitor is standing. */
+    const at=steps.findIndex(s=>!s.done && s.body);
+    const here=at>=0?steps[at]:null;
+    return `"${c.title||'a course'}" — ${done} of ${steps.length} done`
+      + (here?`, currently on "${here.title||('module '+(at+1))}"`:', all modules ticked');
+  };
+  const shown=live.slice(0,3).map(line);
+  const rest=live.length-3;
+  let s='Courses on the board: '+shown.join('; ')
+      + (rest>0?`; and ${rest} more the visitor can name if it matters.`:'.');
+  /* WHAT MAKING IT USABLE BY SOMEBODY ELSE STILL ASKS FOR — only for a course
+     the visitor WROTE, because on a received course that list is a critique of
+     a stranger's work that they cannot act on. `mine` is derived exactly as the
+     Board derives it: no `by` at all, or `by` is them. */
+  const mine=live.filter(c=>!c.by || (c.by.user && c.by.user===currentUser()));
+  const unready=mine.map(c=>({c, m:courseStanding(c).missing})).filter(x=>x.m.length);
+  if(unready.length){
+    const one=unready[0];
+    s+=` Of their own courses, "${one.c.title}" still needs ${one.m.length} thing`
+      +(one.m.length===1?'':'s')+' before another person could walk it'
+      +(unready.length>1?`, and ${unready.length-1} other${unready.length>2?'s':''} are in the same position`:'')
+      +'. Say so only if they ask about sharing or finishing — it is not a nag.';
+  }
+  return s;
+}
 function butlerDayRead(){
   const k=todayKey();
   const day=data.planner[k];
@@ -1259,6 +1313,8 @@ function butlerDayRead(){
      asking what they would like to do. Costs nothing on a day with no tasks. */
   const taskLine=todaysTaskLine();
   if(taskLine) lines.push(taskLine);
+  const courseLine=butlerCourseRead();
+  if(courseLine) lines.push(courseLine);
   // a busy day is exactly when he must stay fast — capped, remainder named
   if(todaysEvents.length) lines.push(`On the calendar today: ${todaysEvents.slice(0,LIST_CAP).map(e=>`"${e.title}"${e.start?' at '+e.start:''}`).join('; ')}`
     +(todaysEvents.length>LIST_CAP?`, and ${todaysEvents.length-LIST_CAP} more`:'')+'.');

@@ -113,3 +113,22 @@ authority and no public ranking of people.
 
 This is the concrete skill gate that turns the Pavilion from a private study
 into a place that can feed work larger than any single life.
+
+---
+
+## Amendment, 2026-09-04 — the half this file is missing
+
+The steward, asked what graduation actually is:
+
+> *"The second part for passing should be making your own course to teach
+> something. It can be anything as long as it doesn't exist before, **or if it
+> does exist before, go through the course and add your notes.**"*
+
+That second option is **not** in the sequence above, which requires a course of
+the person's own making. It is the more reachable half for most people, and it
+is closer to what the Learning Desk already records — `data.courseWork` keeps
+attempts and the `stuck` line, written explicitly *"for the people coming after
+them."* Recorded, not yet built.
+
+The wider frame — first jhāna, the ramp courses that do not exist, and the
+self-sufficiency-and-spare-time measure — is in `plans/THE-THREE-TIERS.md` §4.

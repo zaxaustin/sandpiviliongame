@@ -510,6 +510,18 @@ export function lessonFromCourse(course) {
    read in one place and misspelled in another. Named explicitly instead. */
 const PART_LABELS = [
   { label: 'Objective',  key: 'objective' },
+  /* ★ `**Body:**` — THE TEACHING TEXT, and it was missing from this list until
+     2026-09-04 while BOTH real course files used it, 8 times and 5 times.
+     Nothing read it, so the Board rendered the whole module as one wall of
+     prose through courseProse(s.body) and the module's own structure was
+     invisible on the surface where it is actually walked.
+
+     ⚠ The KEY is `bodyText`, not `body`. A step already has a `.body` — the
+     whole raw module — and `parts.body` beside `step.body` meaning a fifth of
+     it is the kind of near-collision that gets read wrong at 3am. PART_LABELS
+     exists precisely because "By the end" produced `parts['by the end']`; this
+     is the same lesson applied before it bites. */
+  { label: 'Body',       key: 'bodyText' },
   { label: 'Theory',     key: 'theory' },
   { label: 'Practice',   key: 'practice' },
   { label: 'Reflection', key: 'reflection' },
@@ -530,9 +542,39 @@ const PART_LABELS = [
      checklist says nothing rather than inventing a row. */
   { label: 'Primary resources', key: 'resources' },
 ];
+/* ★ PEEKING WAS NOT ENOUGH ANY MORE (2026-09-04).
+
+   This function's contract has always been "additive and peeked — they live in
+   the body, nothing is lifted out of it", and that was right while the only
+   consumer was a checklist counting what a module asks for. It is wrong for a
+   surface that RENDERS the module: the Course Board printed courseProse(body)
+   and got one undifferentiated wall, because the labels are just bold text in
+   the middle of it.
+
+   So the peek stays exactly as it was — every existing caller reads the same
+   keys and gets the same strings — and two fields are ADDED that let a renderer
+   split instead:
+
+     intro  everything before the first recognised label. A module with no
+            labels at all returns its whole body here and no parts, which is
+            why every checklist course pinned before today renders unchanged.
+     order  the keys that are actually present, IN THE ORDER THE AUTHOR WROTE
+            THEM — never a fixed order of ours. A course author who puts the
+            practice before the reading meant that, and a renderer that
+            reshuffles is editing somebody's teaching.
+
+   ⚠ `intro` + the parts in `order` RECONSTRUCT THE WHOLE BODY, and npm test
+   holds that against the real Junior EE course file rather than a fixture. The
+   reason is rule 2's scar: printing intro AND the raw body would put the same
+   paragraph on screen twice, which is a bug this project has already shipped
+   once and only found by looking at a screenshot. */
 export function moduleParts(body) {
   const src = String(body == null ? '' : body);
   const out = {};
+  /* Where each label starts, so `intro` is "before the first of them" and
+     `order` is "the order they appear". Collected in the same pass rather than
+     re-scanning, so the two answers cannot disagree with `out`. */
+  const at = {};
   for (const { label, key } of PART_LABELS) {
     /* Everything from the label up to the next bold label at the start of a
        line, or the end of the body. A practice is often several bullets, not
@@ -555,8 +597,17 @@ export function moduleParts(body) {
        meant. */
     const re = new RegExp('(?:^|\\n)\\*\\*' + label + ':\\*\\*[ \\t]*([\\s\\S]*?)(?=\\n\\*\\*[A-Z][^*\\n]*:\\*\\*|$)');
     const hit = re.exec(src);
-    if (hit && hit[1].trim()) out[key] = hit[1].trim();
+    if (hit && hit[1].trim()) {
+      out[key] = hit[1].trim();
+      /* hit.index is the `\n` before the label when there is one, so the
+         opening `**` is what the intro must stop at, not the newline. */
+      at[key] = src.indexOf('**' + label + ':**', hit.index);
+    }
   }
+  const order = Object.keys(at).sort((a, b) => at[a] - at[b]);
+  const first = order.length ? at[order[0]] : -1;
+  out.intro = (first > 0 ? src.slice(0, first) : first === 0 ? '' : src).trim();
+  out.order = order;
   return out;
 }
 
@@ -699,7 +750,7 @@ export function moduleChecklist(step, ev) {
        Three is his number for his chapter, and a checklist that demanded three
        of everyone would be a rule nobody wrote. An author who wants three says
        so in the Practice; this counts what you actually wrote. */
-    rows.push({ key: 'notes', icon: '🗒', counted: true,
+    rows.push({ key: 'notes', icon: '🗒️', counted: true,
       text: 'Write notes as you read',
       done: (e.bookNotes || 0) > 0,
       how: (e.bookNotes || 0) > 0

@@ -66,7 +66,7 @@ export const CARRY_CAP = 20;
    unclaimed until there is something to earn it with. */
 export const KINDS = {
   book:    { icon: '📖', label: 'book',    places: ['studyTable', 'reader', 'dailyTask'] },
-  note:    { icon: '🗒', label: 'note',    places: ['studyTable', 'writingDesk', 'lesson'] },
+  note:    { icon: '🗒️', label: 'note',    places: ['studyTable', 'writingDesk', 'lesson'] },
   chapter: { icon: '🔖', label: 'chapter', places: ['studyTable', 'writingDesk', 'lesson'] },
   lesson:  { icon: '🌱', label: 'lesson',  places: ['today', 'dailyTask'] },
   paper:   { icon: '📄', label: 'paper',   places: ['bench', 'investigation', 'studyTable'] },

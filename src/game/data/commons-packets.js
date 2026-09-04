@@ -22,7 +22,7 @@ export const PACKET_KINDS = {
      label is what the visitor is promised before they press. */
   lesson: { icon:'🎓', label:'Lesson plan', lands:'your Learning Tree' },
   course: { icon:'🧭', label:'Course',      lands:'your Course Board' },
-  note:   { icon:'🗒', label:'Note',        lands:'Your Notes' },
+  note:   { icon:'🗒️', label:'Note',        lands:'Your Notes' },
 };
 
 export const COMMONS_PACKETS = [

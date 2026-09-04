@@ -193,17 +193,27 @@ data/seed.js → data/store.js → scenes.js → entities.js → ui/overlays.js 
 - **`entities.js`** — the one mutable `state` and the one saved `data` object,
   `freshData()` + every migration, world lookups (`tileAt`, `blocked`,
   `plantingAt`, `canPlantAt`), fishing, NPC wander.
-- **`ui/overlays.js`** — **the big one: 15,834 lines** (740 top-level
-  definitions, ~2,000 lines carrying HTML). Every panel not yet extracted, the
-  chat stack, and the window-export block, which it owns permanently. **It opens
-  with a map of itself**, anchored to searchable text rather than line numbers
-  and checked by `npm test`. Read that first. *(This entry said "~10k lines"
-  until 2026-08-10, and the file's own header said "~10,000 lines, and that is
-  fine" — both understated it by ~3,000. See `plans/OVERLAYS-SPLIT-PLAN.md`.)*
-- **Already out of it:** `ui/residents.js` (1,238 — `CHAT_AGENTS`, every
-  `systemPrompt()`, and `pathwayBlock()` with the whole grounding chain), `ui/lesson-tree.js` (1,063), `ui/study-table.js` (747),
+- **`ui/overlays.js`** — **the big one: 14,555 lines**, down from 15,872 when
+  the Course Board came out on 2026-09-04 (~2,000 lines carrying HTML). Every
+  panel not yet extracted, the chat stack, and the window-export block, which it
+  owns permanently. **It opens with a map of itself**, anchored to searchable
+  text rather than line numbers and checked by `npm test`. Read that first.
+  *(This entry said "~10k lines" until 2026-08-10, and the file's own header
+  said "~10,000 lines, and that is fine" — both understated it by ~3,000. It
+  then said 15,834 until 2026-09-04. See `plans/OVERLAYS-SPLIT-PLAN.md`.)*
+- **Already out of it:** `ui/course-board.js` (1,446 — the whole Board: the
+  list, the map, receive, the drafting prompts, the starter shelf, the module
+  room and every verb), `ui/residents.js` (1,238 — `CHAT_AGENTS`, every
+  `systemPrompt()`, and `pathwayBlock()` with the whole grounding chain), `ui/learning-desk.js` (1,217), `ui/lesson-tree.js` (1,063), `ui/study-table.js` (747),
   `ui/daily-tasks.js` (334 — **born outside**, the shape to copy), `ui/dom.js`
   (27 — `esc`/`jsq`).
+  **⚠ The Course Board cut is the one to copy from now on**, because it is the
+  first that moved a room with guards already pointing at it: ~30 checks in
+  `npm test` read `overlays.js` *by name* and went red on a move that changed no
+  behaviour at all. They now read `COURSE_UI_SRC` — both files — because the
+  property each one holds is *"the Board still does this"*, never *"this file
+  contains this"*. A guard that tracks a filename is a guard that punishes
+  tidying.
 - **`render.js`** — owns the canvas; reads state, never mutates it.
 - **`data/`** — `seed.js` (**now `[]`**, the shape and `TRADITIONS`/`CATEGORIES`
   remain), `store.js` (persistence + library adapter; `mergedDocs()` is the one
@@ -384,6 +394,67 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 ---
 
 ## What's next
+
+> ## 🚪 THE COURSE BOARD IS A ROOM NOW, AND THE DAY IS FINDABLE — 2026-09-04
+>
+> Full account in [`archive/dev-log-2026-09-04.txt`](archive/dev-log-2026-09-04.txt).
+> Three commits, on `course-board-and-the-day`: the tiers, the extraction, the
+> room, the day. `npm test` green; **twelve live suites green.**
+>
+> **★ THE THREE TIERS ARE SETTLED IN WRITING** —
+> [`plans/THE-THREE-TIERS.md`](plans/THE-THREE-TIERS.md), and a standing
+> decision in `CLAUDE.md`. A **daily task** is one day. A **quest** is the path
+> to graduation and **is not a third store** — it is `stageState()` + your own
+> courses + `courseStanding().missing` + `readyChecks()`, rendered. A
+> **mission** is after graduation, and **the gate is on the CLAIM**: reading one
+> is open to everyone on day one, carrying a package is not. That is
+> `tutorial.js` rule 3 word for word, not a new kind of lock.
+>
+> ⚠ **The steward restated what F-rank actually is**, and it is far larger than
+> `INDEPENDENT-COURSE-GRADUATION.md` says — first jhāna, then a course you made
+> *or one you walked with your own notes added*, then ramp courses that do not
+> exist. Verbatim in §4 of the tiers doc. **The Mission Board will stand in the
+> Keep**, beside the Eightfold Path.
+>
+> ⚠⚠ **AND THERE IS NO MEDITATION PRACTICE IN THIS PAVILION — THERE IS A
+> POSTURE.** `toggleMeditate()` cycles the avatar through sitting/lying/standing
+> and records nothing, times nothing, writes nothing to `data.temple`. The
+> Keep's seventh fold and the Science Hall both say "the daily sit (M)". There
+> is no daily sit. A first-jhāna gate has nothing underneath it at all.
+>
+> **`ui/course-board.js` — the fifth cut, 1,420 lines, and it changed nothing.**
+> Proven by the three course suites passing **unedited**. ⚠ ~30 guards read
+> `overlays.js` *by name* and went red on a move that altered no behaviour;
+> they read `COURSE_UI_SRC` now, because a guard that tracks a filename
+> punishes tidying. The scanner also had two dead spots, exposed the moment it
+> saw 1,420 lines it had never scanned (it skips `overlays.js` by design).
+>
+> **A module reads as a room.** `**Body:**` was not in `PART_LABELS` while both
+> real courses used it 8 and 5 times. `moduleParts()` still peeks, and now also
+> returns `intro` + `order` (the author's order, never ours). The room paints
+> those and **never the raw body as well** — `npm test` reconstructs the real
+> Junior EE file. Plus a path rail (nothing locked), `→ Next room` (ticks
+> nothing), an **artifact slot** (`data.courseArtifacts`, ticks nothing — the
+> badge guard caught the first version making its own description false), and
+> **Sebastian, who now knows which module you are on**.
+>
+> **The day.** Today's Tasks was filed under *"What you are carrying"* — the
+> backpack section — and the two surfaces called Today never named each other.
+> `firstWeekOffer()` is pure, fills the **form** and never the save, leaves the
+> third slot blank for the person's own thing, and **stops forever** after the
+> first task. The form finally asks the 🎓/🌿 tag it has claimed to ask for
+> since August.
+>
+> ### Still open, in order
+> 1. **The steward walks it.** That is the next thing, and it is the whole
+>    reason the slice stopped here.
+> 2. **Missions — stream 3.** The store, the board in the Keep, the workspace,
+>    F/E/D seeds. Start from `plans/THE-THREE-TIERS.md`.
+> 3. **A quest surface**, derived, once missions exist to be the far end of it.
+> 4. **The ramp**, which is the steward's real next stage: a daily sit that
+>    records something, and the courses that do not exist yet.
+> 5. **`MANUAL.md` deliberately does not describe quests or missions.** The
+>    handbook does not document rooms that are not built.
 
 > ## ✅ 0.1.0-beta.7.1 IS CUT AND VERIFIED — 2026-08-19
 >
@@ -1779,7 +1850,7 @@ reasoning. Static worst case is the Monk at ~2,949 of an 8,192 floor (36%).
    boxes · THE TUTORIAL** (the hard one, and the front door) **· profile + inbox
    · Science Room · the website.**
 
-Small and recorded so it is not re-found: the 🗒 note glyph renders as **tofu**
+Small and recorded so it is not re-found: the 🗒️ note glyph renders as **tofu**
 in the pixel font — and so does the one in `index.html`'s own Notes header, so
 it is a pre-existing font-coverage gap, not something this session added.
 

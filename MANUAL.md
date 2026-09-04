@@ -282,7 +282,7 @@ your own standing instructions, so you can watch them take effect.
   same Your Notes panel, narrowed; the **📚 Every book** chip takes you back out.
 - **Listen while you jot:** start read-aloud, then use the note box right there
   (the audio keeps going as you type). Want your *whole* notebook while it plays?
-  Press **🗒 My notes (keeps playing)** — it opens Your Notes without stopping the
+  Press **🗒️ My notes (keeps playing)** — it opens Your Notes without stopping the
   reading, with a **▸ back to the book** banner to return. Listen, jot, come back.
 - **Pocket a book and walk around:** press **📕 Pocket & walk** to close the
   reader and roam the grounds while it keeps reading aloud — exactly like
@@ -333,15 +333,27 @@ your own standing instructions, so you can watch them take effect.
       Each works on *where you actually are* — the page you opened it from, or
       the summary if no page was open — and the panel says which, always, so an
       appraisal of the blurb can never pass itself off as a close read.
-    - **🗒 Pull in my notes needs no AI at all.** It gathers the notes you typed
+    - **🗒️ Pull in my notes needs no AI at all.** It gathers the notes you typed
       beside the text, with their page numbers, into the dissection as a pass of
       your own. (Notes the AI wrote are deliberately left out — a dissection is
       meant to be yours.)
     - It's kept in **🔬 The Lab** under **Dissections**, and **→ Open an
       investigation from this** carries the whole thing into the Science Hall as
       real evidence when you're ready to make a claim of it.
-- **📋 Today's Tasks** (pause menu, or Sebastian) — what you sat down to do
-  today, at a size you can actually finish.
+- **📋 Today's Tasks** (pause menu, under **Your day**, beside ☀ Today — or ask
+  Sebastian) — what you sat down to do today, at a size you can actually finish.
+
+  **If the board is empty and you have never set a task, it offers you a first
+  week**: bring one book in, leave one note beside it, take one step of a
+  course — and one thing of your own, which it deliberately leaves blank
+  because nobody here is going to suggest what your life should contain.
+  Pressing that offer only **fills the form**; nothing is set until you press
+  *Set it for today*, same as always. Once you have set one task the offer never
+  comes back — it is a first week, not a standing suggestion.
+
+  You can also say **which kind of day's work it is** — 🎓 learning or
+  🌿 personal. Skip it and the Pavilion works it out where it honestly can (work
+  taken from a course is study) and assumes nothing where it can't.
 
   This is not a to-do list and it does not follow you around. You set **two or
   three things**, each with a place it happens, and tomorrow starts empty. That
@@ -698,7 +710,7 @@ your own standing instructions, so you can watch them take effect.
       quiet rule ☀ Today uses). Every one of them opens; a book note opens the
       book at the page it was written on. Your filing cabinet of freeform named
       notes is still below it.
-    - **🧘 Talk it over with the Monk** — on any note, in **🗒 Your Notes**.
+    - **🧘 Talk it over with the Monk** — on any note, in **🗒️ Your Notes**.
       Every other door turns a note into something else (a plan, a lesson, a
       dissection); this one just lets you sit with it. He is given your words
       as *yours* — your own thinking, not a passage to interpret — and will ask
@@ -714,6 +726,29 @@ your own standing instructions, so you can watch them take effect.
   categorize (Practice / Study / Skill / Work / Health / Personal), search,
   and archive when finished. Quill and the Computer can draft one from a
   conversation; you always review before pinning.
+    - **A module opens as a room, not a wall of text.** Whatever its author
+      labelled — *what this module is for*, the teaching itself, *go through
+      this first*, the practice, the reflection, what you end up holding — each
+      gets its own heading, in the order they wrote it. A short checklist course
+      is untouched: it stays a plain list.
+    - **A strip of numbered pips** above the modules shows the whole path, where
+      you are on it, and what you have finished. Every one of them is pressable,
+      including ones far ahead — **nothing on a course is ever locked**, and
+      reading ahead is not the same as finishing. **→ Next room** moves you
+      without ticking anything.
+    - **An artifact slot.** If a module asks you to *make* something, there is
+      finally somewhere to say what you made and where you put it — a link, a
+      file path, or one line. It is kept on this machine, it never travels
+      inside a course you hand on, and **it ticks nothing**: a link is not a
+      motor, and nobody can check that for you.
+    - **🤵 Ask Sebastian about this course.** He can see which course you are
+      on, which module, and what is left — so "where am I?" has an answer. In
+      his own conversation there is a **📋 Where am I on the board?** button.
+    - **Ready for others.** On a full course *you* wrote, the list of what the
+      standard still asks for sits open, because making it walkable by somebody
+      who never met you is the point. On somebody else's course, and on your own
+      personal checklists, it stays folded away — a list of three things about
+      tidying the shed is not a failed course.
     - **It opens as three choices**, so there is nothing to work out:
       **📥 Bring a course in · ✍ Draft a high-standard one · 📐 What
       "high-standard" means.**
@@ -753,13 +788,13 @@ your own standing instructions, so you can watch them take effect.
       to pull its whole outline into your Notes (no AI — always works), or
       **✨ Draft a lesson plan (AI)** to have your local AI turn it into a
       personal, scheduled study plan (goal → timed sessions → a hands-on task
-      each → a self-check). Both land in **🗒 Your Notes**, editable and
+      each → a self-check). Both land in **🗒️ Your Notes**, editable and
       book-linkable.
     - **Turn any note into a plan.** In a note's editor, **✨ Make a lesson plan
       from this note (AI)** shapes whatever you've written into the same kind of
       plan. So the flow is: lesson → Notes → a plan you can actually follow.
     - **🌳 Put this in the tree — and this is the one that closes the loop.** A
-      plan used to end its life as text in a note. Now any note in **🗒 Your
+      plan used to end its life as text in a note. Now any note in **🗒️ Your
       Notes** has **🌳 Put this in the tree**: its sessions become real steps you
       tick off, standing in the tree beside the built-in lessons, with real
       prerequisites available to it. **It needs no AI** — a note you typed
@@ -892,7 +927,7 @@ of the day, not three.
   but a history of your own work that fills up with the days you fell short
   is a guilt inventory, not a record. Two steps out of four is a real day on
   the board and no line in this room.
-- **🗒 Your Notes** (pause menu) — the one home for notes. Every note you've
+- **🗒️ Your Notes** (pause menu) — the one home for notes. Every note you've
   taken *anywhere* (book notes, chat notes, desk notes, research, grant
   documents) is gathered here, with folders and tags and a scoped "have
   Sebastian look over this folder" review. It's also a real **workspace**, not

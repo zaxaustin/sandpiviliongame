@@ -73,6 +73,33 @@ const fnBody = (src, name) => {
   return '';
 };
 
+/* ★ THE COURSE BOARD'S UI, WHEREVER IT LIVES. Moved out of overlays.js on
+   2026-09-04 into ui/course-board.js — 1,420 lines, the fifth cut. Roughly
+   thirty guards below assert that the Board still renders a body, still offers
+   the book door, still explains itself; every one of them read overlays.js by
+   name and went red on the move, which is a guard tracking a FILE when its
+   property is about a ROOM.
+
+   ⚠ Read as one source deliberately, and the cost is stated rather than
+   hidden: a guard can no longer prove WHICH of the two files holds the thing,
+   so a Board renderer could in principle drift back into overlays.js and stay
+   green. That trade is acceptable here because the failure it must catch is
+   "the Board stopped doing this at all", and unacceptable for anything where
+   the file itself is the property — those keep reading their own file.
+
+   ⚠ AND IT MUST NOT BE EMPTY. A source scrape that matches nothing reports
+   that everything is missing (2026-08-13, seven residents at once), so a
+   length floor turns a broken read into its own loud failure instead of
+   thirty misleading ones. */
+const COURSE_UI_SRC = ['../src/game/ui/overlays.js', '../src/game/ui/course-board.js']
+  .map(f => noComments(readFileSync(new URL(f, import.meta.url), 'utf8').replace(/\r\n/g, '\n')))
+  .join('\n');
+if (COURSE_UI_SRC.length < 200000) {
+  throw new Error('smoke: the Course Board UI scrape read only ' + COURSE_UI_SRC.length
+    + ' characters — the files moved or the read is broken, and every Board assertion below it '
+    + 'would report the whole room missing');
+}
+
 import { SEED_LIBRARY, TRADITIONS } from '../src/game/data/seed.js';
 
 /* DERIVED FROM THE DISPATCH ITSELF. Every `st.kind==='x'` in onAction() —
@@ -805,6 +832,14 @@ for (const [key, s] of Object.entries(scenes)) {
     /* for (const x OF ...) and for (const k IN ...) bind x and k. Missing this
        flagged `need`, `r` and `line` — three ordinary loop variables. */
     for (const m of code.matchAll(/\b(?:const|let|var)\s+([^\n;]*?)\s+(?:of|in)\s/g)) addDecls(m[1]);
+    /* ⚠ THE SAME LINE CAN DECLARE TWICE, and the rule above only sees the
+       first `const` on it. `const say=t=>{ for(const id2 of [...]) ...}` is one
+       line with two declarations: the lazy match runs from the FIRST const and
+       swallows `for(const id2` as part of its own name, so `id2` was reported
+       as an undefined variable in correct code. Anchoring on `for(` cannot be
+       swallowed that way. Found 2026-09-04 the moment the Course Board moved
+       into ui/ and this scanner saw those lines for the first time. */
+    for (const m of code.matchAll(/for\s*\(\s*(?:const|let|var)\s+([^\n;]*?)\s+(?:of|in)\s/g)) addDecls(m[1]);
     // multi-declarator lines:  const TREE_COL=230, TREE_ROW=112;
     for (const m of code.matchAll(/\b(?:const|let|var)\s+([^\n;]*)/g)) addDecls(m[1]);
     for (const m of src.matchAll(/import\s*\{([^}]*)\}/g)) {
@@ -825,7 +860,16 @@ for (const [key, s] of Object.entries(scenes)) {
   const moved = readdirSync(uiDir).filter(f => f.endsWith('.js') && f !== 'overlays.js');
   for (const file of moved) {
     const src = readFileSync(new URL(file, uiDir), 'utf8');
-    const code = executable(src);
+    /* ⚠ AN IMPORT DECLARES; IT NEVER EXECUTES. `import { canTake as canTakeToday }`
+       binds canTakeToday and mentions canTake, and the mention is not a
+       reference to anything — but it is a bare identifier on a line of code, so
+       the scan below reported it as a ReferenceError waiting to happen. Blanked
+       rather than special-cased in declaredIn(), because adding canTake to the
+       DECLARED set would then hide a real bare use of it further down — proven
+       by deleting an import and watching both its call sites still fail. */
+    const code = executable(src)
+      .replace(/\bimport\s*\{[^}]*\}\s*from\b/g, m => m.replace(/[^\n]/g, ' '))
+      .replace(/\bimport\s+[A-Za-z_$][\w$]*\s*,?\s*(?:\{[^}]*\})?\s*from\b/g, m => m.replace(/[^\n]/g, ' '));
     const have = declaredIn(src, code);
     const seen = new Set();
     const lines = code.split('\n');
@@ -3598,6 +3642,73 @@ for (const d of SEED_LIBRARY) {
   if (T.STEP_DOORS.includes(null)) fail('daily-tasks: STEP_DOORS kept the doorless kind');
   if (!/today/i.test(T.TASKS_NOTICE)) fail('daily-tasks: the notice does not explain the framing to the person it is for');
   if (/overdue|late/i.test(T.TASKS_NOTICE)) fail('daily-tasks: the notice threatens. Nothing here is ever late.');
+
+  /* ---------- ★ THE FIRST WEEK, OFFERED AND NEVER SET (2026-09-04) ----------
+     An empty board on a fresh save used to be a blank form and one sentence.
+     This offers what is ACTUALLY missing — and the four properties below are
+     the whole difference between an offer and a programme. */
+  {
+    const fresh = { catalogueCount: 0, noteCount: 0, tasksEver: 0, courses: [] };
+    const o = T.firstWeekOffer(fresh);
+    if (!o || !o.steps.length) fail('firstWeekOffer(): a brand-new save is offered nothing at all');
+    else {
+      /* AT MOST TWO, so the third slot of a three-slot form stays empty. The
+         steward's instruction was that the personal habit be written by the
+         person and not prescribed; an offer that fills every box is somebody
+         else's plan for your day. */
+      if (o.steps.length > 2) {
+        fail(`firstWeekOffer() fills ${o.steps.length} of the form's three slots. The last one is the `
+           + "person's own and must be left blank — that is the whole difference between an offer and a "
+           + 'programme.');
+      }
+      if (o.steps[0].where !== 'intake') {
+        fail(`firstWeekOffer(): the first thing offered to somebody with no books is '${o.steps[0].where}', `
+           + "not the intake table. `library` is the Request Board — a thing you QUEUE — and pointing a "
+           + 'newcomer there instead of at drag-and-drop is the wrong door.');
+      }
+      for (const s of o.steps) {
+        if (!T.STEP_WHERE[s.where]) {
+          fail(`firstWeekOffer() offers a step whose where is '${s.where}', which is not in STEP_WHERE — `
+             + 'the board would render it with no door and no way to say so.');
+        }
+      }
+    }
+    /* IT IS DERIVED FROM WHAT IS MISSING, never a fixed list. */
+    const gotBooks = T.firstWeekOffer({ ...fresh, catalogueCount: 4 });
+    if (gotBooks && gotBooks.steps.some(s => s.where === 'intake')) {
+      fail('firstWeekOffer() still tells somebody with four books on the shelf to go and get a book. '
+         + 'The Pavilion can see that they did.');
+    }
+    /* IT STOPS FOREVER once a task has ever been set. A suggestion that comes
+       back after you have declined it is a nag with a nicer word. */
+    if (T.firstWeekOffer({ ...fresh, tasksEver: 1 }) !== null) {
+      fail('firstWeekOffer() still offers a first week to somebody who has already set a task. It is a '
+         + 'first week, not a recurring suggestion.');
+    }
+    /* IT NEVER OFFERS A DOOR ONTO NOTHING. With no course anywhere, the course
+       step must point at the Board (where you pick one), not at the Learning
+       Desk (which would open on an empty room). */
+    const noCourse = T.firstWeekOffer({ ...fresh, catalogueCount: 2, noteCount: 2, courses: [] });
+    if (!noCourse || noCourse.steps[0].where !== 'course') {
+      fail('firstWeekOffer(): with no course anywhere, the offer must point at the Course Board. '
+         + `Got '${noCourse ? noCourse.steps[0].where : 'nothing'}' — the Learning Desk would open on an `
+         + 'empty room, which is the dead end this whole board exists to remove.');
+    }
+    const withCourse = T.firstWeekOffer({ ...fresh, catalogueCount: 2, noteCount: 2,
+      courses: [{ id: 7, title: 'Kettles', steps: [{ title: 'a', done: false }] }] });
+    if (!withCourse || withCourse.steps[0].where !== 'desk' || withCourse.steps[0].ref !== '7') {
+      fail('firstWeekOffer(): with a course that has work left, the step must open the Learning Desk ON '
+         + `that course. Got where='${withCourse ? withCourse.steps[0].where : '-'}' `
+         + `ref='${withCourse ? withCourse.steps[0].ref : '-'}' — a door with no ref opens the room and `
+         + 'leaves you to find the thing again.');
+    }
+    const finished = T.firstWeekOffer({ ...fresh, catalogueCount: 2, noteCount: 2,
+      courses: [{ id: 7, title: 'Kettles', steps: [{ title: 'a', done: true }] }] });
+    if (!finished || finished.steps[0].where !== 'course') {
+      fail('firstWeekOffer(): a course with every step already done is not somewhere to take a step. '
+         + 'That offer would hand somebody a day of ticked boxes.');
+    }
+  }
 }
 
 /* ---------- lookup: one road, and the line no resident crosses ----------
@@ -6408,8 +6519,19 @@ for (const d of SEED_LIBRARY) {
   if (/<b>/.test(mdLite('a * b * c'))) fail('ui/dom.js: mdLite() turned single asterisks into markup');
 
   /* --- 6 · the packet carries the document --- */
-  const ovC = readFileSync(new URL('../src/game/ui/overlays.js', import.meta.url), 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+  /* ⚠ THE COURSE BOARD MOVED to ui/course-board.js on 2026-09-04 and these
+     guards followed the ROOM, not the file. The property every one of them
+     holds is "the Board still does X" — never "overlays.js contains X" — so
+     reading both is correct rather than a loosening. What it costs is that a
+     guard can no longer say WHICH file to open; the messages say the Board,
+     so the messages name THE ROOM instead — "the Course Board: …" — and
+     COURSE_UI_SRC at the top of this file is the two places that room can be.
+
+     ⚠ AND ONLY THE ONES THAT MOVED. `takePacket()`, `acceptDropAnywhere()` and
+     `intakeBookFiles()` genuinely stayed in overlays.js and still say so; a
+     blanket rename would have made those seven lie in the other direction.
+     Derived rather than assumed — each name was looked up in both files. */
+  const ovC = COURSE_UI_SRC;
   if (!/kind:'lesson'[\s\S]{0,400}body:emitCourse\(/.test(ovC)) {
     fail('overlays.js: a lesson packet no longer carries body:emitCourse(node). Steps would go back to '
        + 'being flattened to `title | body`, which truncates every paragraph on the way to another person.');
@@ -6563,12 +6685,31 @@ for (const d of SEED_LIBRARY) {
      A field stored and never shown is this project's oldest bug (groundingFor()
      had no caller for weeks while two documents said it was load-bearing).
      Check the STATEMENT, not the word. --- */
-  if (!/\$\{courseProse\(s\.body\)\}/.test(ovC)) {
-    fail('overlays.js: the Course Board detail view does not render a step body through courseProse(). '
-       + 'The Board can store a full module and show a bare heading — stored but invisible.');
+  /* ⚠ THE SHAPE CHANGED ON 2026-09-04 and the property did not. This used to
+     look for `${courseProse(s.body)}` — the whole module as one wall. The room
+     renders `intro` and then each part, so the check is now: the open module
+     goes through moduleRoom(), and moduleRoom() paints through courseProse().
+
+     ⚠ AND IT MUST NOT PAINT s.body AS WELL. That is the other half, and it is
+     the more expensive one: intro plus parts plus the raw body is every
+     paragraph on screen TWICE, which is a bug this project has shipped once
+     and found only by looking at a picture. The reconstruction guard over the
+     real course file holds the pieces add up; this holds that the raw body is
+     not also printed beside them. */
+  if (!/\$\{moduleRoom\(s, c, i\)\}/.test(ovC)) {
+    fail('the Course Board detail view no longer renders the open module through moduleRoom(). '
+       + 'A module would show as a bare heading — stored but invisible.');
+  }
+  if (!/function moduleRoom[\s\S]{0,1800}?courseProse\(/.test(ovC)) {
+    fail('moduleRoom() does not paint through courseProse(), so a module\'s paragraphs would render as '
+       + 'one run-on block with the newlines swallowed.');
+  }
+  if (/\$\{courseProse\(s\.body\)\}/.test(ovC)) {
+    fail('the Course Board renders courseProse(s.body) AND the split parts — that is every paragraph of '
+       + 'the module on screen twice. The room paints intro + parts, never the raw body as well.');
   }
   if (!/c\.intro\?[\s\S]{0,400}courseProse\(c\.intro\)/.test(ovC)) {
-    fail('overlays.js: the course intro is stored and never rendered. The opening intention is required '
+    fail('the Course Board: the course intro is stored and never rendered. The opening intention is required '
        + 'piece 1 of the standard; keeping it in the save and not on the screen is not keeping it.');
   }
   /* ⚠ `/standingBadge\(c\)/` was the first version of this and it was BORN
@@ -6576,12 +6717,12 @@ for (const d of SEED_LIBRARY) {
      card left the pattern satisfied by the detail heading and the guard stayed
      green. Check the statement, not the word — each surface separately. */
   if (!/const card=c=>\{[\s\S]{0,900}?standingBadge\(c\)/.test(ovC)) {
-    fail('overlays.js: the Course Board LIST does not render a standing badge. Scanning the board, a '
+    fail('the Course Board LIST does not render a standing badge. Scanning the board, a '
        + 'checklist and a full course look identical — which is the distinction the steward asked to '
        + 'keep loud, and the list is where the comparison actually happens.');
   }
   if (!/<h2>\$\{esc\(c\.title\)\}[\s\S]{0,200}?standingBadge\(c\)/.test(ovC)) {
-    fail('overlays.js: an opened course does not say which it is in its own heading');
+    fail('the Course Board: an opened course does not say which it is in its own heading');
   }
   /* courseProse moved to ui/dom.js on 2026-08-15 — the Learning Desk renders
      the same kind of text and a second copy of a SANITISER is the worst thing
@@ -6908,8 +7049,7 @@ for (const d of SEED_LIBRARY) {
   /* --- 6 · ★ IT HAS A CALLER. The exact shape of this project's oldest bug:
      groundingFor() was pure, tested, documented as load-bearing, and called
      by nothing for weeks. This module was ALSO inert for an hour today. --- */
-  const ovP = readFileSync(new URL('../src/game/ui/overlays.js', import.meta.url), 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+  const ovP = COURSE_UI_SRC;   // overlays.js + course-board.js — see the note at ovC
   if (!/buildDraftingPrompt\(/.test(ovP)) {
     fail('nothing in ui/ calls buildDraftingPrompt(). A pure function with no caller is perfectly testable '
        + 'and completely inert — see groundingFor(), which two documents called load-bearing while nothing '
@@ -6919,7 +7059,7 @@ for (const d of SEED_LIBRARY) {
      is rule 7's example of something code does exactly and a model does
      approximately, slowly and hot. */
   const findFn = /export function findReadingForIdea\([\s\S]*?\n}/.exec(ovP);
-  if (!findFn) fail('overlays.js: findReadingForIdea() not found — the reading beat has no caller');
+  if (!findFn) fail('the Course Board: findReadingForIdea() not found — the reading beat has no caller');
   else {
     if (!/lookupTerms\(/.test(findFn[0])) {
       fail('findReadingForIdea() does not use lookupTerms(). Every term extractor in this application comes '
@@ -6943,7 +7083,7 @@ for (const d of SEED_LIBRARY) {
      app runs. A copy button that silently does nothing is rule 5's house
      failure mode. */
   const copyFn = /export function copyDraftingPrompt\([\s\S]*?\n}/.exec(ovP);
-  if (!copyFn) fail('overlays.js: copyDraftingPrompt() not found');
+  if (!copyFn) fail('the Course Board: copyDraftingPrompt() not found');
   else {
     /* ⚠ THE FIRST VERSION OF THIS WAS /catch|fallback/ AND IT WAS BORN DEAD.
        Deleting `.catch(fallback)` from the writeText chain left the word
@@ -6973,14 +7113,14 @@ for (const d of SEED_LIBRARY) {
   /* --- 7 · ★ THE BOARD EXPLAINS ITSELF, in three steps, from ONE function.
      "No hidden menus, no 'figure it out from a placeholder.'" --- */
   const guide = /function courseGuidanceBlock\([\s\S]*?\n}/.exec(ovP);
-  if (!guide) fail('overlays.js: courseGuidanceBlock() not found — the Board has stopped explaining itself');
+  if (!guide) fail('the Course Board: courseGuidanceBlock() not found — the Board has stopped explaining itself');
   /* THE DOORS ARE DATA NOW, so the guard reads the data. The first version
      matched prose inside the function and went red the moment the three
      paragraphs became three cards — which was the point of the change, not a
      regression. Checking COURSE_DOORS survives rewording and still fails if a
      door is dropped. */
   const doors = /const COURSE_DOORS\s*=\s*\[[\s\S]*?\n\];/.exec(ovP);
-  if (!doors) fail('overlays.js: COURSE_DOORS not found — the Board explains itself from that table');
+  if (!doors) fail('the Course Board: COURSE_DOORS not found — the Board explains itself from that table');
   else {
     for (const [what, re] of [['bringing a course in', /openReceiveCourse\('paste'\)/],
                               ['drafting one', /openReceiveCourse\('draft'\)/],
@@ -7117,7 +7257,7 @@ for (const d of SEED_LIBRARY) {
      automatically be "James Fiore's DC Electrical Circuit Analysis", and a
      course silently citing the wrong book is worse than one citing none. */
   const linkFn = /export function linkModuleBook\([\s\S]*?\n}/.exec(ovP);
-  if (!linkFn) fail('overlays.js: linkModuleBook() not found — the offer to link has no press behind it');
+  if (!linkFn) fail('the Course Board: linkModuleBook() not found — the offer to link has no press behind it');
   else if (!/bookSlug=slug/.test(linkFn[0]) || /\.reading\s*=/.test(linkFn[0])) {
     fail('linkModuleBook() should record `bookSlug` and leave `reading` alone. The TITLE is the author\'s '
        + 'and travels with the course; the slug is only true on this shelf.');
@@ -7194,6 +7334,63 @@ for (const d of SEED_LIBRARY) {
       }
       if (!/three sentences/.test(rp.practice || '')) {
         fail('moduleParts() dropped the last line of a real multi-line practice');
+      }
+      /* ★ THE SPLIT RECONSTRUCTS THE WHOLE MODULE (2026-09-04). The Course
+         Board renders `intro` and then the parts in `order`, and NEVER the raw
+         body as well — printing both is how the same paragraph ended up on
+         screen twice on 2026-08-15, found only by looking at a picture.
+
+         So the renderer is only honest if the pieces add back up to the whole.
+         Everything except the `**Label:**` markers themselves must survive,
+         because the room supplies those headings itself. Against the REAL
+         course file: a tidy fixture is exactly what hid the truncation bug
+         this same block was written for. */
+      const LABEL_RE = /\*\*[A-Z][^*\n]*:\*\*/g;
+      const norm = t => String(t).replace(LABEL_RE, ' ').replace(/\s+/g, ' ').trim();
+      for (const [i, s] of ((CF2.parseCourse(realMd, { user: 'user 1' }).lesson || {}).steps || []).entries()) {
+        const p = CF2.moduleParts(s.body);
+        const rebuilt = [p.intro, ...p.order.map(k => p[k])].filter(Boolean).join('\n');
+        if (norm(rebuilt) !== norm(s.body)) {
+          const a = norm(rebuilt).length, b = norm(s.body).length;
+          fail(`moduleParts(): module ${i + 1} of the real Junior EE course does not survive the split — `
+             + (a === b
+                 ? `same length (${a}), different text, so the pieces have been REORDERED or swapped rather `
+                   + `than lost.`
+                 : a < b ? `intro + parts is ${a} characters against the body's ${b}, so ${b - a} are LOST.`
+                         : `intro + parts is ${a} characters against the body's ${b}, so ${a - b} are `
+                           + `DUPLICATED — that is the same paragraph twice on screen.`)
+             + ` The Course Board renders the pieces and not the raw body, so this is what a person sees.`);
+          break;
+        }
+      }
+      /* THE LABEL THAT WAS NOT IN THE LIST. Both real course files write
+         `**Body:**` — 8 times and 5 — and nothing read it until 2026-09-04, so
+         the module's teaching text had no name and the Board printed the lot as
+         one wall. Its key is bodyText, never body: a step already has .body. */
+      if (!rp.bodyText || rp.bodyText.length < 200) {
+        fail('moduleParts() does not read **Body:** out of the real module. That is the teaching text — '
+           + 'without it the room has an objective and a practice with nothing between them.');
+      }
+      if ('body' in rp) {
+        fail("moduleParts() keys the Body part as `body`, which collides with step.body meaning the WHOLE "
+           + 'module. Use bodyText — this is the "by the end" lesson, applied before it bites.');
+      }
+      /* A MODULE WITH NO LABELS IS ALL INTRO — the backwards-compatible case,
+         and the reason every checklist course pinned before today renders
+         exactly as it did. Module 9 of the real course is that module. */
+      const plain = CF2.moduleParts('Just some prose.\n\nAnd a second paragraph.');
+      if (plain.intro !== 'Just some prose.\n\nAnd a second paragraph.' || plain.order.length) {
+        fail('moduleParts(): a module with no labels must come back whole as `intro` with no parts — '
+           + `got intro of ${plain.intro.length} chars and ${plain.order.length} part(s). Every thin course `
+           + 'pinned before the split depends on that.');
+      }
+      /* THE ORDER IS THE AUTHOR'S, not ours. A course that puts the practice
+         before the reading meant it, and a renderer that reshuffles is editing
+         somebody else's teaching. */
+      const rev = CF2.moduleParts('**Practice:** do it.\n\n**Objective:** know it.');
+      if (rev.order.join(',') !== 'practice,objective') {
+        fail(`moduleParts(): order must follow the body, not PART_LABELS — got [${rev.order.join(', ')}] `
+           + 'for a module that writes Practice before Objective.');
       }
     }
     const bodyAfter = CF2.parseCourse(doc, { user: 'user 1' }).lesson.steps[0].body;

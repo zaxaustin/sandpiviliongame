@@ -73,7 +73,7 @@ file](#running-it-from-source) — the download is the way in for everyone else.
    grates: the desktop app can download a **neural voice** that reads like a
    person — 88 MB, opt-in, offline forever after. Pause menu → 🔊 Voice
    settings.)*
-2. **Press `Esc` → 🗒 Your Notes** and write one line. It saves as you type.
+2. **Press `Esc` → 🗒️ Your Notes** and write one line. It saves as you type.
 3. **Go into the Study** (its own door on the Grounds) and set an intention for
    the day at the Writing Desk.
 4. **Walk southwest, down the lane, to the Inheritance Hall** — a walled court

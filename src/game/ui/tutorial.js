@@ -91,7 +91,7 @@ function doorLabel(d){
   const hit = Object.values(PLACES).find(p => p && p.door === d);
   if(hit) return hit.icon+' '+hit.label;
   return ({ openRoster:'👥 Who to ask', openConnections:'⚙ Manage AI connections',
-            openDailyTasks:'📋 Today’s Tasks', openNotesLog:'🗒 Your Notes' })[d] || d;
+            openDailyTasks:'📋 Today’s Tasks', openNotesLog:'🗒️ Your Notes' })[d] || d;
 }
 /* THE PRESS. Same shape as dailyTaskGo() — it says out loud when a door
    is not wired rather than doing nothing, because a silent dead button

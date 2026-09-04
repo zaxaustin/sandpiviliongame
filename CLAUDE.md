@@ -259,6 +259,25 @@ terms.
 agents without a doubt."* One at a time, chosen for a purpose, each with its own
 thread. Personality is the skin.
 
+**THREE TIERS, AND THEY ARE NOT THE SAME WORD** (2026-09-04, full account in
+[`plans/THE-THREE-TIERS.md`](plans/THE-THREE-TIERS.md)). *"My main concern is
+differentiating between the missions, the daily tasks and the other things."*
+
+- **A daily task is one day.** Built. Tomorrow starts empty, on purpose.
+- **A quest is the path to graduation, and IT IS NOT A THIRD STORE** — it is
+  `stageState()` + your own courses + `courseStanding().missing` +
+  `readyChecks()`, rendered. `data/tutorial.js` already refuses to be a second
+  progress system; a `data.quests` array would be rule 4's exact shape. This is
+  where *"we can make this like a game"* lives, and what keeps it serious is
+  that every step is an artifact you actually made — never a point, never a
+  level, never a score.
+- **A mission is after graduation, and the gate is on the CLAIM.** Reading one
+  is open to everyone always — purpose, plan, and every Missing node, on day
+  one, because a mission you cannot read is a tease. What graduation gates is
+  *carrying a package*. That is not a new kind of lock: it is `tutorial.js`
+  rule 3 word for word — **the gate is on the claim, never on the learning.**
+  No room locks. The Library never locks.
+
 **The Monk is no longer given a bigger model.** Retired 2026-08-07: *"lets not
 treat the monk differently for now hav him focus on guidens."* He used to get
 the largest installed local model and a deep token/timeout tier; now he gets

@@ -1,0 +1,281 @@
+================================================================
+DEV LOG — 2026-09-04
+Three tiers named, the Course Board cut out and rebuilt as rooms,
+and the day stops hiding in the backpack
+================================================================
+
+First session after beta.7.2. The steward arrived with a handoff written
+with Grok's help (five streams: recon, daily, courses, missions, seams)
+and then corrected the plan three times in a row, each correction worth
+more than the plan it changed:
+
+  1 · "the overlays was getting very long so I was trying to make things
+      go in other folders"
+  2 · "my main concern is differentiating between the missions, the daily
+      tasks and the other things... the mission should be a very high bar
+      where we're not gonna let people do that until they graduate"
+  3 · "as long as we can have Sebastian help and fix the course board
+      that will be very good"
+
+He also chose the scope himself — streams 1 and 2 only, then a playtest,
+which is the handoff's own instruction ("missions without a daily loop
+and a course room will become another empty hall"). Missions are NOT
+built and nothing here pretends otherwise.
+
+
+----------------------------------------------------------------
+0 · THE THREE TIERS, WRITTEN DOWN BEFORE ANY CODE
+----------------------------------------------------------------
+
+plans/THE-THREE-TIERS.md, and a standing decision in CLAUDE.md.
+
+  A DAILY TASK is one day. Built, finished, and not to be extended into
+  the others — a daily task that quietly persisted across days would be a
+  quest wearing the wrong clothes.
+
+  A QUEST is the path to graduation, AND IT IS NOT A THIRD STORE. It is
+  stageState() + your own courses + courseStanding().missing +
+  readyChecks(), rendered. data/tutorial.js already refuses to be a
+  second progress system in its own header ("nothing is stored that can
+  be derived"), and a data.quests array would be rule 4 in a new hat.
+  This is where "we can make this like a game" lives; what keeps it
+  serious is that every step is an artifact you actually made.
+
+  A MISSION is after graduation, and THE GATE IS ON THE CLAIM. Reading
+  one is open to everyone on day one — purpose, plan, every Missing node
+  — because a mission you cannot read is a tease. What graduation gates
+  is CARRYING A PACKAGE. That is not a new kind of lock: it is
+  tutorial.js rule 3 word for word, "the gate is on the claim, never on
+  the learning". No room locks. The Library never locks.
+
+⚠ THE STEWARD ALSO RESTATED WHAT F-RANK ACTUALLY IS, and it is much
+larger than INDEPENDENT-COURSE-GRADUATION.md says. Recorded verbatim in
+§4 of that file: first jhana as the entrance, then a course you made (or
+one you WALKED WITH YOUR OWN NOTES ADDED — that second option is not in
+the existing plan at all and is the more reachable half), then the ramp
+courses that do not exist yet (conduct and etiquette, how to meditate,
+how to interact in society, one base skill you can live on), measured by
+self-sufficiency and SPARE TIME rather than a course count.
+
+⚠⚠ AND THE HONEST HALF: THERE IS NO MEDITATION PRACTICE IN THIS
+PAVILION. THERE IS A POSTURE. toggleMeditate() in main.js cycles the
+avatar through sitting/lying/standing and plays a blip. It records
+nothing, times nothing, writes nothing to data.temple. Meanwhile the
+Keep's seventh fold says "Press M... the four postures were always this
+fold, made literal" and inv-meditation-attention in the Science Hall
+calls it "the four postures and the daily sit (M)". THERE IS NO DAILY
+SIT. A first-jhana gate has nothing underneath it at all, and that is
+the single largest gap between the plan and the code.
+
+Decided and recorded for the session that builds it: THE MISSION BOARD
+STANDS IN THE KEEP, beside the Eightfold Path, with the two guard
+changes that will cost written down now (SCENE_ORDER gains 'keep',
+SCENE_WITHOUT_PLACES loses its keep entry).
+
+
+----------------------------------------------------------------
+1 · THE COURSE BOARD MOVES OUT WHOLE — 15,872 lines to 14,555
+----------------------------------------------------------------
+
+1,420 contiguous lines, 6982-8402, ending exactly where the Archive Desk
+begins. The largest single room left in overlays.js and the fifth cut.
+ui/course-board.js, on the ui/daily-tasks.js seam: deps injected by
+initCourseBoard(), nothing imports backwards, window exports stay in
+overlays.js.
+
+THE PROOF THAT IT WAS A MOVE is that the three course suites passed with
+NOT ONE LINE EDITED. If a suite had needed changing it would not have
+been a move.
+
+Six deps injected, each genuinely not this room: hideAllOv/showOv,
+addCourse (the ONE door onto the board), notice, closeDialog, safeUrl.
+
+THE DEMO SHELF DID NOT GO WITH IT. It sat in the middle of those lines
+and is a LIBRARY feature — it writes personalLibrary and is pressed from
+the title screen. It stays, and imports COURSE_CAT_IDS back.
+
+★ ~30 GUARDS READ overlays.js BY NAME AND ALL WENT RED ON A CHANGE THAT
+ALTERED NO BEHAVIOUR. That is a guard tracking a FILE when its property
+is about a ROOM, and the effect is that every act of tidying reads as a
+regression — pressure to stop tidying. They read COURSE_UI_SRC now (both
+files, with a length floor, because a scrape that matches nothing reports
+that everything is missing — 2026-08-13, seven residents at once). The
+cost is stated in the comment rather than hidden: a Board renderer could
+drift back into overlays.js and stay green.
+
+★ AND THE FREE-IDENTIFIER SCANNER HAD TWO DEAD SPOTS, found the instant
+it saw these lines — it skips overlays.js by design, so 1,420 lines had
+never been scanned at all:
+
+  · a second `const` on the same line as `for(const id2 of [...])`
+    swallowed the loop variable, so id2 read as undefined in correct code
+  · `import { canTake as canTakeToday }` reported canTake as a reference.
+    An import declares; it never executes. Blanked rather than added to
+    the declared set, which would hide a real bare use further down.
+
+Both broken on purpose against green: deleting the for-of rule brings id2
+straight back, and deleting the starter-courses import still fails both
+its call sites, so the blanking did not blind it.
+
+
+----------------------------------------------------------------
+2 · THE MODULE BECOMES A ROOM
+----------------------------------------------------------------
+
+"the course surface is functional but still reads as a list, not a place
+you enter." It read that way for a precise reason: moduleParts() had
+known every label an author writes since August, and the Board rendered
+courseProse(s.body) — the whole module as one wall of prose at one size
+in one colour. The thing you were meant to DO looked exactly like the
+thing you were meant to READ.
+
+**Body:** WAS NOT EVEN IN PART_LABELS while both real course files use
+it, 8 times and 5. The labels those files actually write are Objective,
+Body, Primary resources, Practice, Reflection, Artifact. That list IS the
+room.
+
+moduleParts() keeps peeking exactly as before — every existing caller
+reads the same keys — and gains `intro` (everything before the first
+label) and `order` (the keys IN THE ORDER THE AUTHOR WROTE THEM, never
+ours; a course that puts the practice before the reading meant that). A
+module with no labels comes back whole as intro with no parts, which is
+why every thin course pinned before today renders unchanged.
+
+The room renders intro + parts and NEVER the raw body as well. npm test
+holds that they reconstruct the real Junior EE file — the 92 characters
+that do not survive are exactly the **Label:** markup, which the room now
+supplies itself — and that the Board does not paint both. Printing both
+is the same-paragraph-twice bug of 2026-08-15, found by looking at a
+picture and invisible to any check that asks "is the text present?".
+
+Also landed: a path rail (derived, nothing stored, NOTHING LOCKED); a
+"Next room" that moves you and ticks nothing, because reading ahead is
+not finishing; and an artifact slot.
+
+★ THE ARTIFACT SLOT TICKS NOTHING, and two guards forced that to stay
+true:
+
+  · it went in its own store, data.courseArtifacts, rather than a corner
+    of courseWork — that map is walked by module INDEX, and counting a
+    pasted link as an attempt would inflate the one number that means you
+    sat down and tried. The DATA_MAP guard then made it declare where it
+    goes (nowhere).
+  · THE BADGE GUARD caught the first version firing 'first-artifact' from
+    this press. That badge says "having worked it yourself", and a link
+    is not a motor. The award stayed where it was.
+
+SEBASTIAN NOW KNOWS ABOUT THE WORK, not only the time. butlerCourseRead()
+puts the course, the module you are on and what is left into his day-read
+— capped at three and naming its remainder, because a Butler reciting
+nine module titles is the Monk carrying 294 books again. Two presses: his
+door on the course, and "Where am I on the board?" in his own chat.
+
+★★ LOOKING KILLED THE FIRST VERSION OF READY-FOR-OTHERS. Opening it for
+any course YOU wrote meant a three-line list called "Tidy the shed" —
+sort the tools, throw out the rusted ones, put up one shelf — was handed
+an open box announcing five things "the standard asks for": no opening
+intention, no stated outcome, no licence, no prerequisites. That is the
+guilt inventory the-day.js refuses, aimed at a to-do list about a shed.
+It needs st.full as well, the same test standingBadge already uses. The
+same screenshot caught the closing sentence going false in its new
+context: "a checklist you keep for yourself is a fine thing to keep" is
+right under a fold and a small lie above a course you are preparing to
+hand on.
+
+
+----------------------------------------------------------------
+3 · THE DAY, FINDABLE
+----------------------------------------------------------------
+
+★ TODAY'S TASKS WAS FILED UNDER "WHAT YOU ARE CARRYING" — the backpack
+section, below Inventory and Steward Review — while the other Today sat
+in a different section entirely, and NEITHER OF THE TWO SURFACES CALLED
+TODAY MENTIONED THE OTHER ANYWHERE. It is under Your day now, beside the
+sun; the sun panel names the work when there is any and always carries a
+door to it.
+
+data/the-day.js is UNTOUCHED. Its five-item cap and four anti-nag rules
+are right, and "you have not set today's work yet" is exactly the guilt
+inventory it refuses. A pointer, not a rule.
+
+firstWeekOffer() is pure and offers what is ACTUALLY missing. Four
+properties make it an offer rather than a programme, all four with
+sabotage cases:
+
+  · it fills the FORM and never the save — the press that creates a day
+    is the same one that always did
+  · AT MOST TWO of three slots. The last is the personal habit and it is
+    the person's to name: left blank and focused, because the steward's
+    instruction was that it not be prescribed
+  · derived from what is missing, so somebody with four books is not told
+    to go and get a book
+  · it STOPS FOREVER after the first task ever set. A suggestion that
+    returns after you decline it is a nag with a nicer word.
+
+Two new STEP_WHERE rows, because the first week pointed at wrong doors:
+`intake` (bring a book in) is not `library` (the Request Board, a thing
+you QUEUE), and `course` is the Board where you pick one, not the desk
+where you work one.
+
+THE FORM FINALLY ASKS THE TAG. data/daily-tasks.js has said since August
+that a hand-written task "asks, because only the person knows whether
+ring the dentist is study" — and nothing asked. takeDailyTask() wrote no
+tag at all, so every typed task silently derived as `personal`, including
+a morning of study. A doc asserting what the code does not do, inside the
+file whose own header names that failure shape.
+
+And pressing "Take this into today" on a module that IS already today's
+work now says so and names how far in you are, instead of the general
+"you already have a day" — which read as the Pavilion failing to notice
+what it had just done for you.
+
+
+----------------------------------------------------------------
+WHAT THE GUARDS CAUGHT, because that is the only reason to trust it
+----------------------------------------------------------------
+
+Mid-change, without being asked:
+
+  · two missing window exports (fillFirstWeek, setDailyTaskTag) — both
+    would have been buttons that silently do nothing
+  · one missing import, TAG_KEYS — a ReferenceError on one branch, which
+    neither the build nor node --check would have said a word about
+  · state.dtTag undeclared in entities.js
+  · two missing imports in residents.js (currentUser, courseStanding)
+  · the DATA_MAP guard, on a new save store
+  · the badge guard, on a badge about to start lying
+
+Sabotage cases written and broken on purpose against a green baseline:
+five on the module split, three on the room's render, five on
+firstWeekOffer, two on the scanner's own dead spots. Two of the failure
+MESSAGES were then rewritten because breaking the guard showed them
+reporting "same length (1482) against 1482", which reads as a
+contradiction — they now say LOST, DUPLICATED or REORDERED.
+
+Two things only the screenshots found:
+  · "write down the two or three things you actually mean to do" sat
+    directly above an offer to write two of them for you
+  · STEP_WHERE.note used U+1F5D2, which has no glyph in the default
+    Windows emoji font — an empty tofu box beside "leave one note",
+    reading as a broken checkbox
+
+npm test green. Twelve live suites green: first-week, course-room,
+module-checklist, study-chain, course-format, writing-desk, study-table,
+every-room, preflight, tutorial-stages, speaking-pace, note-authorship.
+
+
+----------------------------------------------------------------
+WHAT IS DELIBERATELY NOT HERE
+----------------------------------------------------------------
+
+  · MISSIONS. Stream 3 of the handoff. Not started, by the steward's own
+    scoping. The tiers doc is what the next session starts from.
+  · QUESTS as a surface. The vocabulary is settled and the derivation is
+    named; nothing is rendered yet. Building it before missions exist
+    would risk the third checklist the handoff forbids.
+  · The tiers in MANUAL.md. CLAUDE.md carries the standing decision, but
+    the user handbook does not describe rooms that are not built.
+  · Anything under first jhana. Named as the largest gap, not filled.
+
+NEXT: the steward walks it. Then session 4 (mission store, board,
+workspace, F/E/D seeds) with the Keep as its door.

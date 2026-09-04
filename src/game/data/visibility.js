@@ -101,6 +101,20 @@ export const DATA_MAP = [
      Nothing publishes it, and no path to do so is built. */
   { key:'messages',     name:'Messages from the residents', state:'private', leaves:'Never. What they noticed about your work is between you and them.' },
   { key:'courseWork',   name:'Your work at the Learning Desk', state:'private', leaves:'Never on its own. What you attempted, and where you got stuck, is yours — a course you publish carries none of it.' },
+  /* THE THING A MODULE ASKED YOU TO MAKE, and where you put it. A link or a
+     line, one per module, written only when you press.
+
+     ⚠ ITS OWN STORE RATHER THAN A CORNER OF courseWork, and the reason is
+     mechanical: courseWork is {courseId: {moduleIndex: [attempts]}}, walked by
+     numeric index, so hanging a string-keyed map off it would put a non-module
+     under a module walk. It is also NOT an attempt — counting a link you pasted
+     as an attempt you made would inflate the one number on the checklist that
+     is supposed to mean you sat down and tried.
+
+     Off the course record on purpose, exactly like courseWork: a course you
+     publish is a thing you hand over, and where YOUR motor ended up is not
+     part of it. */
+  { key:'courseArtifacts', name:'What you made, and where you put it', state:'private', leaves:'Never. The artifact a module asked for is yours — a course you publish carries the instruction, never your copy of the result.' },
   /* The path you picked up. Declared 2026-08-07, when a new guard found that
      lesson-tree.js had been writing it to a store freshData() never mentioned
      — so it was in neither list, which is precisely the gap the older guard

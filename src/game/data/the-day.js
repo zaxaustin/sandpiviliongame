@@ -243,7 +243,7 @@ export function theDayItems(ctx = {}) {
         rather than a review queue. `seen` is set when a note is actually
         opened, not merely listed. */
   const forgotten = forgottenNotes(ctx.notes, today, 1)[0];
-  if (forgotten) push({ key: 'note-' + forgotten.n.key, icon: '🗒',
+  if (forgotten) push({ key: 'note-' + forgotten.n.key, icon: '🗒️',
     title: forgotten.n.title || 'A note you wrote',
     note: 'written ' + forgotten.age + ' days ago and not opened since — worth another look?',
     fn: 'openNotesLog', arg: forgotten.n.key });
