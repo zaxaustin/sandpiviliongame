@@ -201,7 +201,8 @@ data/seed.js → data/store.js → scenes.js → entities.js → ui/overlays.js 
   *(This entry said "~10k lines" until 2026-08-10, and the file's own header
   said "~10,000 lines, and that is fine" — both understated it by ~3,000. It
   then said 15,834 until 2026-09-04. See `plans/OVERLAYS-SPLIT-PLAN.md`.)*
-- **Already out of it:** `ui/course-board.js` (1,446 — the whole Board: the
+- **Already out of it:** `ui/missions.js` (the Mission Board and its workspace,
+  born outside from the first line), `ui/course-board.js` (1,446 — the whole Board: the
   list, the map, receive, the drafting prompts, the starter shelf, the module
   room and every verb), `ui/residents.js` (1,238 — `CHAT_AGENTS`, every
   `systemPrompt()`, and `pathwayBlock()` with the whole grounding chain), `ui/learning-desk.js` (1,217), `ui/lesson-tree.js` (1,063), `ui/study-table.js` (747),
@@ -445,16 +446,44 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > first task. The form finally asks the 🎓/🌿 tag it has claimed to ask for
 > since August.
 >
+> ## 🗺 MISSIONS ARE BUILT — 2026-09-04, the same day
+>
+> `data/missions.js` (pure: the F→S ladder, four seeds, `missionGate()`),
+> `ui/missions.js` (board + workspace), and **a station in the Keep at (2,8)**,
+> between Right Livelihood and Right Speech. The Keep's first station ever, so
+> `SCENE_ORDER` gained `keep` and `SCENE_WITHOUT_PLACES` lost its excuse.
+>
+> **Reading is never gated.** The whole ladder, every plan and every Missing
+> node render on a save that has graduated nothing. What waits is *carrying a
+> package*, and the refusal is a sentence that also says what is **not** locked.
+>
+> **★ `MISSIONS_NOT_BUILT` was a promise and it was kept.** It said *"if
+> Missions are ever built they will read this"*, `npm test` pinned it, and it is
+> now `WHAT_GRADUATING_MEANS` — with the guard changed sides: it fails if the
+> text claims they are unbuilt, if it stops naming what opened, or if it implies
+> reading was ever the prize.
+>
+> **Your half never touches the seed.** `data.missions[id]` holds exactly
+> `missing` / `notebook` / `took`, merged on read — the `catalogEdits` pattern,
+> because copying shipped records into the save is how every personal book
+> ended up in the catalogue twice.
+>
+> Twelve sabotage cases on the data layer, four on the tutorial constant, and
+> `test/live/missions.mjs` (8 sections) drives it on an **ungraduated** save
+> first. **Fourteen live suites green.**
+>
 > ### Still open, in order
-> 1. **The steward walks it.** That is the next thing, and it is the whole
->    reason the slice stopped here.
-> 2. **Missions — stream 3.** The store, the board in the Keep, the workspace,
->    F/E/D seeds. Start from `plans/THE-THREE-TIERS.md`.
-> 3. **A quest surface**, derived, once missions exist to be the far end of it.
-> 4. **The ramp**, which is the steward's real next stage: a daily sit that
->    records something, and the courses that do not exist yet.
-> 5. **`MANUAL.md` deliberately does not describe quests or missions.** The
->    handbook does not document rooms that are not built.
+> 1. **The steward walks it.** Still the next thing.
+> 2. **The ramp**, which is the real next stage in his own words: **a daily sit
+>    that records something** — `toggleMeditate()` still only changes posture —
+>    and the courses that do not exist yet (conduct, how to meditate, how to
+>    interact in society, one base skill). The F mission carries that gap as a
+>    stated Missing node, but *a Missing node is a note about work, not the
+>    work*.
+> 3. **A quest surface**, derived from `stageState()` + your own courses, now
+>    that missions exist to be the far end of it.
+> 4. **`MANUAL.md` describes missions now** and still says nothing about
+>    quests — the handbook does not document rooms that are not built.
 
 > ## ✅ 0.1.0-beta.7.1 IS CUT AND VERIFIED — 2026-08-19
 >

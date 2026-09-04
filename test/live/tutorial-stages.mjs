@@ -133,9 +133,18 @@ ok('a lesson of your own moves you to stage 5', /LEAVE SOMETHING FOR OTHERS/i.te
 ok('the five readiness rows are on screen',
    /It exists/.test(h) && /You walked it to the end/.test(h)
    && /stand alone/.test(h) && /what it produces/.test(h) && /left this machine/.test(h));
-/* THE SENTENCE THAT KEEPS IT HONEST. */
-ok('★ it says plainly that Missions are NOT built', /Missions are not built/.test(h));
-ok('★ and promises no door it cannot open', !/unlock/i.test(h) && !/F-rank (is|now)/i.test(h));
+/* THE SENTENCE THAT KEEPS IT HONEST — and it changed sides on 2026-09-04.
+   It used to have to say "Missions are not built", because they were a draft
+   and a graduation claiming to open a door onto nothing is the failure this
+   project names most often. Missions are built now (data/missions.js, and a
+   board in the Keep), so requiring the old wording would pin a lie in place.
+   What it has to say instead is the harder half, which never changed: exactly
+   one thing opens, and it is not a status. */
+ok('★ it names the ONE thing graduating changes', /carrying a piece/i.test(h));
+ok('★ and says the missions were readable all along — the gate is on the claim',
+   /never closed to you|readable since/i.test(h));
+ok('★ it promises no rank and no announcement',
+   !/unlock/i.test(h) && !/your rank/i.test(h) && !/F-rank (is|now)/i.test(h));
 ok('the derived rows say so, rather than pretending to have measured a judgement',
    /The Pavilion can see this one/.test(h));
 
@@ -201,8 +210,8 @@ ok('★ NOW it records — one press, and only when all five are true',
    !!(grad.graduated && grad.graduated.lesson === lessonId), JSON.stringify(grad.graduated || null));
 
 h = await panel();
-ok('the record is quiet, and repeats that Missions are not built',
-   /Recorded/.test(h) && /Missions are not built/.test(h));
+ok('the record is quiet, and repeats what graduating actually changed',
+   /Recorded/.test(h) && /carrying a piece/i.test(h));
 ok('no celebration screen', !/congratulat|well done|🎉/i.test(h));
 await p.screenshot({ path: 'test/live/_tut-stage5.png' });
 

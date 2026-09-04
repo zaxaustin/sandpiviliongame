@@ -120,6 +120,23 @@ is scenery, not access; nothing in this Pavilion is reachable only on foot.
   added to over time. It's never scored and never "done" on purpose: the point
   is that you can always keep climbing. The Monk can be asked about any single
   fold right from its panel.
+    - **🗺 The Mission Board** stands on the west wall, a pace from **Right
+      Livelihood**, and that placement is the whole idea. A **mission** is work
+      that outlasts a day and usually outlasts a person: F is standing on your
+      own feet, E is one useful thing kept running where you live, D is a
+      neighbourhood good that survives you stepping back, and the ladder goes
+      on past those to ranks nobody has written yet — which say so plainly
+      rather than being hidden.
+    - **All of it is open to read from your first minute** — every rank, every
+      plan, and everything still missing from one. Nothing is scored and no
+      rank is ever put on *you*.
+    - **What is missing** is a permanent section on every mission, not a
+      footnote. You can add to it, and what you add is marked as yours.
+    - **The one thing that waits** is *carrying* a piece — taking a work
+      package into your own day. That opens when you have made a course of your
+      own and edited it until a stranger could walk it. Until then the button
+      tells you so in a sentence; it does not go quietly grey, and nothing else
+      is locked.
 
 ---
 

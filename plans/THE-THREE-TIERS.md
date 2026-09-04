@@ -29,9 +29,9 @@ The steward, 2026-09-04:
 | Size | one day | weeks — it has an end | larger than one life |
 | Who sets it | you | the path sets it, you walk it | the world already needs it |
 | Available | now | now | **after you graduate** |
-| Where it lives | `data.dailyTasks` | **nowhere — derived** | `data.missions` |
+| Where it lives | `data.dailyTasks` | **nowhere — derived** | seeds in `data/missions.js`, your half in `data.missions` |
 | It ends in | a day recorded | **graduation** | work somebody else can carry |
-| Built? | yes, 2026-08-08 | the pieces exist, the surface does not | no |
+| Built? | yes, 2026-08-08 | the pieces exist, the surface does not | **yes, 2026-09-04** |
 
 Read down the "it ends in" row and the whole design is there. A day ends in a
 record of that day. A quest ends in you being someone who can make a thing and
@@ -91,8 +91,24 @@ it.
 
 ## 3 · A MISSION is after graduation, and the gate is on the CLAIM
 
-Not built. `MISSION-SYSTEM-PLAN.md` has the ranks; `MISSION-WORKSPACE-PLAN.md`
-has the workspace.
+**Built 2026-09-04** — `data/missions.js` (pure: the ladder, four seeds, and
+`missionGate()`), `ui/missions.js` (the board and the workspace), and a station
+in **the Keep** at (2,8), between Right Livelihood and Right Speech.
+`MISSION-SYSTEM-PLAN.md` has the ranks; `MISSION-WORKSPACE-PLAN.md` has the
+workspace shape. What shipped is the minimum living system: Header, Living Plan,
+What Is Missing, Work Packages and a local notebook are real; the Knowledge
+Shelf and hosted work are honest, labelled stubs.
+
+**The ladder is shown whole, F → S, and only four rungs are written.** The empty
+ones say so — *"not hidden, not earned, simply not written"* — because the plan
+keeps the sky visible on purpose and a ladder that stops at D is a quiet claim
+that nothing is above it. **No SS/SSS anywhere**, guarded.
+
+**Your half of a mission never touches the seed.** `data.missions[id]` holds
+exactly three things — the gaps you named, the notes you kept, and which
+packages you took — merged on read. Same shape as `data.catalogEdits` →
+`mergedDocs()`, and chosen because copying shipped records into the save is how
+every personal book ended up in the catalogue twice on 2026-08-18.
 
 **What is open to everyone, always:** reading a mission. Its rank, its title,
 its purpose, its Eightfold note, its whole Living Plan, and every **Missing**
@@ -118,11 +134,14 @@ a scar attached: `mission` sat in `KINDS.places` for a day with **no surface at
 all** and nothing noticed, because the guard only ran one way. When the mission
 surface is built, both directions get checked.
 
-**And `MISSIONS_NOT_BUILT` in `data/tutorial.js` is a promise to keep.** It is a
-pinned constant that today tells a graduating person the truth — *"Missions are
-not built. There is no F-rank door and this does not open one… If Missions are
-ever built they will read this."* The day missions exist, that sentence changes,
-and it changes because the door is real.
+**`MISSIONS_NOT_BUILT` was a promise, and it was kept on 2026-09-04.** It was a
+pinned constant telling a graduating person *"Missions are not built… If
+Missions are ever built they will read this."* They do. It is
+**`WHAT_GRADUATING_MEANS`** now: the missions were readable all along, and
+carrying a piece of somebody else's work is the one thing that changed. The
+`npm test` guard changed sides with it — it now fails if the text claims they
+are unbuilt, fails if it stops naming what actually opened, and fails if it
+implies reading was ever the prize.
 
 ---
 

@@ -1,7 +1,7 @@
 ================================================================
 DEV LOG — 2026-09-04
-Three tiers named, the Course Board cut out and rebuilt as rooms,
-and the day stops hiding in the backpack
+Three tiers named, the Course Board cut out and rebuilt as rooms, the
+day made findable, and Missions built in the Keep
 ================================================================
 
 First session after beta.7.2. The steward arrived with a handoff written
@@ -17,10 +17,16 @@ more than the plan it changed:
   3 · "as long as we can have Sebastian help and fix the course board
       that will be very good"
 
-He also chose the scope himself — streams 1 and 2 only, then a playtest,
-which is the handoff's own instruction ("missions without a daily loop
-and a course room will become another empty hall"). Missions are NOT
-built and nothing here pretends otherwise.
+He also chose the scope himself — streams 1 and 2 first, then a
+playtest, which is the handoff's own instruction ("missions without a
+daily loop and a course room will become another empty hall").
+
+⚠ THAT ORDER HELD, AND THEN THE SESSION CONTINUED PAST IT. Sections 0-3
+below are the slice he approved and merged. Sections 4-5 are what
+happened after he asked what to do next, chose missions, and made me
+check my own work before the merge — where he was right twice. So this
+log ends with missions BUILT, which the first three sections were
+written believing they would not be.
 
 
 ----------------------------------------------------------------
@@ -265,17 +271,115 @@ every-room, preflight, tutorial-stages, speaking-pace, note-authorship.
 
 
 ----------------------------------------------------------------
+4 · THE STEWARD CHECKED MY WORK, AND WAS RIGHT TWICE
+----------------------------------------------------------------
+
+Before merging he said: "if ready-for-others still opens on 'Tidy the
+shed', or the tofu / filename-guards are still live, fix those on the
+branch first. Do not hide them inside the mission commits." Checked
+rather than assumed. Two of the three were not finished.
+
+★ THE NOTE ICON WAS NEVER MISSING. I called it tofu, swapped that ONE
+row to a memo, and stopped -- leaving ~20 sites on the old character and
+giving one concept two icons, which is the drift rule 4 exists for,
+introduced by the fix. Rendering the candidates settled it: U+1F5D2 is
+not missing, it defaults to TEXT presentation on Windows and draws as a
+monochrome outline while everything around it is colour. At 12px that
+outline is a rectangle. U+FE0F asks for emoji presentation and the same
+character draws as a solid notepad. One code point, 38 occurrences, 13
+files -- and the file list was DERIVED with git grep, which found
+residents.js and tutorial.js that my own hand-written list had missed
+because I had truncated the grep at 20 lines.
+
+★ EIGHT GUARD MESSAGES STILL NAMED THE WRONG FILE. The checks were
+repointed at COURSE_UI_SRC and went green; the SENTENCES still opened
+"overlays.js: ..." for eight things now in course-board.js. My own
+comment on that commit says "a guard that names the wrong file sends the
+next person to the wrong room". They name the ROOM now. Only the eight
+that moved -- takePacket, acceptDropAnywhere and intakeBookFiles
+genuinely stayed, and which file each name lives in was derived by
+looking it up rather than assumed.
+
+
+----------------------------------------------------------------
+5 · MISSIONS, AND THE PROMISE THAT CAME DUE
+----------------------------------------------------------------
+
+Merged, then built. data/missions.js is pure -- the F->S ladder, four
+seeds, missionGate() -- and ui/missions.js is its own module from the
+first line. The door is a station in THE KEEP at (2,8), on the west wall
+between RIGHT LIVELIHOOD (2,7) and RIGHT SPEECH (3,9), which is the
+steward's choice and is literal: F rank IS Right Livelihood held in line
+with the folds. It is the Keep's first station ever, so SCENE_ORDER
+gained 'keep' and SCENE_WITHOUT_PLACES lost the excuse reading "people
+and the eight folds, not furniture".
+
+FOUR DERIVED GUARDS COVERED THE WORLD DOOR with no new test code: the
+flood fill proves the station is reachable, PLACES is crossed against
+scenes.js both ways, KNOWN_STATION_KINDS is scraped out of main.js's own
+onAction() so a station kind with no dispatch fails, and the
+window-export cross-check catches a door nobody wired.
+
+★ READING IS NEVER GATED, and that is the sentence the whole slice keeps.
+The ladder, every plan and every Missing node render on a save that has
+graduated nothing. What waits is CARRYING a package. The refusal is a
+sentence, and it also says what is NOT locked -- without that clause a
+mission reads as a shut room.
+
+★★ MISSIONS_NOT_BUILT WAS A PROMISE AND THIS IS IT BEING KEPT. That
+constant told a graduating person "Missions are not built... IF MISSIONS
+ARE EVER BUILT THEY WILL READ THIS", and npm test pinned the wording so
+it could not rot quietly. It is WHAT_GRADUATING_MEANS now, and the guard
+changed sides with it: it fails if the text claims they are unbuilt,
+fails if it stops naming what actually opened, and fails if it implies
+reading was ever the prize.
+
+⚠ THE OVERLAY RULE. data.missions[id] holds exactly three things --
+missing, notebook, took -- and the seed text stays in the module, merged
+on read. The catalogEdits/mergedDocs pattern, chosen because copying
+shipped records into the save is how every personal book ended up in the
+catalogue TWICE on 2026-08-18. The live suite asserts the save's keys are
+exactly those three and that no mission prose is in there.
+
+One of F's Missing nodes is the honest one: "A sitting practice that
+keeps a record -- NOT BUILT". Pressing M changes posture and keeps
+nothing, so that half of the rank cannot be met yet, and the mission says
+so rather than offering a checkbox that means nothing.
+
+TWELVE SABOTAGE CASES on the data layer and four on the tutorial
+constant -- and THREE OF THE SIXTEEN WERE ABOUT THE GUARDS THEMSELVES:
+
+  · the SS/SSS check cried wolf on its own subject, tripping on the
+    comment explaining that SS/SSS are deliberately absent
+  · the purity check asserted AFTER importing the module, so an impure
+    missions.js produced a raw loader stack trace instead of a sentence
+  · the no-announcement check matched the word "announce" and failed on
+    the correct copy "Nothing is announced, nobody else is told"
+
+Two guards in this repo have already been thrown away for crying wolf.
+That is three near-misses in one sitting, all found by breaking them.
+
+AND LOOKING KILLED TWO DRAFTS -- both the same bug, now committed three
+times in one week: the board's notice restated the gate sentence two
+lines above the gate itself, and every Missing node rendered in full
+inside the living plan AND again underneath it. The plan is the document;
+"what is missing" is the scannable index, with "under X" as the way back.
+
+
+----------------------------------------------------------------
 WHAT IS DELIBERATELY NOT HERE
 ----------------------------------------------------------------
 
-  · MISSIONS. Stream 3 of the handoff. Not started, by the steward's own
-    scoping. The tiers doc is what the next session starts from.
   · QUESTS as a surface. The vocabulary is settled and the derivation is
-    named; nothing is rendered yet. Building it before missions exist
-    would risk the third checklist the handoff forbids.
-  · The tiers in MANUAL.md. CLAUDE.md carries the standing decision, but
-    the user handbook does not describe rooms that are not built.
-  · Anything under first jhana. Named as the largest gap, not filled.
+    named; nothing is rendered yet.
+  · Commons upload, Inheritance Hall bequests, multi-user carriers,
+    SS/SSS, and any score of any kind.
+  · The Knowledge Shelf and hosted work -- honest, labelled stubs inside
+    the workspace rather than absent.
+  · ANYTHING UNDER FIRST JHANA. Still the largest gap between the plan
+    and the code, and now stated on the F mission where the design says
+    gaps belong. ⚠ A Missing node is a note about work, not the work.
 
-NEXT: the steward walks it. Then session 4 (mission store, board,
-workspace, F/E/D seeds) with the Keep as its door.
+NEXT: the steward walks it. Then the ramp -- a daily sit that records
+something, and the courses that do not exist yet. Missions are a board
+you can stand on, not the practice itself.
