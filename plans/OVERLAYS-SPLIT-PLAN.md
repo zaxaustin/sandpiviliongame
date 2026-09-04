@@ -12,9 +12,26 @@ run. This one derives its order from a table `npm test` already checks.
 
 | | |
 |---|---|
-| `overlays.js` | **15,834 lines**, **740 top-level definitions** |
+| `overlays.js` | **14,555 lines** (was 15,834 when this table was written; the Course Board came out 2026-09-04) |
 | of which | **74% code** · 22% comment · ~2,000 lines carrying HTML markup |
-| already out | `ui/lesson-tree.js` **1,063** · `ui/residents.js` **1,017** · `ui/study-table.js` **747** · `ui/daily-tasks.js` **334** · `ui/dom.js` **27** |
+| already out | `ui/course-board.js` **1,446** · `ui/residents.js` **1,238** · `ui/learning-desk.js` **1,217** · `ui/lesson-tree.js` **1,063** · `ui/study-table.js` **747** · `ui/daily-tasks.js` **334** · `ui/dom.js` **27** |
+
+**What the Course Board cut taught, 2026-09-04 — read this before the next
+one.** The move itself was clean: 1,420 contiguous lines, one `initCourseBoard()`
+call, six injected deps, and not one line of the three course suites edited.
+What was *not* clean was the test suite: **~30 guards read `overlays.js` by
+name** and all went red on a change that altered no behaviour whatsoever. A
+guard whose property is *"the Board still renders a module body"* must not be
+written against a filename, or every act of tidying looks like a regression and
+the pressure is to stop tidying. They read `COURSE_UI_SRC` now — both files,
+with a length floor, because a scrape that matches nothing reports that
+everything is missing.
+
+Two dead spots in `npm test`'s own free-identifier scanner also surfaced the
+moment it saw these lines for the first time (it skips `overlays.js` by design):
+a second `const` on the same line as a `for(const x of …)` swallowed the loop
+variable, and `import { a as b }` reported `a` as an undefined reference. Both
+fixed and both broken on purpose to prove it.
 
 **The biggest single functions**, which is where the weight is:
 

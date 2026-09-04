@@ -193,17 +193,27 @@ data/seed.js → data/store.js → scenes.js → entities.js → ui/overlays.js 
 - **`entities.js`** — the one mutable `state` and the one saved `data` object,
   `freshData()` + every migration, world lookups (`tileAt`, `blocked`,
   `plantingAt`, `canPlantAt`), fishing, NPC wander.
-- **`ui/overlays.js`** — **the big one: 15,834 lines** (740 top-level
-  definitions, ~2,000 lines carrying HTML). Every panel not yet extracted, the
-  chat stack, and the window-export block, which it owns permanently. **It opens
-  with a map of itself**, anchored to searchable text rather than line numbers
-  and checked by `npm test`. Read that first. *(This entry said "~10k lines"
-  until 2026-08-10, and the file's own header said "~10,000 lines, and that is
-  fine" — both understated it by ~3,000. See `plans/OVERLAYS-SPLIT-PLAN.md`.)*
-- **Already out of it:** `ui/residents.js` (1,238 — `CHAT_AGENTS`, every
-  `systemPrompt()`, and `pathwayBlock()` with the whole grounding chain), `ui/lesson-tree.js` (1,063), `ui/study-table.js` (747),
+- **`ui/overlays.js`** — **the big one: 14,555 lines**, down from 15,872 when
+  the Course Board came out on 2026-09-04 (~2,000 lines carrying HTML). Every
+  panel not yet extracted, the chat stack, and the window-export block, which it
+  owns permanently. **It opens with a map of itself**, anchored to searchable
+  text rather than line numbers and checked by `npm test`. Read that first.
+  *(This entry said "~10k lines" until 2026-08-10, and the file's own header
+  said "~10,000 lines, and that is fine" — both understated it by ~3,000. It
+  then said 15,834 until 2026-09-04. See `plans/OVERLAYS-SPLIT-PLAN.md`.)*
+- **Already out of it:** `ui/course-board.js` (1,446 — the whole Board: the
+  list, the map, receive, the drafting prompts, the starter shelf, the module
+  room and every verb), `ui/residents.js` (1,238 — `CHAT_AGENTS`, every
+  `systemPrompt()`, and `pathwayBlock()` with the whole grounding chain), `ui/learning-desk.js` (1,217), `ui/lesson-tree.js` (1,063), `ui/study-table.js` (747),
   `ui/daily-tasks.js` (334 — **born outside**, the shape to copy), `ui/dom.js`
   (27 — `esc`/`jsq`).
+  **⚠ The Course Board cut is the one to copy from now on**, because it is the
+  first that moved a room with guards already pointing at it: ~30 checks in
+  `npm test` read `overlays.js` *by name* and went red on a move that changed no
+  behaviour at all. They now read `COURSE_UI_SRC` — both files — because the
+  property each one holds is *"the Board still does this"*, never *"this file
+  contains this"*. A guard that tracks a filename is a guard that punishes
+  tidying.
 - **`render.js`** — owns the canvas; reads state, never mutates it.
 - **`data/`** — `seed.js` (**now `[]`**, the shape and `TRADITIONS`/`CATEGORIES`
   remain), `store.js` (persistence + library adapter; `mergedDocs()` is the one

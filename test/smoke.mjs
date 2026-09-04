@@ -73,6 +73,33 @@ const fnBody = (src, name) => {
   return '';
 };
 
+/* ★ THE COURSE BOARD'S UI, WHEREVER IT LIVES. Moved out of overlays.js on
+   2026-09-04 into ui/course-board.js — 1,420 lines, the fifth cut. Roughly
+   thirty guards below assert that the Board still renders a body, still offers
+   the book door, still explains itself; every one of them read overlays.js by
+   name and went red on the move, which is a guard tracking a FILE when its
+   property is about a ROOM.
+
+   ⚠ Read as one source deliberately, and the cost is stated rather than
+   hidden: a guard can no longer prove WHICH of the two files holds the thing,
+   so a Board renderer could in principle drift back into overlays.js and stay
+   green. That trade is acceptable here because the failure it must catch is
+   "the Board stopped doing this at all", and unacceptable for anything where
+   the file itself is the property — those keep reading their own file.
+
+   ⚠ AND IT MUST NOT BE EMPTY. A source scrape that matches nothing reports
+   that everything is missing (2026-08-13, seven residents at once), so a
+   length floor turns a broken read into its own loud failure instead of
+   thirty misleading ones. */
+const COURSE_UI_SRC = ['../src/game/ui/overlays.js', '../src/game/ui/course-board.js']
+  .map(f => noComments(readFileSync(new URL(f, import.meta.url), 'utf8').replace(/\r\n/g, '\n')))
+  .join('\n');
+if (COURSE_UI_SRC.length < 200000) {
+  throw new Error('smoke: the Course Board UI scrape read only ' + COURSE_UI_SRC.length
+    + ' characters — the files moved or the read is broken, and every Board assertion below it '
+    + 'would report the whole room missing');
+}
+
 import { SEED_LIBRARY, TRADITIONS } from '../src/game/data/seed.js';
 
 /* DERIVED FROM THE DISPATCH ITSELF. Every `st.kind==='x'` in onAction() —
@@ -805,6 +832,14 @@ for (const [key, s] of Object.entries(scenes)) {
     /* for (const x OF ...) and for (const k IN ...) bind x and k. Missing this
        flagged `need`, `r` and `line` — three ordinary loop variables. */
     for (const m of code.matchAll(/\b(?:const|let|var)\s+([^\n;]*?)\s+(?:of|in)\s/g)) addDecls(m[1]);
+    /* ⚠ THE SAME LINE CAN DECLARE TWICE, and the rule above only sees the
+       first `const` on it. `const say=t=>{ for(const id2 of [...]) ...}` is one
+       line with two declarations: the lazy match runs from the FIRST const and
+       swallows `for(const id2` as part of its own name, so `id2` was reported
+       as an undefined variable in correct code. Anchoring on `for(` cannot be
+       swallowed that way. Found 2026-09-04 the moment the Course Board moved
+       into ui/ and this scanner saw those lines for the first time. */
+    for (const m of code.matchAll(/for\s*\(\s*(?:const|let|var)\s+([^\n;]*?)\s+(?:of|in)\s/g)) addDecls(m[1]);
     // multi-declarator lines:  const TREE_COL=230, TREE_ROW=112;
     for (const m of code.matchAll(/\b(?:const|let|var)\s+([^\n;]*)/g)) addDecls(m[1]);
     for (const m of src.matchAll(/import\s*\{([^}]*)\}/g)) {
@@ -825,7 +860,16 @@ for (const [key, s] of Object.entries(scenes)) {
   const moved = readdirSync(uiDir).filter(f => f.endsWith('.js') && f !== 'overlays.js');
   for (const file of moved) {
     const src = readFileSync(new URL(file, uiDir), 'utf8');
-    const code = executable(src);
+    /* ⚠ AN IMPORT DECLARES; IT NEVER EXECUTES. `import { canTake as canTakeToday }`
+       binds canTakeToday and mentions canTake, and the mention is not a
+       reference to anything — but it is a bare identifier on a line of code, so
+       the scan below reported it as a ReferenceError waiting to happen. Blanked
+       rather than special-cased in declaredIn(), because adding canTake to the
+       DECLARED set would then hide a real bare use of it further down — proven
+       by deleting an import and watching both its call sites still fail. */
+    const code = executable(src)
+      .replace(/\bimport\s*\{[^}]*\}\s*from\b/g, m => m.replace(/[^\n]/g, ' '))
+      .replace(/\bimport\s+[A-Za-z_$][\w$]*\s*,?\s*(?:\{[^}]*\})?\s*from\b/g, m => m.replace(/[^\n]/g, ' '));
     const have = declaredIn(src, code);
     const seen = new Set();
     const lines = code.split('\n');
@@ -6408,8 +6452,13 @@ for (const d of SEED_LIBRARY) {
   if (/<b>/.test(mdLite('a * b * c'))) fail('ui/dom.js: mdLite() turned single asterisks into markup');
 
   /* --- 6 · the packet carries the document --- */
-  const ovC = readFileSync(new URL('../src/game/ui/overlays.js', import.meta.url), 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+  /* ⚠ THE COURSE BOARD MOVED to ui/course-board.js on 2026-09-04 and these
+     guards followed the ROOM, not the file. The property every one of them
+     holds is "the Board still does X" — never "overlays.js contains X" — so
+     reading both is correct rather than a loosening. What it costs is that a
+     guard can no longer say WHICH file to open; the messages say the Board,
+     and `courseUI` below is the two places it can be. */
+  const ovC = COURSE_UI_SRC;
   if (!/kind:'lesson'[\s\S]{0,400}body:emitCourse\(/.test(ovC)) {
     fail('overlays.js: a lesson packet no longer carries body:emitCourse(node). Steps would go back to '
        + 'being flattened to `title | body`, which truncates every paragraph on the way to another person.');
@@ -6908,8 +6957,7 @@ for (const d of SEED_LIBRARY) {
   /* --- 6 · ★ IT HAS A CALLER. The exact shape of this project's oldest bug:
      groundingFor() was pure, tested, documented as load-bearing, and called
      by nothing for weeks. This module was ALSO inert for an hour today. --- */
-  const ovP = readFileSync(new URL('../src/game/ui/overlays.js', import.meta.url), 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+  const ovP = COURSE_UI_SRC;   // overlays.js + course-board.js — see the note at ovC
   if (!/buildDraftingPrompt\(/.test(ovP)) {
     fail('nothing in ui/ calls buildDraftingPrompt(). A pure function with no caller is perfectly testable '
        + 'and completely inert — see groundingFor(), which two documents called load-bearing while nothing '
