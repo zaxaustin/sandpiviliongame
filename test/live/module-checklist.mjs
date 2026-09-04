@@ -172,9 +172,20 @@ await wait(600);
 const msg = await panelText('coursePanel');
 const after2 = (await save()).dailyTasks || [];
 ok('★ no second day of tasks was taken', after2.length === 1, after2.length + ' tasks');
+/* ⚠ THE SENTENCE GOT MORE SPECIFIC ON 2026-09-04, and this assertion moved
+   with it rather than pinning the old one. canTake() still refuses a second
+   day's work with "You already have today's tasks — <title>", which is true and
+   right in general — but when the live task IS THIS VERY MODULE, which is
+   exactly what this section presses, that reads as the Pavilion failing to
+   notice what it just did for you. It now names the module and how far in you
+   are. The property under test never changed: it refuses in a sentence, and
+   never silently. */
 ok('★ and it said why — never a silent no-op',
-   /already have today's tasks/i.test(msg.replace(/’/g, "'")),
-   msg.replace(/\s+/g, ' ').match(/You already[^.]*\./)?.[0] || '(no sentence found)');
+   /already today's work/i.test(msg.replace(/’/g, "'")),
+   msg.replace(/\s+/g, ' ').match(/This module is already[^.]*\./)?.[0] || '(no sentence found)');
+ok('★ and the sentence is about THIS module, not just "you already have a day"',
+   /\d+ of \d+ done/.test(msg),
+   (msg.match(/\d+ of \d+ done/) || ['(no count)'])[0]);
 
 console.log('\n4 · Do the work, and the row fills in by itself\n');
 ok('the module offers the desk', await clickText('work it at the Learning Desk'));

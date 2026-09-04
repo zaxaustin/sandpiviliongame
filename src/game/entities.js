@@ -142,6 +142,11 @@ export const state = {
   // in sync with a list that changes. Session-only; walking resumes from the
   // first unfinished module every time you come back, which is where you are.
   courseModule:null,
+  // Which kind of day's work the half-filled task form is claiming to be.
+  // Session-only ON PURPOSE: it is a form field, not a preference, and a
+  // remembered answer would silently tag tomorrow's task with yesterday's
+  // reason. Written to the task itself only when the form is submitted.
+  dtTag:null,
   // Board view: list (default) or the branching map, and which course the map
   // has expanded. Session-only — a view is where you are looking, not
   // something you own, and it should not follow you to another machine.

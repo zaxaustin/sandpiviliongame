@@ -30,7 +30,7 @@ import { esc, jsq } from './dom.js';
 import {
   STEP_WHERE, WHERE_KEYS, stepDoor, isToday, activeTask, earlierToday, beforeToday,
   stepsDone, allDone, canTake, closeOut, streakAfter, TASKS_NOTICE,
-  TASK_TAGS, tagOf,
+  TASK_TAGS, TAG_KEYS, tagOf, firstWeekOffer,
 } from '../data/daily-tasks.js';
 import { Store } from '../data/store.js';
 import { ROLES, ROLE_KEYS } from '../data/roles.js';
@@ -163,6 +163,14 @@ function renderDailyTasks() {
   ? `<p style="color:#9c8b74">That is ${done.length === 1 ? 'a day\'s work' : 'two sittings'} done.
       Set more if you have the day for it — or leave it here, which is also a finished day.</p>
     <div class="meta" id="dailyTaskMsg"></div>`
+  /* ⚠ TWO SENTENCES THAT COMPETED, read off the screenshot. "Write down the two
+     or three things you actually mean to do" sat directly above an offer to
+     write two of them for you — the instruction and the shortcut arguing on one
+     screen. When there is an offer the paragraph gets out of its way and only
+     says what is true; when there is not, it says what it always said. */
+  : currentOffer()
+  ? `<p style="color:#9c8b74">Nothing set for today yet.</p>
+    <div class="meta" id="dailyTaskMsg"></div>`
   : `<p style="color:#9c8b74">Nothing set for today yet. Write down the two or three things you
       actually mean to do — the point is the size, not the list.</p>
     <div class="meta" id="dailyTaskMsg"></div>`;
@@ -173,7 +181,7 @@ function renderDailyTasks() {
     <div class="meta">${esc(TASKS_NOTICE)}</div>
     ${streakLine}
     ${body}
-    ${live ? '' : newTaskForm()}
+    ${live ? '' : firstWeekBlock() + newTaskForm()}
     ${done.length ? `
       <h3 style="margin-top:22px">Already done today</h3>
       <div class="meta">Finished and recorded. You can set more work if you have the day for it.</div>
@@ -182,6 +190,63 @@ function renderDailyTasks() {
       <h3 style="margin-top:22px">Before today</h3>
       <div class="meta">What you set out to do, and what you got to. Take any of it up again.</div>
       ${past.map(t => card(t, t.taken || '')).join('')}` : ''}`;
+}
+
+/* ★ THE FIRST WEEK — an OFFER above the form, never a plan in the save.
+   The rules are in data/daily-tasks.js and pure; this draws them and fills the
+   boxes in. Nothing is written by pressing this: the form is filled, and the
+   press that creates a day's work is still "📋 Set it for today", exactly as
+   it has been since this board was built. */
+function currentOffer() {
+  let docs = 0;
+  try { docs = (Store.allDocs() || []).length; } catch (e) { docs = 0; }
+  const notes = Object.values(data.bookNotes || {}).reduce((n, a) => n + ((a || []).length), 0);
+  return firstWeekOffer({
+    catalogueCount: docs,
+    noteCount: notes,
+    /* EVER, and that is the whole stop condition — see the header there. */
+    tasksEver: tasks().length,
+    courses: data.courses || [],
+  });
+}
+function firstWeekBlock() {
+  const offer = currentOffer();
+  if (!offer) return '';
+  return `
+    <div class="card" id="firstWeekOffer" style="cursor:default;border-color:#c9a86a;margin-top:14px">
+      <div class="t">${esc(offer.title)}</div>
+      <div class="s" style="margin-top:4px">If you want somewhere to start, these are the three things the
+        rest of the Pavilion is built on. Pressing this only fills the boxes below —
+        <b>nothing is set until you press "Set it for today"</b>.</div>
+      <ul class="meta" style="margin:8px 0 0;padding-left:18px">
+        ${offer.steps.map(s => `<li style="margin:2px 0">${STEP_WHERE[s.where] ? STEP_WHERE[s.where].icon : '○'}
+          ${esc(s.text)}</li>`).join('')}
+        <li style="margin:2px 0;opacity:.75">🌿 and one thing of your own — anything at all, and nobody
+          here is going to suggest what</li>
+      </ul>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost" onclick="fillFirstWeek()">✎ Put these in the form</button>
+      </div>
+    </div>`;
+}
+export function fillFirstWeek() {
+  const offer = currentOffer(); if (!offer) return;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  set('dtTitle', offer.title);
+  offer.steps.forEach((s, i) => {
+    if (i > 2) return;
+    set('dtStep' + i, s.text);
+    const sel = document.getElementById('dtWhere' + i);
+    if (sel) { sel.value = s.where; dailyTaskWhereChanged(i); }
+    if (s.ref) set('dtRef' + i, s.ref);
+  });
+  /* ⚠ THE LAST SLOT IS LEFT EMPTY AND FOCUSED, on purpose. The personal habit
+     is the one the person writes, and a suggestion in that box would be the
+     Pavilion telling somebody what their own life should contain. */
+  const blank = document.getElementById('dtStep' + Math.min(offer.steps.length, 2));
+  if (blank) { blank.placeholder = 'and one of your own — anything at all'; blank.focus(); }
+  say('Filled in. Change any of it, add your own — then set it for today.');
+  blip(660, .05);
 }
 
 /* The form. Deliberately plain: three step slots, because the whole point is
@@ -195,6 +260,21 @@ function newTaskForm() {
     <input type="text" id="dtTitle" placeholder="e.g. Start on Tesla's notebooks">
     <label>Part of something bigger? (optional)</label>
     <input type="text" id="dtSource" placeholder="e.g. Learning electronics">
+    ${/* ★ THE TAG, FINALLY ASKED FOR. data/daily-tasks.js has said since the tag
+          was added that a task built from a course "is obviously learning" and a
+          hand-written one "asks, because only the person knows whether 'ring the
+          dentist' is study" — and then nothing asked. takeDailyTask() wrote no
+          tag at all, so tagOf() silently answered `personal` for every task
+          anybody typed, including a morning of study.
+
+          That is a document asserting something the code does not do, which is
+          this project's oldest and most expensive failure shape, sitting inside
+          the file whose own header names it. Two buttons. */''}
+    <label style="margin-top:8px">Which kind of day's work is this?</label>
+    <div class="row" id="dtTagRow" style="gap:6px">
+      ${TAG_KEYS.map(k => `<button type="button" class="btn ghost" id="dtTag_${k}"
+        onclick="setDailyTaskTag('${k}')">${TASK_TAGS[k].icon} ${TASK_TAGS[k].label}</button>`).join('')}
+    </div>
     ${[0, 1, 2].map(i => `
       <label style="margin-top:8px">Step ${i + 1}${i ? ' (optional)' : ''}</label>
       <div class="row" style="gap:6px">
@@ -225,6 +305,19 @@ export function dailyTaskWhereChanged(i) {
   row.style.display = '';
 }
 
+/* Which one is chosen, held on `state` rather than in the save — it is a
+   half-filled form, not a preference, and it dies with the panel. Nothing is
+   written until the form is submitted. */
+export function setDailyTaskTag(k) {
+  if (!TASK_TAGS[k]) return;
+  state.dtTag = state.dtTag === k ? null : k;      // press it again to un-say it
+  for (const key of TAG_KEYS) {
+    const el = document.getElementById('dtTag_' + key);
+    if (el) el.className = 'btn' + (state.dtTag === key ? '' : ' ghost');
+  }
+  blip(state.dtTag ? 700 : 520, .04);
+}
+
 export function takeDailyTask() {
   const today = todayKey();
   const gate = canTake(tasks(), today);
@@ -248,7 +341,12 @@ export function takeDailyTask() {
   if (!steps.length) { say('Add at least one step — what is the first thing you will actually do?'); return; }
   tasks().unshift({ id: Date.now(), title, taken: today,
     source: srcLabel ? { kind: 'free', ref: '', label: srcLabel } : null,
+    /* Only when they actually said. An unanswered question stays unanswered —
+       tagOf() then derives it, which is the honest fallback and exactly what
+       it did before this was asked. */
+    ...(TASK_TAGS[state.dtTag] ? { tag: state.dtTag } : {}),
     steps, closed: false });
+  state.dtTag = null;
   persist(); logActivity('Set today\'s work: "' + title + '".'); blip(740, .07);
   renderDailyTasks(); setHud();
 }

@@ -70,7 +70,7 @@ import { attemptsFor, workModuleHere, renderLearningDesk } from './learning-desk
    overlays.js `canTake` collided with a local const inside renderGrove(); here
    there is nothing to collide with, but the ~1,400 moved lines say
    `canTakeToday(...)` and a move that also renames is no longer a move. */
-import { canTake as canTakeToday, taskFromChecklist } from '../data/daily-tasks.js';
+import { canTake as canTakeToday, taskFromChecklist, activeTask } from '../data/daily-tasks.js';
 
 /* Injected once, at import time in overlays.js — the ui/daily-tasks.js shape.
    Six things, and every one of them is genuinely not this room:
@@ -1282,6 +1282,21 @@ export function courseToTasks(id, i){
   const say=t=>{ for(const id2 of ['courseMsg','lwTaskMsg']){
     const el=document.getElementById(id2); if(el) el.textContent=t; } };
   if(!Array.isArray(data.dailyTasks)) data.dailyTasks=[];
+  /* ★ "YOU ALREADY DID THIS" IS A DIFFERENT SENTENCE FROM "YOU ALREADY HAVE A
+     DAY" (2026-09-04). canTake() refuses a second day's work with a good, true
+     refusal — "You already have today's tasks — <title>" — but when the live
+     task IS this very module, that reads as the Pavilion failing to recognise
+     what it just did for you. The person presses again because nothing looked
+     like it happened the first time.
+
+     Same refusal either way, nothing is written; it just says which of the two
+     things is true, and offers the door to the one it is talking about. */
+  const live=activeTask(data.dailyTasks, todayKey());
+  if(live && live.source && live.source.ref === String(c.id)+':'+i){
+    const n=(live.steps||[]).filter(s=>s&&s.done).length, m=(live.steps||[]).length;
+    return say('This module is already today\'s work — '+n+' of '+m+' done. '
+      + 'Open Today\'s Tasks to pick it up (📋 in the menu, under Your day).');
+  }
   const gate=canTakeToday(data.dailyTasks, todayKey());
   if(!gate.ok) return say(gate.reason);
   const task=taskFromChecklist(c, i, checklistFor(c, i), todayKey());

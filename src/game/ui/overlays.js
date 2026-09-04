@@ -59,7 +59,7 @@ import { reachOf, setReach, mayReachNote, REACH_STATES, REACH_NOTICE, sealedCoun
 /* Today's Tasks lives in its OWN module — a new room does not go into a
    12k-line file. Only the window exports and one initDailyTasks() call are
    here, which is the ui/study-table.js seam exactly. */
-import { initDailyTasks, openDailyTasks, takeDailyTask, toggleDailyTaskStep,
+import { initDailyTasks, openDailyTasks, takeDailyTask, toggleDailyTaskStep, fillFirstWeek, setDailyTaskTag,
          dailyTaskGo, finishDailyTask, setDownDailyTask, retakeDailyTask,
          todaysTaskLine, closeOutPastDays, dailyTaskWhereChanged } from './daily-tasks.js';
 /* ⚠ ALIASED. `canTake` is already a local const inside renderGrove() — legal
@@ -2710,6 +2710,14 @@ function renderMenu(){
     <button class="btn menuResume" onclick="closeUI()">▸ Resume</button>
     ${section('Your day', [
       item('openTheDay()', `☀ Today${(function(){const l=theDayLine(currentDayItems());return l?' · '+l:'';})()}`),
+      /* ★ MOVED HERE 2026-09-04, from "What you are carrying" — the BACKPACK
+         section, three rows under Inventory and Steward Review. Today's Tasks
+         is the one surface in the Pavilion that is literally a plan for today,
+         and it was filed with the things you are holding while ☀ Today sat in
+         a different section entirely. Nobody looking for "where do I write down
+         what I am doing today" was going to find it under the rucksack.
+         Nothing derives this list, so it is a move and not a migration. */
+      item('openDailyTasks()', `📋 Today's Tasks${todaysTaskLine()?' ·':''}`),
       item('openIdeaCapture()', `📓 The Log${data.ideas.length?' · '+data.ideas.length:''}`),
       item('openStillOpen()', `📋 Still Open${openSparks().length?' · '+openSparks().length:''}`),
       item('openPaths()', `🧭 Paths${(data.paths||[]).filter(p=>!p.walked).length?' · '+(data.paths||[]).filter(p=>!p.walked).length:''}`),
@@ -2757,7 +2765,6 @@ function renderMenu(){
           headed LIBRARY sat directly above a section headed THE LIBRARY,
           meaning something else. Read off a screenshot, not reasoned. */''}
     ${section('What you are carrying', [
-      item('openDailyTasks()', `📋 Today's Tasks${todaysTaskLine()?' ·':''}`),
       item('openInventory()', '🎒 Inventory'),
       item('openReviewQueue()', '🛡 Steward Review'),
     ])}
@@ -5413,7 +5420,17 @@ function emptyLibraryOnRamp(){
   <div class="meta" style="margin-top:8px;opacity:.8">
     Not sure where to get one? <b>Project Gutenberg</b>, <b>Standard Ebooks</b> and
     <b>the Internet Archive</b> are all free, legal and plain downloads —
-    📥 Bring a book in lists them with links.</div>`;
+    📥 Bring a book in lists them with links.</div>
+  ${/* ★ THE SAME THREE HABITS, NAMED IN THE ROOM WHERE THE FIRST ONE HAPPENS
+        (2026-09-04). Today's Tasks offers a first week when its board is empty;
+        this is the other end of that, because standing in front of an empty
+        shelf is exactly the moment somebody wonders what they are supposed to
+        be doing here. One sentence and one door — not a second panel, and not
+        a repeat of the offer itself, which lives in one place. */''}
+  <div class="meta" style="margin-top:8px;opacity:.8">
+    A book, a note beside it, and one step of a course — that is the whole loop this place runs on.
+    <button class="btn ghost" style="font-size:11px;padding:2px 8px;margin-left:4px"
+      onclick="openDailyTasks()">📋 Put it on today</button></div>`;
 }
 
 /* ★ THE BOOK'S OWN COVER, where a book is listed.
@@ -7678,8 +7695,28 @@ function renderTheDay(){
     + '<div class="meta" style="margin-top:14px;opacity:.85">Five at most, on purpose. A list of everything '
     + 'outstanding is a guilt inventory, and that is the opposite of a habit. The rest is where it always was.</div>'
     + writtenTodayBlock()
+    /* ★ THE TWO TODAYS FINALLY MENTION EACH OTHER (2026-09-04). This panel is
+       "☀ Today" and there is a second surface called "📋 Today's Tasks", and
+       until now neither one named the other anywhere — two rooms with almost
+       the same name, and the only way to learn the second existed was to find
+       it in the pause menu under the backpack.
+
+       ⚠ DELIBERATELY NOT AN ITEM IN theDayItems(). That list is capped at five
+       and governed by four rules that keep it from becoming a nag, and "you
+       have not set today's work yet" is precisely the guilt inventory
+       data/the-day.js refuses. So: a line when there IS work, saying where it
+       stands, and a door that is always there. Nothing new is computed and
+       nothing is judged. */
+    + (function(){
+        const line = todaysTaskLine();
+        return line
+          ? '<div class="menuSection" style="margin-top:18px">Today\'s tasks</div>'
+            + '<div class="meta">' + esc(line) + '</div>'
+          : '';
+      })()
     + '<div class="row" style="margin-top:12px;gap:6px;flex-wrap:wrap">'
     + '<button class="btn" onclick="openStandUp()">🤵 Walk it through with Sebastian</button>'
+    + '<button class="btn ghost" onclick="openDailyTasks()">📋 Today\'s tasks</button>'
     + '<button class="btn ghost" onclick="openPlanner()">✍ The Writing Desk</button>'
     + '<button class="btn ghost" onclick="openLearningTree()">🌳 The tree</button>'
     + '<button class="btn ghost" onclick="openComputer()">🖥 The index</button>'
@@ -14536,7 +14573,7 @@ Object.assign(window, {
   markChaptersHere, carryMigrate, carryList, dropStaleCarried, rememberPage, openNeedsChapters, carryNote,
   toggleNoteSeal, setDownCarried, toggleContextMeter, toggleShowThinking, carryFromChat,
   sendCurrentChatMessageWithNotes, previewPrompt,
-  openDailyTasks, takeDailyTask, toggleDailyTaskStep, dailyTaskGo,
+  openDailyTasks, takeDailyTask, toggleDailyTaskStep, dailyTaskGo, fillFirstWeek, setDailyTaskTag,
   finishDailyTask, setDownDailyTask, retakeDailyTask, dailyTaskWhereChanged,
   studySetBook, studyCarryBook, renderStudyTable,
   shelveRefused, takeUpLater, shelveCarried,

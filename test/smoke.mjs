@@ -3642,6 +3642,73 @@ for (const d of SEED_LIBRARY) {
   if (T.STEP_DOORS.includes(null)) fail('daily-tasks: STEP_DOORS kept the doorless kind');
   if (!/today/i.test(T.TASKS_NOTICE)) fail('daily-tasks: the notice does not explain the framing to the person it is for');
   if (/overdue|late/i.test(T.TASKS_NOTICE)) fail('daily-tasks: the notice threatens. Nothing here is ever late.');
+
+  /* ---------- ★ THE FIRST WEEK, OFFERED AND NEVER SET (2026-09-04) ----------
+     An empty board on a fresh save used to be a blank form and one sentence.
+     This offers what is ACTUALLY missing — and the four properties below are
+     the whole difference between an offer and a programme. */
+  {
+    const fresh = { catalogueCount: 0, noteCount: 0, tasksEver: 0, courses: [] };
+    const o = T.firstWeekOffer(fresh);
+    if (!o || !o.steps.length) fail('firstWeekOffer(): a brand-new save is offered nothing at all');
+    else {
+      /* AT MOST TWO, so the third slot of a three-slot form stays empty. The
+         steward's instruction was that the personal habit be written by the
+         person and not prescribed; an offer that fills every box is somebody
+         else's plan for your day. */
+      if (o.steps.length > 2) {
+        fail(`firstWeekOffer() fills ${o.steps.length} of the form's three slots. The last one is the `
+           + "person's own and must be left blank — that is the whole difference between an offer and a "
+           + 'programme.');
+      }
+      if (o.steps[0].where !== 'intake') {
+        fail(`firstWeekOffer(): the first thing offered to somebody with no books is '${o.steps[0].where}', `
+           + "not the intake table. `library` is the Request Board — a thing you QUEUE — and pointing a "
+           + 'newcomer there instead of at drag-and-drop is the wrong door.');
+      }
+      for (const s of o.steps) {
+        if (!T.STEP_WHERE[s.where]) {
+          fail(`firstWeekOffer() offers a step whose where is '${s.where}', which is not in STEP_WHERE — `
+             + 'the board would render it with no door and no way to say so.');
+        }
+      }
+    }
+    /* IT IS DERIVED FROM WHAT IS MISSING, never a fixed list. */
+    const gotBooks = T.firstWeekOffer({ ...fresh, catalogueCount: 4 });
+    if (gotBooks && gotBooks.steps.some(s => s.where === 'intake')) {
+      fail('firstWeekOffer() still tells somebody with four books on the shelf to go and get a book. '
+         + 'The Pavilion can see that they did.');
+    }
+    /* IT STOPS FOREVER once a task has ever been set. A suggestion that comes
+       back after you have declined it is a nag with a nicer word. */
+    if (T.firstWeekOffer({ ...fresh, tasksEver: 1 }) !== null) {
+      fail('firstWeekOffer() still offers a first week to somebody who has already set a task. It is a '
+         + 'first week, not a recurring suggestion.');
+    }
+    /* IT NEVER OFFERS A DOOR ONTO NOTHING. With no course anywhere, the course
+       step must point at the Board (where you pick one), not at the Learning
+       Desk (which would open on an empty room). */
+    const noCourse = T.firstWeekOffer({ ...fresh, catalogueCount: 2, noteCount: 2, courses: [] });
+    if (!noCourse || noCourse.steps[0].where !== 'course') {
+      fail('firstWeekOffer(): with no course anywhere, the offer must point at the Course Board. '
+         + `Got '${noCourse ? noCourse.steps[0].where : 'nothing'}' — the Learning Desk would open on an `
+         + 'empty room, which is the dead end this whole board exists to remove.');
+    }
+    const withCourse = T.firstWeekOffer({ ...fresh, catalogueCount: 2, noteCount: 2,
+      courses: [{ id: 7, title: 'Kettles', steps: [{ title: 'a', done: false }] }] });
+    if (!withCourse || withCourse.steps[0].where !== 'desk' || withCourse.steps[0].ref !== '7') {
+      fail('firstWeekOffer(): with a course that has work left, the step must open the Learning Desk ON '
+         + `that course. Got where='${withCourse ? withCourse.steps[0].where : '-'}' `
+         + `ref='${withCourse ? withCourse.steps[0].ref : '-'}' — a door with no ref opens the room and `
+         + 'leaves you to find the thing again.');
+    }
+    const finished = T.firstWeekOffer({ ...fresh, catalogueCount: 2, noteCount: 2,
+      courses: [{ id: 7, title: 'Kettles', steps: [{ title: 'a', done: true }] }] });
+    if (!finished || finished.steps[0].where !== 'course') {
+      fail('firstWeekOffer(): a course with every step already done is not somewhere to take a step. '
+         + 'That offer would hand somebody a day of ticked boxes.');
+    }
+  }
 }
 
 /* ---------- lookup: one road, and the line no resident crosses ----------

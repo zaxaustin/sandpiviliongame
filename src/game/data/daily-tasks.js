@@ -70,6 +70,17 @@
    all, and nothing noticed. */
 export const STEP_WHERE = {
   library: { icon: '📚', label: 'get a text',    door: 'openRequests' },
+  /* ★ BRINGING ONE IN, which is a different act from asking the Caravan for
+     one and had no row here at all. `library` is the Request Board — "get a
+     text", a thing you queue. This is the drag-and-drop table, and it is the
+     very first thing a new visitor does (tutorial Stage 1, beat 1), so a first
+     week that could not name it was pointing at the wrong door. */
+  intake:  { icon: '📥', label: 'bring a book in', door: 'openBookIntake' },
+  /* ★ THE BOARD ITSELF. `desk` opens the Learning Desk, which is where a
+     module's practice is DONE — right when you already have a course, and a
+     door onto an empty room when you do not. This is where you go to pick one
+     or write one. */
+  course:  { icon: '📋', label: 'on the board',  door: 'openCourses' },
   read:    { icon: '📖', label: 'read it here',    door: 'openReader',   needsRef: true },
   plan:    { icon: '🌱', label: 'draft a lesson', door: 'writeLessonOnThisBook', needsRef: true },
   learn:   { icon: '🎓', label: 'on the path',   door: 'openLearningTree' },
@@ -89,7 +100,12 @@ export const STEP_WHERE = {
   desk:    { icon: '🧠', label: 'work the module', door: 'openLearningDesk' },
   build:   { icon: '⚙', label: 'at the bench',  door: 'openLab' },
   ask:     { icon: '💬', label: 'ask someone',   door: 'talkTo',       needsRef: true },
-  note:    { icon: '🗒', label: 'write a note',  door: 'openNotesLog' },
+  /* ⚠ 📝 AND NOT 🗒, and it is a rendering fact rather than a preference:
+     U+1F5D2 has no glyph in the default Windows emoji font at this size and
+     came out as an empty box on the board — a tofu square beside "leave one
+     note", which reads as a broken checkbox rather than an icon. Seen in a
+     screenshot on 2026-09-04; no test could have found it. */
+  note:    { icon: '📝', label: 'write a note',  door: 'openNotesLog' },
   /* OUT THERE, AND IT HAS NO DOOR ON PURPOSE. "Go to the town
      library." "Wire the 555 timer." "Read pages 40-60 on paper."
      This is the step that makes the Pavilion a support for real study
@@ -181,6 +197,62 @@ export function taskFromChecklist(course, index, list, today) {
     tag: 'learning',
     taken: today, closed: false, steps,
   };
+}
+
+/* ---- ★ THE FIRST WEEK, OFFERED AND NEVER SET -------------------------
+
+   Steward direction, 2026-09-04: if Today is empty on a new save, offer a few
+   optional first-week habits — bring a book, leave a note, take one course
+   step — plus one personal thing the person writes themselves.
+
+   THIS FUNCTION DECIDES WHAT TO OFFER. It does not offer it, does not write
+   it, and cannot: it is pure, it returns a shape, and the caller PREFILLS THE
+   FORM with it. The visitor still presses "Set it for today", which is the
+   same single press that has always created a day's work. Rule 9 question 1 —
+   this writes into the visitor's record, so it needs a press, and the press it
+   needs is the one that already existed.
+
+   FOUR THINGS THAT MAKE IT AN OFFER RATHER THAN A PROGRAMME:
+
+   · IT IS DERIVED FROM WHAT IS ACTUALLY MISSING, never a fixed list. A visitor
+     who already has books and notes is not told to go and get a book; the
+     Pavilion can see that they did.
+   · IT STOPS FOREVER after the first task. `tasksEver` is the whole condition —
+     this is a first week, not a recurring suggestion, and a hint that keeps
+     coming back after you have declined it is a nag with a nicer word.
+   · AT MOST TWO. The form has three slots, deliberately ("a form with ten rows
+     invites ten rows"), and the third is left EMPTY on purpose — the personal
+     habit is the blank one, because the steward's own instruction was that it
+     be written by the person and not prescribed. An offer that fills every
+     slot is a plan somebody else made.
+   · IT NEVER OFFERS A DOOR ONTO NOTHING. The course step points at the
+     Learning Desk only when there is a course with work left in it; otherwise
+     it points at the Board, where you pick one.
+
+   `store` is handed in, like everything else in this file:
+     { catalogueCount, noteCount, tasksEver, courses }                      */
+export function firstWeekOffer(store) {
+  const s = store || {};
+  /* Ever, not today. `beforeToday` would make this reappear on day three for
+     somebody who simply had not opened the app in a while. */
+  if ((s.tasksEver || 0) > 0) return null;
+  const steps = [];
+  if (!(s.catalogueCount || 0)) {
+    steps.push({ text: 'Bring one book into the Library', where: 'intake', ref: '' });
+  }
+  if (steps.length < 2 && !(s.noteCount || 0)) {
+    steps.push({ text: 'Open it, and leave one note beside it', where: 'note', ref: '' });
+  }
+  if (steps.length < 2) {
+    const live = (s.courses || []).filter(c => c && !c.archived
+      && (c.steps || []).length && (c.steps || []).some(x => x && !x.done));
+    steps.push(live.length
+      ? { text: 'Take one step of "' + (live[0].title || 'your course') + '"',
+          where: 'desk', ref: String(live[0].id) }
+      : { text: 'Pick one course, or write one of your own', where: 'course', ref: '' });
+  }
+  if (!steps.length) return null;
+  return { title: 'A first week here', steps };
 }
 
 /* ---- ★ LEARNING, OR THE REST OF YOUR LIFE ----------------------------
