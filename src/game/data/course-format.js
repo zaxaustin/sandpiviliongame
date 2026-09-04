@@ -750,7 +750,7 @@ export function moduleChecklist(step, ev) {
        Three is his number for his chapter, and a checklist that demanded three
        of everyone would be a rule nobody wrote. An author who wants three says
        so in the Practice; this counts what you actually wrote. */
-    rows.push({ key: 'notes', icon: '🗒', counted: true,
+    rows.push({ key: 'notes', icon: '🗒️', counted: true,
       text: 'Write notes as you read',
       done: (e.bookNotes || 0) > 0,
       how: (e.bookNotes || 0) > 0

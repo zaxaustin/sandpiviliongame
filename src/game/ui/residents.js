@@ -477,7 +477,7 @@ function carriedLines(){
       const n=gatherNotes().find(x=>x.key===e.ref);
       if(!n){ out.push({ e, line:'', why:'gone' }); continue; }
       const body=String(n.text||'').trim().replace(/\s+/g,' ');
-      out.push({ e, line:`- 🗒 "${n.title}" (${n.where})`
+      out.push({ e, line:`- 🗒️ "${n.title}" (${n.where})`
         +(body?`\n    ${body.slice(0, CARRY_EXCERPT)}${body.length>CARRY_EXCERPT?'…':''}`:'') });
     } else {
       out.push({ e, line:`- ${(KINDS[e.kind]||{icon:'·'}).icon} ${e.label||e.ref}` });

@@ -100,12 +100,24 @@ export const STEP_WHERE = {
   desk:    { icon: '🧠', label: 'work the module', door: 'openLearningDesk' },
   build:   { icon: '⚙', label: 'at the bench',  door: 'openLab' },
   ask:     { icon: '💬', label: 'ask someone',   door: 'talkTo',       needsRef: true },
-  /* ⚠ 📝 AND NOT 🗒, and it is a rendering fact rather than a preference:
-     U+1F5D2 has no glyph in the default Windows emoji font at this size and
-     came out as an empty box on the board — a tofu square beside "leave one
-     note", which reads as a broken checkbox rather than an icon. Seen in a
-     screenshot on 2026-09-04; no test could have found it. */
-  note:    { icon: '📝', label: 'write a note',  door: 'openNotesLog' },
+  /* ⚠ THE VARIATION SELECTOR IS LOAD-BEARING — `🗒️` is U+1F5D2 + U+FE0F, and
+     the second character is not decoration.
+
+     Seen in a screenshot 2026-09-04: beside "leave one note" this rendered as
+     an empty outlined rectangle, reading as a broken checkbox next to the
+     colour emoji around it. THE FIRST DIAGNOSIS WAS WRONG — it was called a
+     missing glyph and "fixed" by swapping in 📝 on this one row, which left
+     ~20 other sites on the old character and gave one concept two icons.
+
+     Rendering the candidates settled it: U+1F5D2 is NOT missing. It defaults
+     to TEXT presentation on Windows, so it draws as a monochrome outline while
+     everything around it is colour. U+FE0F asks for emoji presentation and it
+     draws as a solid notepad. Same character, same meaning, one code point
+     added — and macOS, which already defaults to colour here, is unaffected.
+
+     So every 🗒️ in the Pavilion carries it. No guard pins the glyph, which
+     means nothing would have caught a half-finished sweep either. */
+  note:    { icon: '🗒️', label: 'write a note',  door: 'openNotesLog' },
   /* OUT THERE, AND IT HAS NO DOOR ON PURPOSE. "Go to the town
      library." "Wire the 555 timer." "Read pages 40-60 on paper."
      This is the step that makes the Pavilion a support for real study

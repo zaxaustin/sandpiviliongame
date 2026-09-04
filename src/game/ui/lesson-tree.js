@@ -305,7 +305,7 @@ export function saveLessonToNotes(id){
   const note={id:newNoteId(), title:'Lesson — '+node.title, body, created:todayKey(), updated:todayKey()};
   data.notes.unshift(note); persist();
   logActivity('Saved the lesson "'+node.title+'" to Notes.'); blip(660,.08);
-  const el=document.getElementById('lessonNoteMsg'); if(el) el.textContent='📓 Saved to your Notes — open 🗒 Your Notes (pause menu) to work with it.';
+  const el=document.getElementById('lessonNoteMsg'); if(el) el.textContent='📓 Saved to your Notes — open 🗒️ Your Notes (pause menu) to work with it.';
 }
 export async function draftLessonPlanFromLesson(id){
   const node=curriculumNode(id); if(!node) return;
@@ -327,7 +327,7 @@ export async function draftLessonPlanFromLesson(id){
         body:'✨ Drafted by your local AI from the lesson "'+node.title+'".\n\n'+String(reply).trim(), created:todayKey(), updated:todayKey()};
       data.notes.unshift(note); persist();
       logActivity('AI drafted a lesson plan from "'+node.title+'".'); blip(660,.08); setTimeout(()=>blip(825,.09),90);
-      if(el) el.innerHTML='✨ A lesson plan is now in 🗒 Your Notes, yours to edit. '
+      if(el) el.innerHTML='✨ A lesson plan is now in 🗒️ Your Notes, yours to edit. '
         +'<button class="btn ghost" style="font-size:11px;padding:2px 8px" onclick="lessonFromPlanNote(\''+note.id+'\',\'lessonNoteMsg\')">🌳 Put it in the tree too</button>';
     }
   }catch(e){ if(el) el.textContent='The connection flickered — no plan this time (is your local AI still running?). 📓 Save to my Notes always works without one.'; }
@@ -456,7 +456,7 @@ function renderLearningTree(){
         ${renderTreeGraph(nodes, {
           needsOf:x=>x.needs||[],
           onClickAttr:x=>`onclick="openPacket('${esc(x.id)}')"`,
-          cardHTML:x=>`<div class="t" style="font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${x.kind==='lesson'?'🎓':x.kind==='course'?'🧭':x.kind==='paper'?'📄':'🗒'} ${esc((x.title||'').slice(0,44))}</div>
+          cardHTML:x=>`<div class="t" style="font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${x.kind==='lesson'?'🎓':x.kind==='course'?'🧭':x.kind==='paper'?'📄':'🗒️'} ${esc((x.title||'').slice(0,44))}</div>
             <div class="s" style="font-size:11px">by ${esc(x.by||'unknown')}${x.__mine?' · yours':''}</div>`,
         })}`
         :`<p class="meta" style="margin-top:14px"><b>Nothing has been contributed yet.</b> That is the
@@ -625,7 +625,7 @@ function renderLearningTree(){
       <div class="meta" style="margin-top:14px;opacity:.85">Try each step yourself first — that's how it sticks. Prefer a hand? If your local AI is connected, a resident can help — but reach for that last, not first.${node.more?` The fuller written version lives in <code>${esc(node.more)}</code>.`:''}</div>
       <div class="card" style="cursor:default;margin-top:12px;border-color:#8fb4d9">
         <div class="t">Take this lesson with you</div>
-        <div class="s" style="margin-top:5px">Pull it into your Notes to keep and edit, or let your local AI draft a personal, scheduled plan from it. Both land in <b>🗒 Your Notes</b>.</div>
+        <div class="s" style="margin-top:5px">Pull it into your Notes to keep and edit, or let your local AI draft a personal, scheduled plan from it. Both land in <b>🗒️ Your Notes</b>.</div>
         <div class="s" style="margin-top:8px">Or take it <b>out</b> of the Pavilion entirely — a handout to print, or one
           self-contained page you can put on your own website. The file is yours; nothing is uploaded anywhere.</div>
         <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px">

@@ -87,7 +87,7 @@ export const PLACES = {
     scene: 'study', station: 'courses' },
   tree: { icon: '🌳', label: 'The Learning Tree', door: 'openLearningTree',
     scene: 'study', station: 'tree' },
-  notes: { icon: '🗒', label: 'Your Notes', door: 'openNotesLog',
+  notes: { icon: '🗒️', label: 'Your Notes', door: 'openNotesLog',
     scene: 'study', station: 'notes' },
   computer: { icon: '🖥', label: 'The Computer', door: 'openComputer',
     scene: 'study', station: 'computer' },

@@ -270,7 +270,7 @@ export const RECORD_LOOK = {
   experiment:    { icon:'🧪', label:'experiments' },
   build:         { icon:'🔧', label:'builds' },
   packet:        { icon:'📦', label:'packets' },
-  note:          { icon:'🗒', label:'notes' },
+  note:          { icon:'🗒️', label:'notes' },
   lesson:        { icon:'🎓', label:'lessons' },
   day:           { icon:'☀', label:'days' },
   work:          { icon:'🧠', label:'practice worked' },

@@ -1850,7 +1850,7 @@ reasoning. Static worst case is the Monk at ~2,949 of an 8,192 floor (36%).
    boxes · THE TUTORIAL** (the hard one, and the front door) **· profile + inbox
    · Science Room · the website.**
 
-Small and recorded so it is not re-found: the 🗒 note glyph renders as **tofu**
+Small and recorded so it is not re-found: the 🗒️ note glyph renders as **tofu**
 in the pixel font — and so does the one in `index.html`'s own Notes header, so
 it is a pre-existing font-coverage gap, not something this session added.
 

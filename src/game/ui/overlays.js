@@ -917,7 +917,7 @@ function groundedInLine(d){
   const books = held.filter(e => (e.kind==='book'||e.kind==='paper') && g.seen.has(e.kind+':'+e.ref));
   const notes = held.filter(e => e.kind==='note' && g.seen.has('note:'+e.ref));
   if(books.length) bits.push(books.map(e=>'📖 '+esc(String(e.label||e.ref).slice(0,40))).join(' · '));
-  if(notes.length) bits.push('🗒 '+notes.length+' note'+(notes.length===1?'':'s')+' of yours');
+  if(notes.length) bits.push('🗒️ '+notes.length+' note'+(notes.length===1?'':'s')+' of yours');
   if(!bits.length) return '';
   /* BEFORE the first reply this is a promise about what they WILL see, and
      after it a statement about what they DID. Saying "answered with" above a
@@ -2721,7 +2721,7 @@ function renderMenu(){
       item('openIdeaCapture()', `📓 The Log${data.ideas.length?' · '+data.ideas.length:''}`),
       item('openStillOpen()', `📋 Still Open${openSparks().length?' · '+openSparks().length:''}`),
       item('openPaths()', `🧭 Paths${(data.paths||[]).filter(p=>!p.walked).length?' · '+(data.paths||[]).filter(p=>!p.walked).length:''}`),
-      item('openNotesLog()', '🗒 Your Notes'),
+      item('openNotesLog()', '🗒️ Your Notes'),
       /* ✉ The residents' own messages. The count follows the house idiom —
          a `·` and a number, zero renders nothing (data/the-day.js: "a number
          with no context reads as a demand", so it is only ever there when
@@ -3433,7 +3433,7 @@ function renderStillOpen(){
    normalises each note into the same small shape, so search/filter/sort work
    across all five at once. */
 const NOTE_SOURCES=[
-  {id:'all',      label:'All',           icon:'🗒'},
+  {id:'all',      label:'All',           icon:'🗒️'},
   {id:'mynotes',  label:'My Notes',      icon:'📓'},
   {id:'book',     label:'Book notes',    icon:'📖'},
   {id:'chat',     label:'Conversations', icon:'💬'},
@@ -3826,7 +3826,7 @@ function renderNotesLog(){
       </div>` : '';
   document.getElementById('notesLogPanel').innerHTML = `
     <button class="xbtn" onclick="closeUI()">Esc ✕</button>
-    <h2>🗒 Your Notes ${visBadge('private')}<button class="btn ghost" style="font-size:11px;padding:2px 8px;margin-left:6px" onclick="openCommonsTable()" title="Share one at the Commons Table, in the Cafe">🤝 share one</button></h2>
+    <h2>🗒️ Your Notes ${visBadge('private')}<button class="btn ghost" style="font-size:11px;padding:2px 8px;margin-left:6px" onclick="openCommonsTable()" title="Share one at the Commons Table, in the Cafe">🤝 share one</button></h2>
     <div class="meta">Every note you've written, gathered in one place. Start a fresh one here with
       <b>＋ New note</b> (it's a My Note — writable, linkable to a book), or open any note to file it in
       a folder, add tags, or (for your own notes) edit it. Notes from books, chats, and desks stay
@@ -6839,7 +6839,7 @@ function renderNotesBody(){
   const back=forgottenNotes(all, todayKey(), 3);
   const recent=all.slice(0,5);              // gatherNotes() sorts newest-first by default
   const noteCard=(n,tail)=>`<div class="card" style="cursor:default">
-      <div class="s">${esc(n.icon||'🗒')} ${esc(n.where||'')}${tail?' · '+esc(tail):''}</div>
+      <div class="s">${esc(n.icon||'🗒️')} ${esc(n.where||'')}${tail?' · '+esc(tail):''}</div>
       <div>${esc((n.text||'').length>170?n.text.slice(0,170)+'…':(n.text||'(empty)'))}</div>
       <div class="row" style="margin-top:6px">
         <button class="btn ghost" style="font-size:11px;padding:3px 10px" onclick="openNotesLog('${jsq(n.key)}')">Open it</button>
@@ -6853,7 +6853,7 @@ function renderNotesBody(){
     ${recent.length ? `<h4 style="margin:${back.length?'14px':'0'} 0 4px">Lately</h4>
       ${recent.map(n=>noteCard(n, n.date||'')).join('')}` : ''}
     <h4 style="margin:14px 0 4px">Your filing cabinet</h4>
-    <div class="meta" style="margin-top:0">For anything not tied to one day. The same notes appear in <b>🗒 Your Notes</b> (pause menu), where they can also be searched, filed, and linked to books.</div>
+    <div class="meta" style="margin-top:0">For anything not tied to one day. The same notes appear in <b>🗒️ Your Notes</b> (pause menu), where they can also be searched, filed, and linked to books.</div>
     <div class="row" style="margin:8px 0"><button class="btn" onclick="createNote()">+ New note</button></div>
     ${data.notes.length ? data.notes.map(n=>`
       <div class="card" onclick="openNote('${n.id}')">
@@ -7663,7 +7663,7 @@ function writtenTodayBlock(){
              "the badge is what a resident may read", and a note with NO
              badge beside one marked Sealed reads as "unknown", not as
              "askable". Read off the screenshot. */
-          + '<div class="t">🗒 ' + esc(n.title || 'A note') + ' ' + reachState(n.key) + '</div>'
+          + '<div class="t">🗒️ ' + esc(n.title || 'A note') + ' ' + reachState(n.key) + '</div>'
           + '<div class="s" style="margin-top:4px">' + esc(String(n.text || '').slice(0, 160))
           + (String(n.text || '').length > 160 ? '…' : '') + '</div>'
           + '<div class="row" style="margin-top:8px">'
@@ -9383,7 +9383,7 @@ function renderScienceHall(){
     /* Every pass kind must have a name here. A pass falling through to the
        wrong label is the quietest possible lie about where something came
        from, in the one panel whose whole job is saying where things came from. */
-    const PASS_KINDS={ mine:{label:'Your own reading notes', icon:'🗒'},
+    const PASS_KINDS={ mine:{label:'Your own reading notes', icon:'🗒️'},
                        prenotes:{label:"The Steward's pre-notes", icon:'📋'} };
     const lens=k=>(BOOK_LENSES[k]||PASS_KINDS[k]||{label:'A pass', icon:'•'});
     panel.innerHTML = `
@@ -9420,7 +9420,7 @@ function renderScienceHall(){
         <button class="btn ghost" style="font-size:11.5px" onclick="stewardPreNotes('${esc(rec.id)}')"
           title="Before you read it: what it is, how it's built, what to watch for, what to ask">📋 Steward's pre-notes</button>
         <button class="btn ghost" style="font-size:11.5px" onclick="pullNotesIntoDissection('${esc(rec.id)}')"
-          title="Your own typed notes on this book — no AI needed">🗒 Pull in my notes</button>
+          title="Your own typed notes on this book — no AI needed">🗒️ Pull in my notes</button>
         ${rec.book?`<button class="btn ghost" style="font-size:11.5px" onclick="readDissectedBook('${esc(rec.id)}')">📖 Open the book</button>`:''}
       </div>
       ${(g&&g.found&&g.found.length)?`<div class="card" style="cursor:default;margin-top:9px;border-color:#7fb069">
@@ -9443,7 +9443,7 @@ function renderScienceHall(){
           <div class="row" style="margin-top:7px"><button class="btn ghost" style="font-size:11px;padding:2px 8px"
             onclick="deleteDissectPass('${esc(rec.id)}',${i})">✕ Remove this pass</button></div>
         </div>`).join('')
-        : `<p class="meta">Nothing yet. Take a pass above — or press 🗒 Pull in my notes, which needs no AI at
+        : `<p class="meta">Nothing yet. Take a pass above — or press 🗒️ Pull in my notes, which needs no AI at
            all and brings in what you have already written beside the text.</p>`}
 
       ${rec.passes.length?`<div class="row" style="margin-top:16px;gap:6px;flex-wrap:wrap">
@@ -10675,8 +10675,8 @@ function renderCommons(){
       <h3 style="margin-top:16px">🧭 Courses and lesson plans</h3>
       ${courses.length ? courses.map(c=>row('course',c.id,'🧭',c.title,`${(c.steps||[]).length} steps`)).join('')
         : '<p class="meta">Nothing yet — build one at the Course Board in the Study.</p>'}
-      <h3 style="margin-top:16px">🗒 Notes</h3>
-      ${notes.length ? notes.slice(0,40).map(n=>row('note',n.id,/lesson/i.test(n.title||'')?'🎓':'🗒',n.title||'Untitled note',(noteBody(n)||'').slice(0,60))).join('')
+      <h3 style="margin-top:16px">🗒️ Notes</h3>
+      ${notes.length ? notes.slice(0,40).map(n=>row('note',n.id,/lesson/i.test(n.title||'')?'🎓':'🗒️',n.title||'Untitled note',(noteBody(n)||'').slice(0,60))).join('')
         : '<p class="meta">Nothing yet — write one in Your Notes.</p>'}`;
     return;
   }
@@ -11009,7 +11009,7 @@ export async function takePlanting(id){
         body:(noteBody(n)+`\n\n— left in the Inheritance Hall by ${pl.by||'someone who came before'}${pl.planted?', '+pl.planted:''}`).trim(),
         created:todayKey(), updated:todayKey() });
     }
-    say((pl.notes||[]).length+' note(s) copied into 🗒 Your Notes — the originals stay in the ground.');
+    say((pl.notes||[]).length+' note(s) copied into 🗒️ Your Notes — the originals stay in the ground.');
   } else {
     const c=pl.course||{title:pl.title,why:'',steps:[]};
     addCourse({ id:Date.now(), title:c.title||pl.title, why:c.why||pl.message||'', category:'personal',
@@ -11178,7 +11178,7 @@ function renderGrove(){
     }
     const canTake=(pl.kind!=='sword'||pl.drawn)&&(pl.kind!=='seed'||stage>=3);
     const takeLabel=pl.kind==='book'?'📚 Take the collection to Your Shelf'
-      :pl.kind==='seed'?'🗒 Copy the notes into Your Notes':'🎓 Put the course on my Course Board';
+      :pl.kind==='seed'?'🗒️ Copy the notes into Your Notes':'🎓 Put the course on my Course Board';
     el.innerHTML=`${back}
       <div class="row" style="justify-content:space-between;margin-bottom:8px">
         <button class="btn ghost" onclick="backToHallRecord()">← The record stone</button>
@@ -11242,7 +11242,7 @@ function renderGrove(){
         ${notes.length?notes.map(n=>`<label class="card" style="cursor:pointer;display:block">
             <input type="checkbox" class="gvNote" value="${esc(n.id)}"> <b>${esc(n.title||'Untitled note')}</b>
             <div class="s" style="margin-left:22px">${esc((noteBody(n)||'').slice(0,90))}${noteBody(n).length>90?'…':''}</div>
-          </label>`).join(''):'<p class="meta">No notes yet — write one in 🗒 Your Notes and come back.</p>'}</div>`;
+          </label>`).join(''):'<p class="meta">No notes yet — write one in 🗒️ Your Notes and come back.</p>'}</div>`;
     } else {
       picker=`<h3 style="margin-top:14px">The course</h3>
         <input type="text" id="gvWhy" placeholder="why it's worth walking (optional)">
@@ -13611,7 +13611,7 @@ function renderMyLibrary(keepFocus){
     <div class="row" style="margin:12px 0;gap:6px;flex-wrap:wrap">
       <button class="btn" onclick="openBookIntake()">＋ Add a book or paper</button>
       <button class="btn ghost" onclick="openShelf('Personal')">📚 Read from the shelf</button>
-      <button class="btn ghost" onclick="openNotesLog()">🗒 My notes</button>
+      <button class="btn ghost" onclick="openNotesLog()">🗒️ My notes</button>
       <button class="btn ghost" onclick="createMyShelf()">＋ New shelf of my own</button>
     </div>
 
@@ -14312,11 +14312,11 @@ function carriedNotesHtml(g){
         <button class="btn ghost" onclick="toggleNoteSeal('${jsq(e.ref)}');openInventory()">${noteReachOf(e.ref)==='sealed'?'🔎 Unseal':'🔒 Seal'}</button>`:''}
       </div>
     </div>`;
-  return `<h3 style="margin-top:18px">🗒 Notes and marks you carried in</h3>
+  return `<h3 style="margin-top:18px">🗒️ Notes and marks you carried in</h3>
     <div class="meta">Your own words. A resident reads these only because you put them here —
       and never the sealed ones.</div>
     ${notes.map(e=>{ const n=all.find(x=>x.key===e.ref);
-      return row(e,'🗒', (n&&n.title)||e.label||e.ref, n?esc(n.where):'<i>no longer in your notes</i>'); }).join('')}
+      return row(e,'🗒️', (n&&n.title)||e.label||e.ref, n?esc(n.where):'<i>no longer in your notes</i>'); }).join('')}
     ${others.map(e=>row(e,(KINDS[e.kind]||{icon:'·'}).icon, e.label||e.ref, '')).join('')}`;
 }
 export function setDownCarried(kind, ref){
