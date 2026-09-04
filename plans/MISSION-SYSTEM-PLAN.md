@@ -226,3 +226,10 @@ scales — and states the self-cultivation logic outright. The gap the earlier
 draft left was real and worth naming: it jumped from "get your own life in
 order" straight to "redesign a bioregion", with nothing in between that a person
 could actually start on a Saturday.
+
+---
+
+**See also `plans/THE-THREE-TIERS.md`** (2026-09-04) — the difference between a
+daily task, a quest and a mission, stated so a *visitor* can tell them apart;
+why a quest is derived rather than stored; the gate (on the claim, never on the
+learning); and what the steward said graduation actually is.

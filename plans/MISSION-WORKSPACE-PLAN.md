@@ -187,3 +187,10 @@ Personal Science Hall papers use a compatible subset of the same shape.
 
 This is the concrete place where "the sky is the limit" becomes daily, grounded
 work.
+
+---
+
+**See also `plans/THE-THREE-TIERS.md`** (2026-09-04) — the difference between a
+daily task, a quest and a mission, stated so a *visitor* can tell them apart;
+why a quest is derived rather than stored; the gate (on the claim, never on the
+learning); and what the steward said graduation actually is.
