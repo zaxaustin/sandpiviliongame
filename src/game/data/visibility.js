@@ -115,6 +115,15 @@ export const DATA_MAP = [
      publish is a thing you hand over, and where YOUR motor ended up is not
      part of it. */
   { key:'courseArtifacts', name:'What you made, and where you put it', state:'private', leaves:'Never. The artifact a module asked for is yours — a course you publish carries the instruction, never your copy of the result.' },
+  /* YOUR HALF OF A MISSION, and only your half. The missions themselves ship
+     in data/missions.js and are never copied here — this holds the gaps you
+     named, the notes you kept, and which packages you took into your own day.
+
+     ⚠ THAT SPLIT IS WHY THIS ENTRY IS SHORT. Copying shipped records into the
+     save is how every personal book ended up in the catalogue twice on
+     2026-08-18; the seed text stays in the module and is merged on read. So
+     what is on this line is genuinely all of it. */
+  { key:'missions',     name:'Your notes on the missions', state:'private', leaves:'Never. What you think is missing from a piece of work, and what you wrote about it, is yours — the missions themselves ship with the app and carry none of it.' },
   /* The path you picked up. Declared 2026-08-07, when a new guard found that
      lesson-tree.js had been writing it to a store freshData() never mentioned
      — so it was in neither list, which is precisely the gap the older guard

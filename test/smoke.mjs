@@ -3711,6 +3711,160 @@ for (const d of SEED_LIBRARY) {
   }
 }
 
+/* ---------- ★ MISSIONS — the ladder, the seeds, and the gate ----------
+   Built 2026-09-04. plans/THE-THREE-TIERS.md settled what a mission IS;
+   these hold that the code kept saying it. The one sentence under all of
+   them: reading is never gated, and what graduation gates is carrying. */
+{
+  const missionSrc = readFileSync(new URL('../src/game/data/missions.js', import.meta.url), 'utf8');
+
+  /* PURE, like daily-tasks.js and tutorial.js, and for the same reason —
+     every rule below is held rather than trusted.
+
+     ⚠ CHECKED BEFORE THE IMPORT, AND THAT ORDER IS THE GUARD. The first
+     version imported first and asserted after, so adding `import { data }
+     from '../entities.js'` did not produce this sentence — it produced a
+     raw ERR_UNKNOWN_FILE_EXTENSION stack trace from deep in node's loader,
+     with nothing to say which rule had been broken or why it mattered. A
+     crash is not a failing test; it is the house failure mode wearing a
+     stack trace. Found by breaking this on purpose. */
+  const pure = !/^\s*import\s/m.test(noComments(missionSrc));
+  if (!pure) {
+    fail('data/missions.js has grown an import. It is handed a plain store like daily-tasks.js and '
+       + 'tutorial.js; the moment it reaches for `data` every check below stops being able to run it '
+       + '— and reaching entities.js from a test is a loader crash, not a red line.');
+  }
+  const M = pure ? await import('../src/game/data/missions.js') : null;
+  if (M) {
+
+  /* THE LADDER IS WHOLE AND IN ORDER. F is the floor, S is the sky — the
+     plan's own framing, and getting it backwards would invert every
+     "higher rank" sentence in the app. */
+  if (M.RANK_ORDER.join('') !== 'FEDCBAS') {
+    fail(`missions: the ladder reads ${M.RANK_ORDER.join('')} — it must be F E D C B A S, easiest to `
+       + 'hardest. MISSION-SYSTEM-PLAN.md is explicit that F is the entry rank and S is the peak.');
+  }
+  /* ⚠ SS/SSS STAY OUT OF THE OUTER APP. The handoff is flat about it.
+     ⚠ AND THE FIRST VERSION OF THIS CHECK CRIED WOLF ON ITS OWN SUBJECT —
+     it scanned the whole file, so the comment SAYING that SS/SSS are
+     deliberately absent tripped it. Two guards in this repo have been
+     thrown away for crying wolf on correct code. The property is that
+     they are not a RANK, never that the letters cannot appear in prose
+     explaining their absence, so: the ladder, and the executable source. */
+  if (M.RANK_ORDER.some(r => r === 'SS' || r === 'SSS')) {
+    fail('missions: an SS or SSS rank is on the ladder. Those are deliberately not in the Outer app.');
+  }
+  if (/rank:\s*'SSS?'/.test(noComments(missionSrc))) {
+    fail('missions: a seeded mission carries rank SS or SSS. Those are deliberately not in the Outer '
+       + 'app — see the handoff and plans/THE-THREE-TIERS.md.');
+  }
+
+  /* EVERY SEEDED RANK IS A REAL RUNG, both directions. A mission at a rank
+     the ladder does not have would render with no scope and no horizon. */
+  for (const m of M.MISSIONS) {
+    if (!M.RANK_ORDER.includes(m.rank)) fail(`missions: '${m.id}' is rank '${m.rank}', which is not on the ladder`);
+    if (!M.rankInfo(m.rank)) fail(`missions: rankInfo('${m.rank}') is empty, so the board cannot say what that rank means`);
+    if (!M.STATUSES[m.status]) fail(`missions: '${m.id}' has status '${m.status}', which STATUSES does not explain`);
+    if (!String(m.eightfold || '').trim()) {
+      fail(`missions: '${m.id}' carries no Eightfold note. MISSION-WORKSPACE-PLAN.md marks it required, `
+         + 'and it is the one thing that keeps a "serves humanity" claim from being a slogan.');
+    }
+  }
+
+  /* ★ EVERY WORKING SEED HAS AT LEAST TWO MISSING NODES. "What's missing?"
+     is named in the plan as a permanent, first-class section, and the
+     handoff says outright that empty Missing sections are a bug. A mission
+     with nothing missing is either finished or lying. */
+  for (const m of M.MISSIONS) {
+    if (m.readOnly) continue;
+    const missing = M.missingOf(m, { missing: [] });
+    if (missing.length < 2) {
+      fail(`missions: '${m.id}' seeds ${missing.length} Missing node(s); every working mission needs at `
+         + 'least two. An empty Missing section is a bug — it is the section anyone can actually fill.');
+    }
+    if (!(m.packages || []).length) {
+      fail(`missions: '${m.id}' has no work packages. The nesting rule is that every mission must expose `
+         + 'work a single person can finish — "No Mission may exist only as a grand statement."');
+    }
+    if (missing.some(x => !String(x.title || '').trim())) {
+      fail(`missions: '${m.id}' has a Missing node with no words in it`);
+    }
+  }
+
+  /* THE READ-ONLY CARD SAYS SO. C is deliberately a paragraph and not a
+     workspace; a convincing-looking plan nobody has thought through is a
+     door onto nothing. It must carry the reason, not just be empty. */
+  const ro = M.MISSIONS.filter(m => m.readOnly);
+  if (!ro.length) fail('missions: nothing is marked readOnly — C was meant to be a card, not a workspace');
+  for (const m of ro) {
+    if ((m.plan || []).length || (m.packages || []).length) {
+      fail(`missions: '${m.id}' is readOnly and still ships a plan or packages — that is the faked plan `
+         + 'tree the handoff refused.');
+    }
+    if (!String(m.note || '').trim()) {
+      fail(`missions: '${m.id}' is readOnly and does not SAY why. Rule 6 — an absence explains itself.`);
+    }
+  }
+
+  /* ★ THE GATE IS DERIVED FROM ONE FLAG THAT ALREADY EXISTS, and it
+     refuses in a sentence. */
+  const shut = M.missionGate({});
+  const open = M.missionGate({ tutorial: { graduated: '2026-09-04' } });
+  if (shut.open) fail('missions: the gate is open on a save that has graduated nothing');
+  if (!open.open) fail('missions: the gate stays shut for somebody who HAS graduated a course');
+  if (!/course of your own/i.test(shut.why) || shut.why.length < 80) {
+    fail('missions: the closed gate does not say what it is waiting for. A greyed button with no '
+       + 'explanation is the house failure mode; this must be a sentence.');
+  }
+  /* AND THE REFUSAL SAYS WHAT IS *NOT* LOCKED, because the whole design is
+     that reading is open and only the claim waits. */
+  if (!/nothing else here is locked/i.test(shut.why)) {
+    fail('missions: the closed gate does not say that everything else is open. Without that line it '
+       + 'reads as a locked room, which is exactly what a mission must never be.');
+  }
+  /* ⚠ NO SECOND FLAG STORE. Break this by teaching missionGate() to read a
+     `rank` off the save: two answers to one question is rule 4, and the
+     rank flag is the one this project has already been warned about. */
+  const faked = M.missionGate({ rank: 'F', missions: { rank: 'F' }, graduated: true });
+  if (faked.open) {
+    fail('missions: missionGate() opened for a save carrying a `rank`/`graduated` field of its own. '
+       + 'The one flag is data.tutorial.graduated — a second rank store would drift from it, and '
+       + 'Prompt E said outright: do not invent a new rank store if a derived check already exists.');
+  }
+
+  /* ★ THE OVERLAY RULE, at the data layer. `data.missions[id]` holds only
+     what a person added; the seed text lives in the module. Copying shipped
+     records into the save is how every personal book ended up in the
+     catalogue twice on 2026-08-18. */
+  const ov = M.overlayOf({ missions: { 'f-right-livelihood': {
+    missing: [{ node: 'x', text: 'mine', at: '2026-09-04' }], notebook: [], took: { 'f-note': 12 },
+    title: 'SEED PROSE THAT SHOULD NOT BE HERE', plan: [{ title: 'nope' }] } } }, 'f-right-livelihood');
+  if ('title' in ov || 'plan' in ov) {
+    fail('missions: overlayOf() carried a mission\'s own text out of the save. The overlay is exactly '
+       + 'three things — missing, notebook, took — and anything else means the seed has been copied.');
+  }
+  if (M.tookOf(ov, 'f-note') !== 12) fail('missions: tookOf() lost which package was already taken');
+  if (M.tookOf(ov, 'f-course') !== null) fail('missions: tookOf() must answer null, not false, for a package not yet taken');
+  /* A person's own Missing note is marked as theirs, so the UI can let them
+     delete it — and cannot let them delete somebody else's stated gap. */
+  const merged = M.missingOf(M.missionById('f-right-livelihood'), ov);
+  if (!merged.some(x => x.mine) || !merged.some(x => !x.mine)) {
+    fail('missions: missingOf() does not distinguish the seeded gaps from the ones this person added. '
+       + 'Deleting somebody else\'s stated gap is editing the mission, not working on it.');
+  }
+
+  /* The notice, pinned like TASKS_NOTICE. */
+  if (!/open to read/i.test(M.MISSIONS_NOTICE)) {
+    fail('missions: MISSIONS_NOTICE no longer says the missions are open to read — that is the one '
+       + 'promise this whole surface makes.');
+  }
+  if (/\b(xp|level|score|points|rank up|leaderboard)\b/i.test(M.MISSIONS_NOTICE)) {
+    fail('missions: MISSIONS_NOTICE has grown the vocabulary of a game score. "There are no XP, '
+       + 'leaderboards, or personal power scores" — MISSION-SYSTEM-PLAN.md, first page.');
+  }
+  }
+}
+
 /* ---------- lookup: one road, and the line no resident crosses ----------
    Set 2026-08-07: books may be looked up, notes may not. A note reaches a
    resident ONLY because a person put it in the backpack, or because it was
