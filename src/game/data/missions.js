@@ -161,16 +161,16 @@ export const MISSIONS = [
             + 'and saying so is better than a checkbox that means nothing. It is the next thing.' },
     ],
     packages: [
-      { id: 'f-note', title: 'Write the livelihood note',
+      { id: 'f-note', where: 'note', title: 'Write the livelihood note',
         body: 'One page. What you live on, what it costs, and the harm you refuse. Nobody reads it '
             + 'but you unless you decide otherwise.' },
-      { id: 'f-course', title: 'Start one course of your own',
-        body: 'Not a big one. A real one, that you would actually walk.', opens: 'courses' },
-      { id: 'f-walk', title: 'Walk it to the artifact it promises',
-        body: 'The making is the point; the modules are scaffolding around it.', opens: 'courses' },
-      { id: 'f-ready', title: 'Make it ready for somebody else',
+      { id: 'f-course', where: 'course', title: 'Start one course of your own',
+        body: 'Not a big one. A real one, that you would actually walk.' },
+      { id: 'f-walk', where: 'desk', title: 'Walk it to the artifact it promises',
+        body: 'The making is the point; the modules are scaffolding around it.' },
+      { id: 'f-ready', where: 'course', title: 'Make it ready for somebody else',
         body: 'The standard\'s checklist is on the course itself, open, on anything you wrote.',
-        opens: 'courses' },
+        },
     ],
   },
 
@@ -213,10 +213,10 @@ export const MISSIONS = [
         ] },
     ],
     packages: [
-      { id: 'e-pick', title: 'Name the loop, in one sentence' },
-      { id: 'e-cost', title: 'Write down what a year of it costs' },
-      { id: 'e-repair', title: 'Decide the one repair in advance' },
-      { id: 'e-help', title: 'Ask one person to help once',
+      { id: 'e-pick', where: 'note', title: 'Name the loop, in one sentence' },
+      { id: 'e-cost', where: 'note', title: 'Write down what a year of it costs' },
+      { id: 'e-repair', where: 'note', title: 'Decide the one repair in advance' },
+      { id: 'e-help', where: 'world', title: 'Ask one person to help once',
         body: 'Once. Not a committee, and not a commitment from them.' },
     ],
   },
@@ -261,10 +261,10 @@ export const MISSIONS = [
         ] },
     ],
     packages: [
-      { id: 'd-name', title: 'Name the good, and the few streets it serves' },
-      { id: 'd-note', title: 'Write the hand-off note',
+      { id: 'd-name', where: 'note', title: 'Name the good, and the few streets it serves' },
+      { id: 'd-note', where: 'note', title: 'Write the hand-off note',
         body: 'First-class work, not paperwork at the end.' },
-      { id: 'd-away', title: 'Plan one fortnight away, on purpose' },
+      { id: 'd-away', where: 'world', title: 'Plan one fortnight away, on purpose' },
     ],
   },
 
@@ -382,8 +382,14 @@ export function tookOf(overlay, packageId) {
    So npm test can pin the wording, the same way TASKS_NOTICE is pinned.
    Every clause is load-bearing: readable by anyone, no score, and the
    one thing that actually waits. */
+/* ⚠ IT DOES NOT RESTATE THE GATE, and the first version did. On screen the
+   notice ended "the one thing that waits is carrying a piece of somebody
+   else's work..." and missionGate().why opened, two lines below it, with
+   "Carrying a piece of somebody else's work waits on one thing..." — the same
+   paragraph twice, which is the bug found by screenshot on 2026-08-15 and
+   committed again here by the same person who wrote that comment. The notice
+   says what missions ARE; the gate says what waits. One each. */
 export const MISSIONS_NOTICE =
   'Missions are the work that outlasts a day, and most of them outlast a person. All of it is open '
-  + 'to read — the plan, and what is still missing from it. Nothing here is scored and nothing here '
-  + 'is a race. The one thing that waits is carrying a piece of somebody else\'s work, and what it '
-  + 'waits on is a course of your own that a stranger could walk.';
+  + 'to read — every rank, every plan, and what is still missing from it. Nothing here is scored, '
+  + 'nothing here is a race, and no rank is ever put on a person.';

@@ -7,7 +7,7 @@ import {
   blocked, facingTile, opposite, MOVE_TIME, dueSoon, todayKey,
   startFishing, fishingAction, updateFishing, updateNPCs, logActivity, awardBadge,
 } from './entities.js';
-import { openDialog, openChatDialog, advanceDialog, closeDialog, closeUI, openPlanner, openLearningDesk, openCourses, openArchive, openResearchDesk, openComputer, openRequests, openNoticeBoard, openResidentsBoard, openHearth, openGrantDesk, openCoffee, openReviewQueue, openRecordsHall, openCalendar, openShelf, shelfTraditionFor, openConnections, openMenu, refreshAIStatus, refreshLibraryStorageStatus, openWelcome, sweepReminders, sweepMessages, openFoldReflection, openInheritanceHall, openPlantHere, openPlanting, openCommonsTable, openMyLibrary, openAlexandria, openLearningTree, openLab, openLift, openBookIntake, openNotesLog, initGlobalDrop, refreshBackendStatus, carryMigrate, loadDemoShelf, demoShelfLoaded } from './ui/overlays.js';
+import { openDialog, openChatDialog, advanceDialog, closeDialog, closeUI, openPlanner, openLearningDesk, openCourses, openArchive, openResearchDesk, openComputer, openRequests, openNoticeBoard, openResidentsBoard, openHearth, openGrantDesk, openCoffee, openReviewQueue, openRecordsHall, openCalendar, openShelf, shelfTraditionFor, openConnections, openMenu, refreshAIStatus, refreshLibraryStorageStatus, openWelcome, sweepReminders, sweepMessages, openFoldReflection, openMissions, openInheritanceHall, openPlantHere, openPlanting, openCommonsTable, openMyLibrary, openAlexandria, openLearningTree, openLab, openLift, openBookIntake, openNotesLog, initGlobalDrop, refreshBackendStatus, carryMigrate, loadDemoShelf, demoShelfLoaded } from './ui/overlays.js';
 import { atTitleScreen } from './ui/dom.js';
 import { render } from './render.js';
 import { isAIActive } from './ai/provider.js';
@@ -253,6 +253,7 @@ function onAction(){
     if(st.kind==='planner') openPlanner();
     else if(st.kind==='learning') openLearningDesk();
     else if(st.kind==='courses') openCourses();
+    else if(st.kind==='missions') openMissions();
     else if(st.kind==='archive') openArchive();
     else if(st.kind==='research') openResearchDesk();
     else if(st.kind==='computer') openComputer();

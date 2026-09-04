@@ -266,17 +266,30 @@ export function canGraduate(store, lessonId) {
 }
 
 /* ---------- the sentence that keeps Stage 5 honest ----------
-   Held as a constant so npm test can pin its wording. F-rank, Missions
-   and the Outer→Inner door are all unbuilt drafts — MISSION-SYSTEM-PLAN.md
-   and THE-THREE-COURTS.md, the latter subtitled "Nothing here is built".
-   Recording a graduation that claims to open a door onto nothing is the
-   exact failure this project keeps naming, so it says the opposite. */
-export const MISSIONS_NOT_BUILT =
-  'Missions are not built. There is no F-rank door and this does not open one — '
-+ 'saying otherwise would be a door onto nothing. What this record means today is exactly what it '
-+ 'says: you made a thing, you finished it, and you made it usable by someone who was never here. '
-+ 'If Missions are ever built they will read this. Until then it is a note to yourself, on your own '
-+ 'machine, and that is not nothing.';
+   Held as a constant so npm test can pin its wording.
+
+   ★ THIS SENTENCE WAS REWRITTEN ON 2026-09-04, AND THE REWRITE IS THE
+   POINT OF HAVING PINNED IT. It used to read: "Missions are not built.
+   There is no F-rank door and this does not open one — saying otherwise
+   would be a door onto nothing... IF MISSIONS ARE EVER BUILT THEY WILL
+   READ THIS." That was true when it was written, it was the right thing
+   to say, and it made a promise about the day it stopped being true.
+
+   Missions are built. So the constant keeps its job — telling somebody
+   who has just graduated the truth about what that did — and the truth
+   changed. It was renamed with it: a constant called MISSIONS_NOT_BUILT
+   asserting that they are would have been the quiet lie this whole
+   file exists to avoid.
+
+   THREE THINGS IT STILL MUST NOT DO, all guarded: announce a rank,
+   suggest anybody else is told, or imply that anything was locked
+   before. Reading a mission was never gated and is not a reward. */
+export const WHAT_GRADUATING_MEANS =
+  'Missions are built, and they were never closed to you — every rank, every plan and everything '
++ 'still missing from one has been readable since the day you arrived. What this record changes is '
++ 'exactly one thing: carrying a piece of somebody else\'s work is now yours to take on. Nothing is '
++ 'announced, nobody else is told, and there is no rank on you anywhere. What it means is what it '
++ 'says — you made a thing, you finished it, and you made it usable by someone who was never here.';
 
 export const TUTORIAL_NOTICE =
   'Nothing here is locked, and none of it has to be done in order — every room is open from the '

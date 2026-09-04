@@ -254,6 +254,11 @@ function buildKeep(){
            {x:15,y:7,fold:'effort',name:'6 · RIGHT EFFORT (sammā-vāyāma)',text:"Sustained, honest practice — not a single burst of\nmotivation. Every spark carried forward from a book, a\nproject, a plan, and never let quietly drop, is this fold\nmade into a real habit instead of a virtue."},
            {x:3,y:6,fold:'mindfulness',name:'7 · RIGHT MINDFULNESS (sammā-sati)',text:"Real awareness of body, feeling, mind, and what's\nactually happening, moment to moment. Press M. Walk,\nstand, sit, lie down — the four postures were always this\nfold, made literal."},
            {x:14,y:6,fold:'concentration',name:'8 · RIGHT CONCENTRATION (sammā-samādhi)',text:"The settled, absorbed attention the other seven make\npossible — not forced, only made possible by everything\nthat came before it. Sit here a while, close to the Grand\nMaster's own quarters, and see what settles."}],
+    /* ★ THE MISSION BOARD, 2026-09-04 — the Keep's first station, and it
+       stands on the west wall between RIGHT LIVELIHOOD (2,7) and RIGHT SPEECH
+       (3,9) on purpose. F rank is Right Livelihood held in line with the
+       folds, so the board is a pace from the sign that names it. */
+    stations:[{x:2,y:8,kind:'missions',name:'THE MISSION BOARD'}],
     npcs:[{x:12,y:6,color:'#c8862e',glow:'#ffd27a',name:'THE KEEPER',wander:false,lines:[
       "No throne in this keep — just the charter and a good roof. Leadership here is a chore we take turns carrying.",
       "The walls are scaffolding, friend. If the guild outgrows them, we'll take them down ourselves."]},

@@ -84,6 +84,13 @@ import { initCourseBoard, openCourses, renderCourses, openCourse, openCourseModu
          COURSE_CAT_IDS, shelfMatches, syllabusOwned } from './course-board.js';
 /* main.js opens rooms through this file, never through the panel modules. */
 export { openCourses };
+/* THE MISSION BOARD — its own module from the first line, the ui/daily-tasks.js
+   shape. The rules and the four seeds are pure in data/missions.js; this file
+   keeps only the import, one initMissions() call and the export block. */
+import { initMissions, openMissions, openMission, backToMissions,
+         addMissionMissing, removeMissionMissing, addMissionNote, removeMissionNote,
+         missionToToday } from './missions.js';
+export { openMissions };
 /* The one road to knowledge — the same term extraction every resident uses to
    search the shelves, now used to search your notes too. Two ways of turning a
    question into a query is the drift this project keeps paying for. */
@@ -7047,6 +7054,9 @@ function renderPlannerAssistBody(){
    noticing, leaving a conversation, and a safe href. Injected rather than
    imported backwards, which is the seam ui/daily-tasks.js established. */
 initCourseBoard({ hideAllOv, showOv, addCourse, notice, closeDialog, safeUrl });
+/* The Mission Board needs three things from here and nothing else: the panel
+   frame, and the HUD line that counts what today is holding. */
+initMissions({ hideAllOv, showOv, setHud });
 /* ================================================================
    [THE DEMO SHELF] — one press, on a deployment nobody installs.
 
@@ -14574,6 +14584,8 @@ Object.assign(window, {
   toggleNoteSeal, setDownCarried, toggleContextMeter, toggleShowThinking, carryFromChat,
   sendCurrentChatMessageWithNotes, previewPrompt,
   openDailyTasks, takeDailyTask, toggleDailyTaskStep, dailyTaskGo, fillFirstWeek, setDailyTaskTag,
+  openMissions, openMission, backToMissions, addMissionMissing, removeMissionMissing,
+  addMissionNote, removeMissionNote, missionToToday,
   finishDailyTask, setDownDailyTask, retakeDailyTask, dailyTaskWhereChanged,
   studySetBook, studyCarryBook, renderStudyTable,
   shelveRefused, takeUpLater, shelveCarried,

@@ -3735,6 +3735,9 @@ for (const d of SEED_LIBRARY) {
        + '— and reaching entities.js from a test is a loader crash, not a red line.');
   }
   const M = pure ? await import('../src/game/data/missions.js') : null;
+  /* The door table, DERIVED rather than restated here — a package's `where`
+     has to be a kind the tasks board actually knows how to open. */
+  const DT = await import('../src/game/data/daily-tasks.js');
   if (M) {
 
   /* THE LADDER IS WHOLE AND IN ORDER. F is the floor, S is the sky — the
@@ -3788,6 +3791,20 @@ for (const d of SEED_LIBRARY) {
     }
     if (missing.some(x => !String(x.title || '').trim())) {
       fail(`missions: '${m.id}' has a Missing node with no words in it`);
+    }
+    /* ★ EVERY PACKAGE NAMES A DOOR THAT EXISTS, and the list is DERIVED from
+       daily-tasks.js rather than restated. A package becomes a step on Today,
+       and a step whose `where` is not in STEP_WHERE renders with no door and
+       no way to say so — which is the dead drop the whole board exists to
+       remove, and the exact shape of the `mission` KIND that sat in
+       carrying.js for a day with no surface behind it. */
+    for (const pkg of (m.packages || [])) {
+      if (!pkg.where) fail(`missions: package '${pkg.id}' in '${m.id}' names no door at all`);
+      else if (!DT.STEP_WHERE[pkg.where]) {
+        fail(`missions: package '${pkg.id}' in '${m.id}' points at '${pkg.where}', which is not a `
+           + 'STEP_WHERE kind. Taken into today it would be a step with no room behind it.');
+      }
+      if (!String(pkg.title || '').trim()) fail(`missions: a package in '${m.id}' has no title`);
     }
   }
 
@@ -6415,15 +6432,45 @@ for (const d of SEED_LIBRARY) {
   if (st1.filter(x => x.current).length !== 1) fail('data/tutorial.js: exactly one stage is current');
   if (!st1[0].current) fail('data/tutorial.js: a fresh save starts on stage 1');
 
-  /* --- 5 · ★ Stage 5 does not promise Missions --- */
-  const five = JSON.stringify(T.STAGES[4]) + T.MISSIONS_NOT_BUILT;
-  if (!/not built/i.test(T.MISSIONS_NOT_BUILT)) {
-    fail('MISSIONS_NOT_BUILT does not say Missions are not built, which is its entire job');
+  /* --- 5 · ★ Stage 5 tells the truth about what graduating did ---
+
+     ⚠ THIS GUARD CHANGED SIDES ON 2026-09-04, and that is what it was for.
+     It used to require the words "not built", because Missions were a draft
+     and a graduation claiming to open a door onto nothing is the failure this
+     project names most often. Missions are built now, so requiring that
+     wording would have pinned a lie in place — the constant was renamed from
+     MISSIONS_NOT_BUILT to WHAT_GRADUATING_MEANS with it.
+
+     What it holds now is the harder half, which never changed: graduating
+     opens exactly one thing, and it is not a status. */
+  const five = JSON.stringify(T.STAGES[4]) + T.WHAT_GRADUATING_MEANS;
+  if (/missions? (are|is) not built|no F-rank door/i.test(T.WHAT_GRADUATING_MEANS)) {
+    fail('WHAT_GRADUATING_MEANS still says Missions are not built. They are — data/missions.js and '
+       + 'ui/missions.js, with a board in the Keep. A constant that asserts the opposite of the code '
+       + 'is the quiet lie this file exists to avoid.');
   }
-  if (/unlocks?\b|F-rank (is|now)|you can now (take|start|join)|opens? (the )?missions?/i.test(five)) {
-    fail('Stage 5 promises that graduating opens something. MISSION-SYSTEM-PLAN.md and '
-       + 'THE-THREE-COURTS.md are unbuilt drafts — the latter subtitled "Nothing here is built" — so '
-       + 'that is a door onto nothing, which is the failure this project names most often.');
+  if (!/carrying a piece/i.test(T.WHAT_GRADUATING_MEANS)) {
+    fail('WHAT_GRADUATING_MEANS does not say what graduating actually changes — carrying a piece of '
+       + "somebody else's work. That is the ONE thing it opens, and naming it is its entire job.");
+  }
+  /* ★ AND IT MUST STILL SAY THAT READING WAS NEVER THE PRIZE. The gate is on
+     the claim, never on the learning; a graduation note implying that the
+     missions were shut until now would make a reward out of something that
+     was always open. */
+  if (!/never closed|readable since|were never/i.test(T.WHAT_GRADUATING_MEANS)) {
+    fail('WHAT_GRADUATING_MEANS does not say the missions were open all along. Implying they were '
+       + 'locked turns reading into a reward — the gate is on the claim, never on the learning.');
+  }
+  /* ⚠ THE FIRST VERSION OF THIS MATCHED THE WORD "announce" AND SO FAILED ON
+     THE SENTENCE "Nothing is announced, nobody else is told" — correct copy,
+     red suite. Denying a thing uses its vocabulary, which is exactly why
+     data/daily-tasks.js's own notice guard bans "late" even in a denial; here
+     the denial is the honest sentence, so the guard has to look for a CLAIM
+     rather than a word. Two guards in this repo were thrown away for crying
+     wolf on correct code and I nearly made a third. */
+  if (/\byour rank\b|\branked\b|\bleaderboard\b|\bpublicly\b|everyone (can )?see/i.test(five)) {
+    fail('Stage 5 has started announcing a rank. "Recognition is local and honest... There is no '
+       + 'public badge or ranking of people" — MISSION-SYSTEM-PLAN.md.');
   }
 
   /* --- 6 · graduation refuses with sentences --- */

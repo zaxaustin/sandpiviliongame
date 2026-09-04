@@ -32,7 +32,7 @@ import { state, data, persist, todayKey } from '../entities.js';
 import { esc, jsq } from './dom.js';
 import {
   STAGES, STAGE_COUNT, stageState, currentStage,
-  readyChecks, canGraduate, MISSIONS_NOT_BUILT, TUTORIAL_NOTICE,
+  readyChecks, canGraduate, WHAT_GRADUATING_MEANS, TUTORIAL_NOTICE,
 } from '../data/tutorial.js';
 import { PLACES } from '../data/places.js';
 
@@ -155,7 +155,7 @@ function doneRow(st, s){
   const record = (st.n === STAGE_COUNT && grad)
     ? `<div class="card" style="cursor:default;margin-top:8px;border-color:#7fa36b">
         <div class="t">✓ Recorded — ${esc(grad.on)}</div>
-        <div class="s" style="margin-top:4px">${esc(MISSIONS_NOT_BUILT)}</div>
+        <div class="s" style="margin-top:4px">${esc(WHAT_GRADUATING_MEANS)}</div>
       </div>` : '';
   return `<details class="card" style="cursor:default;opacity:.78">
     <summary style="cursor:pointer;color:#7fa36b">✓ ${st.n} · ${esc(st.title)}${ev ? ' — ' + esc(ev) : ''}</summary>
@@ -221,7 +221,7 @@ function stageFive(s){
   if(grad){
     return `<div class="card" style="cursor:default;margin-top:8px;border-color:#7fa36b">
       <div class="t">✓ Recorded — ${esc(grad.on)}</div>
-      <div class="s" style="margin-top:4px">${esc(MISSIONS_NOT_BUILT)}</div>
+      <div class="s" style="margin-top:4px">${esc(WHAT_GRADUATING_MEANS)}</div>
     </div>`;
   }
   return `
@@ -253,7 +253,7 @@ function stageFive(s){
       <button class="btn" onclick="tutorialRecordGraduation()">Record this</button>
     </div>
     ${!g.ok ? `<div class="s" style="margin-top:6px;opacity:.8">Not yet — ${esc(g.missing[0])}</div>` : ''}
-    <div class="s" style="margin-top:10px;opacity:.85">${esc(MISSIONS_NOT_BUILT)}</div>`;
+    <div class="s" style="margin-top:10px;opacity:.85">${esc(WHAT_GRADUATING_MEANS)}</div>`;
 }
 
 export function tutorialPickLesson(id){ pickedId = id; renderTutorial(); }

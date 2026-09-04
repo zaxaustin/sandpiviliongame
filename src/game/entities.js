@@ -147,6 +147,10 @@ export const state = {
   // remembered answer would silently tag tomorrow's task with yesterday's
   // reason. Written to the task itself only when the form is submitted.
   dtTag:null,
+  // Which mission is open, and whether the board or one workspace is showing.
+  // Session-only, like every other *View: where you are looking is not
+  // something the save has any business remembering.
+  missionView:null,
   // Board view: list (default) or the branching map, and which course the map
   // has expanded. Session-only — a view is where you are looking, not
   // something you own, and it should not follow you to another machine.

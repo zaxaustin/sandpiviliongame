@@ -63,6 +63,14 @@ export const PLACES = {
   hearth: { icon: '🔥', label: 'The Hearth', door: 'openHearth',
     scene: 'works', station: 'hearth', dialog: true },
 
+  /* ★ THE MISSION BOARD, IN THE KEEP, 2026-09-04. The steward chose the room:
+     F rank IS Right Livelihood held in line with the eight folds, and fold 5
+     already stands a few tiles away as a sign you can read. It is the first
+     station the Keep has ever had — see SCENE_WITHOUT_PLACES below, which
+     used to excuse this whole room and no longer can. */
+  missions: { icon: '🗺', label: 'The Mission Board', door: 'openMissions',
+    scene: 'keep', station: 'missions' },
+
   yourshelf: { icon: '📕', label: 'Your Shelf', door: 'openMyLibrary',
     scene: 'library', station: 'yourshelf' },
   intake: { icon: '📥', label: 'Bring a book in', door: 'openBookIntake',
@@ -136,7 +144,9 @@ export const PLACE_KEYS = Object.keys(PLACES);
    the table and then quietly not appear. */
 export const SCENE_ORDER = [
   // THE PAVILION — where you study alone
-  'library', 'study',
+  // `keep` joined this list on 2026-09-04, when the Mission Board became the
+  // first thing in that room you open rather than walk up to and read.
+  'keep', 'library', 'study',
   // THE WORKS — where you make, meet, give and rest (2026-08-10)
   'works', 'workshop', 'workshopfloor2', 'workshopfloor3', 'cafe', 'grove',
 ];
@@ -160,7 +170,11 @@ export const NOT_A_PLACE = {
 export const SCENE_WITHOUT_PLACES = {
   overworld: 'the Pavilion Grounds are the road between the Keep, the Library and the Study, '
     + 'and each of those has its own heading — the hearth moved to the Works with the Cafe it belongs to',
-  keep: 'people and the eight folds, not furniture — 👥 Who to ask opens the Grand Master directly',
+  /* ⚠ `keep` WAS HERE UNTIL 2026-09-04, excused as "people and the eight
+     folds, not furniture". That stopped being true the moment the Mission
+     Board stood in it, and leaving the excuse would have meant the one room
+     with a panel in it was still listed as a room with none. It is in
+     SCENE_ORDER now, which is the honest change rather than the cheap one. */
   libraryfloor2: 'shelves you face and press E; the Index and the Catalogue are the panel version of them',
   librarybasement: 'the Pavilion’s one real secret — a menu door would be a spoiler, not a fix',
 };
