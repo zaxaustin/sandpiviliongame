@@ -340,8 +340,20 @@ your own standing instructions, so you can watch them take effect.
     - It's kept in **🔬 The Lab** under **Dissections**, and **→ Open an
       investigation from this** carries the whole thing into the Science Hall as
       real evidence when you're ready to make a claim of it.
-- **📋 Today's Tasks** (pause menu, or Sebastian) — what you sat down to do
-  today, at a size you can actually finish.
+- **📋 Today's Tasks** (pause menu, under **Your day**, beside ☀ Today — or ask
+  Sebastian) — what you sat down to do today, at a size you can actually finish.
+
+  **If the board is empty and you have never set a task, it offers you a first
+  week**: bring one book in, leave one note beside it, take one step of a
+  course — and one thing of your own, which it deliberately leaves blank
+  because nobody here is going to suggest what your life should contain.
+  Pressing that offer only **fills the form**; nothing is set until you press
+  *Set it for today*, same as always. Once you have set one task the offer never
+  comes back — it is a first week, not a standing suggestion.
+
+  You can also say **which kind of day's work it is** — 🎓 learning or
+  🌿 personal. Skip it and the Pavilion works it out where it honestly can (work
+  taken from a course is study) and assumes nothing where it can't.
 
   This is not a to-do list and it does not follow you around. You set **two or
   three things**, each with a place it happens, and tomorrow starts empty. That
@@ -714,6 +726,29 @@ your own standing instructions, so you can watch them take effect.
   categorize (Practice / Study / Skill / Work / Health / Personal), search,
   and archive when finished. Quill and the Computer can draft one from a
   conversation; you always review before pinning.
+    - **A module opens as a room, not a wall of text.** Whatever its author
+      labelled — *what this module is for*, the teaching itself, *go through
+      this first*, the practice, the reflection, what you end up holding — each
+      gets its own heading, in the order they wrote it. A short checklist course
+      is untouched: it stays a plain list.
+    - **A strip of numbered pips** above the modules shows the whole path, where
+      you are on it, and what you have finished. Every one of them is pressable,
+      including ones far ahead — **nothing on a course is ever locked**, and
+      reading ahead is not the same as finishing. **→ Next room** moves you
+      without ticking anything.
+    - **An artifact slot.** If a module asks you to *make* something, there is
+      finally somewhere to say what you made and where you put it — a link, a
+      file path, or one line. It is kept on this machine, it never travels
+      inside a course you hand on, and **it ticks nothing**: a link is not a
+      motor, and nobody can check that for you.
+    - **🤵 Ask Sebastian about this course.** He can see which course you are
+      on, which module, and what is left — so "where am I?" has an answer. In
+      his own conversation there is a **📋 Where am I on the board?** button.
+    - **Ready for others.** On a full course *you* wrote, the list of what the
+      standard still asks for sits open, because making it walkable by somebody
+      who never met you is the point. On somebody else's course, and on your own
+      personal checklists, it stays folded away — a list of three things about
+      tidying the shed is not a failed course.
     - **It opens as three choices**, so there is nothing to work out:
       **📥 Bring a course in · ✍ Draft a high-standard one · 📐 What
       "high-standard" means.**
