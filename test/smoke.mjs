@@ -6524,7 +6524,13 @@ for (const d of SEED_LIBRARY) {
      holds is "the Board still does X" — never "overlays.js contains X" — so
      reading both is correct rather than a loosening. What it costs is that a
      guard can no longer say WHICH file to open; the messages say the Board,
-     and `courseUI` below is the two places it can be. */
+     so the messages name THE ROOM instead — "the Course Board: …" — and
+     COURSE_UI_SRC at the top of this file is the two places that room can be.
+
+     ⚠ AND ONLY THE ONES THAT MOVED. `takePacket()`, `acceptDropAnywhere()` and
+     `intakeBookFiles()` genuinely stayed in overlays.js and still say so; a
+     blanket rename would have made those seven lie in the other direction.
+     Derived rather than assumed — each name was looked up in both files. */
   const ovC = COURSE_UI_SRC;
   if (!/kind:'lesson'[\s\S]{0,400}body:emitCourse\(/.test(ovC)) {
     fail('overlays.js: a lesson packet no longer carries body:emitCourse(node). Steps would go back to '
@@ -6703,7 +6709,7 @@ for (const d of SEED_LIBRARY) {
        + 'the module on screen twice. The room paints intro + parts, never the raw body as well.');
   }
   if (!/c\.intro\?[\s\S]{0,400}courseProse\(c\.intro\)/.test(ovC)) {
-    fail('overlays.js: the course intro is stored and never rendered. The opening intention is required '
+    fail('the Course Board: the course intro is stored and never rendered. The opening intention is required '
        + 'piece 1 of the standard; keeping it in the save and not on the screen is not keeping it.');
   }
   /* ⚠ `/standingBadge\(c\)/` was the first version of this and it was BORN
@@ -6711,12 +6717,12 @@ for (const d of SEED_LIBRARY) {
      card left the pattern satisfied by the detail heading and the guard stayed
      green. Check the statement, not the word — each surface separately. */
   if (!/const card=c=>\{[\s\S]{0,900}?standingBadge\(c\)/.test(ovC)) {
-    fail('overlays.js: the Course Board LIST does not render a standing badge. Scanning the board, a '
+    fail('the Course Board LIST does not render a standing badge. Scanning the board, a '
        + 'checklist and a full course look identical — which is the distinction the steward asked to '
        + 'keep loud, and the list is where the comparison actually happens.');
   }
   if (!/<h2>\$\{esc\(c\.title\)\}[\s\S]{0,200}?standingBadge\(c\)/.test(ovC)) {
-    fail('overlays.js: an opened course does not say which it is in its own heading');
+    fail('the Course Board: an opened course does not say which it is in its own heading');
   }
   /* courseProse moved to ui/dom.js on 2026-08-15 — the Learning Desk renders
      the same kind of text and a second copy of a SANITISER is the worst thing
@@ -7053,7 +7059,7 @@ for (const d of SEED_LIBRARY) {
      is rule 7's example of something code does exactly and a model does
      approximately, slowly and hot. */
   const findFn = /export function findReadingForIdea\([\s\S]*?\n}/.exec(ovP);
-  if (!findFn) fail('overlays.js: findReadingForIdea() not found — the reading beat has no caller');
+  if (!findFn) fail('the Course Board: findReadingForIdea() not found — the reading beat has no caller');
   else {
     if (!/lookupTerms\(/.test(findFn[0])) {
       fail('findReadingForIdea() does not use lookupTerms(). Every term extractor in this application comes '
@@ -7077,7 +7083,7 @@ for (const d of SEED_LIBRARY) {
      app runs. A copy button that silently does nothing is rule 5's house
      failure mode. */
   const copyFn = /export function copyDraftingPrompt\([\s\S]*?\n}/.exec(ovP);
-  if (!copyFn) fail('overlays.js: copyDraftingPrompt() not found');
+  if (!copyFn) fail('the Course Board: copyDraftingPrompt() not found');
   else {
     /* ⚠ THE FIRST VERSION OF THIS WAS /catch|fallback/ AND IT WAS BORN DEAD.
        Deleting `.catch(fallback)` from the writeText chain left the word
@@ -7107,14 +7113,14 @@ for (const d of SEED_LIBRARY) {
   /* --- 7 · ★ THE BOARD EXPLAINS ITSELF, in three steps, from ONE function.
      "No hidden menus, no 'figure it out from a placeholder.'" --- */
   const guide = /function courseGuidanceBlock\([\s\S]*?\n}/.exec(ovP);
-  if (!guide) fail('overlays.js: courseGuidanceBlock() not found — the Board has stopped explaining itself');
+  if (!guide) fail('the Course Board: courseGuidanceBlock() not found — the Board has stopped explaining itself');
   /* THE DOORS ARE DATA NOW, so the guard reads the data. The first version
      matched prose inside the function and went red the moment the three
      paragraphs became three cards — which was the point of the change, not a
      regression. Checking COURSE_DOORS survives rewording and still fails if a
      door is dropped. */
   const doors = /const COURSE_DOORS\s*=\s*\[[\s\S]*?\n\];/.exec(ovP);
-  if (!doors) fail('overlays.js: COURSE_DOORS not found — the Board explains itself from that table');
+  if (!doors) fail('the Course Board: COURSE_DOORS not found — the Board explains itself from that table');
   else {
     for (const [what, re] of [['bringing a course in', /openReceiveCourse\('paste'\)/],
                               ['drafting one', /openReceiveCourse\('draft'\)/],
@@ -7251,7 +7257,7 @@ for (const d of SEED_LIBRARY) {
      automatically be "James Fiore's DC Electrical Circuit Analysis", and a
      course silently citing the wrong book is worse than one citing none. */
   const linkFn = /export function linkModuleBook\([\s\S]*?\n}/.exec(ovP);
-  if (!linkFn) fail('overlays.js: linkModuleBook() not found — the offer to link has no press behind it');
+  if (!linkFn) fail('the Course Board: linkModuleBook() not found — the offer to link has no press behind it');
   else if (!/bookSlug=slug/.test(linkFn[0]) || /\.reading\s*=/.test(linkFn[0])) {
     fail('linkModuleBook() should record `bookSlug` and leave `reading` alone. The TITLE is the author\'s '
        + 'and travels with the course; the slug is only true on this shelf.');
