@@ -3912,6 +3912,119 @@ for (const d of SEED_LIBRARY) {
   }
 }
 
+/* ---------- ★ THE EIGHTFOLD PATH — eight stones, one door, no scoreboard
+   (2026-09-05) ----------
+
+   The folds were real, working panels with a real store, reachable only by
+   walking up to a stone in the Keep since July — "built and unreachable is the
+   same as unbuilt". plans/THE-EIGHTFOLD-COURSE-LADDER.md has every fold course
+   writing its practice into its own ladder, which cannot work while the only
+   route is a walk across a room. */
+{
+  const { scenes } = await import('../src/game/scenes.js');
+  const P2 = await import('../src/game/data/places.js');
+  const ovF = noComments(readFileSync(new URL('../src/game/ui/overlays.js', import.meta.url), 'utf8'));
+  const signs = ((scenes.keep && scenes.keep.signs) || []).filter(s => s && s.fold);
+
+  /* A SCRAPE THAT MATCHES NOTHING REPORTS THAT EVERYTHING IS FINE — 2026-08-13,
+     seven residents at once. Say it loudly instead. */
+  if (signs.length !== 8) {
+    fail(`the Keep carries ${signs.length} fold signs, not 8. Either a fold has been lost from the `
+       + 'temple or this scrape is broken, and every check below it would then be meaningless.');
+  }
+
+  /* ★ THE EIGHT IDS ARE PINNED, and yes that is a second list — deliberately.
+     Found by breaking this: renaming `livelihood` to `earning` in scenes.js
+     passed every other check here. The count was still 8 and the sign names
+     were untouched, so nothing noticed that `openFold('livelihood')` had
+     stopped resolving.
+
+     Rule 4 says do not keep a list that must match another file. The exception
+     is argued rather than assumed: these are not a codebase artifact that a
+     feature might legitimately rename, they are the Noble Eightfold Path, fixed
+     for two and a half thousand years. Code names them as strings —
+     openEightfold() opens 'view', the F mission points at 'livelihood' — and a
+     silent rename would break those with no error anywhere. */
+  const CANON = ['view', 'intention', 'speech', 'action', 'livelihood', 'effort',
+                 'mindfulness', 'concentration'];
+  const have = signs.map(s => s.fold);
+  for (const id of CANON) {
+    if (!have.includes(id)) {
+      fail(`the Keep has no '${id}' fold. Code addresses folds by these ids — openEightfold() opens `
+         + "'view' and the F mission points at 'livelihood' — so a rename here breaks them with no "
+         + 'error anywhere. The eight are fixed; if one is genuinely gone, that is a decision.');
+    }
+  }
+  for (const id of have) {
+    if (!CANON.includes(id)) fail(`the Keep carries a fold id this list does not know: '${id}'`);
+  }
+  /* AND THE DERIVED HALF: every fold any module actually opens must exist. This
+     is what catches a new caller pointing at a fold that was never there. */
+  for (const f of ['ui/overlays.js', 'ui/missions.js', 'ui/course-board.js']) {
+    let src = '';
+    try { src = readFileSync(new URL('../src/game/' + f, import.meta.url), 'utf8'); } catch (e) { continue; }
+    for (const m of noComments(src).matchAll(/openFold\('([a-z]+)'\)/g)) {
+      if (!have.includes(m[1])) {
+        fail(`${f} opens the fold '${m[1]}', which the Keep does not have — a button onto nothing.`);
+      }
+    }
+  }
+
+  /* ★ THE RAIL NUMBERS THE FOLDS BY POSITION, so declaration order has to BE
+     the walked order. If a sign is ever inserted out of sequence the rail
+     silently renumbers the Noble Eightfold Path, which is the kind of quiet
+     wrong thing nobody reports. */
+  signs.forEach((s, i) => {
+    if (!new RegExp('^' + (i + 1) + '\\s').test(String(s.name || ''))) {
+      fail(`the Keep's fold signs are out of order: position ${i + 1} is "${s.name}". The rail numbers `
+         + 'them by position, so the declaration order in scenes.js must be the order they are walked.');
+    }
+  });
+
+  /* ★ THE DOOR EXISTS, AND DERIVES ITS SIGN. Break it by renaming a fold in
+     scenes.js — openFold() must find nothing and say so rather than opening a
+     blank panel. */
+  if (!/export function openFold\(/.test(ovF)) {
+    fail('overlays.js: openFold() is gone — the eight folds are walk-only again, which is the Lab\'s '
+       + 'scar sitting in the temple.');
+  }
+  if (!/scenes\.keep[\s\S]{0,120}?\.find\(s\s*=>\s*s\s*&&\s*s\.fold\s*===\s*id\)/.test(ovF)) {
+    fail('openFold() no longer derives the sign from scenes.keep.signs. A second copy of eight names '
+       + 'and eight paragraphs is rule 4, and it drifts the first time a sign is reworded.');
+  }
+  if (!/showToast\([^)]*fold is not in the Keep/.test(ovF)) {
+    fail('openFold() no longer says anything when handed a fold id the Keep does not have. A silent '
+       + 'no-op is the house failure mode.');
+  }
+  /* The pause-menu door opens the path at its beginning — deterministic, and
+     the rail reaches the rest. */
+  if (!P2.PLACES.folds || P2.PLACES.folds.door !== 'openEightfold') {
+    fail('places.js: the Eightfold Path has no menu door. Eight real panels reachable only by walking '
+       + 'to a stone is exactly the bug data/places.js was written to end.');
+  }
+  if (!/export function openEightfold\(\)\s*\{\s*openFold\('view'\)/.test(ovF)) {
+    fail("openEightfold() no longer opens fold 1. A path's front door is its beginning.");
+  }
+
+  /* ★★ THE RAIL SHOWS NO STATE, and this is the one that matters most.
+
+     Every other rail in this Pavilion marks what is done. Doing that here would
+     turn the Noble Eightfold Path into an eight-item checklist — the precise
+     thing the panel below it refuses in its own words, "never finished... no
+     score here and nothing to complete; that's on purpose", and the thing the
+     steward gave as his whole reason for the Path: it corrects without
+     self-hate. A fold is never done, so nothing may look done. */
+  {
+    const rail = ovF.slice(ovF.indexOf('id="foldRail"'), ovF.indexOf('id="foldRail"') + 900);
+    if (!rail) fail('the fold rail is gone');
+    else if (/✓|done|complete|of 8|\bkept\b|entries\.length/.test(rail)) {
+      fail('the fold rail has grown a mark of what is finished. A fold is never finished — marking '
+         + 'them turns the Path into a checklist, which is the one thing the ladder it sits above '
+         + 'refuses ("never scored and never done on purpose").');
+    }
+  }
+}
+
 /* ---------- lookup: one road, and the line no resident crosses ----------
    Set 2026-08-07: books may be looked up, notes may not. A note reaches a
    resident ONLY because a person put it in the backpack, or because it was

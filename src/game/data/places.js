@@ -70,6 +70,14 @@ export const PLACES = {
      used to excuse this whole room and no longer can. */
   missions: { icon: '🗺', label: 'The Mission Board', door: 'openMissions',
     scene: 'keep', station: 'missions' },
+  /* ★ THE EIGHTFOLD PATH, 2026-09-05. Eight real panels with a real store,
+     reachable ONLY by walking up to a stone since the ladder was built in
+     July — the Lab's scar, sitting in the temple. `station: null` because they
+     are signs rather than furniture; the door opens the path at fold 1 and the
+     rail inside reaches the other seven. */
+  folds: { icon: '☸', label: 'The Eightfold Path', door: 'openEightfold',
+    scene: 'keep', station: null,
+    note: 'eight stones you can walk up to — and now also open from here, at the first' },
 
   yourshelf: { icon: '📕', label: 'Your Shelf', door: 'openMyLibrary',
     scene: 'library', station: 'yourshelf' },

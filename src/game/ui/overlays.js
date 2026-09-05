@@ -9731,6 +9731,39 @@ export function openFoldReflection(sign){
   state.foldView={ sign };
   renderFoldReflection(); showOv('foldOv');
 }
+/* ★ THE EIGHT FOLDS GET A DOOR THAT IS NOT WALKING (2026-09-05).
+
+   These are real, working panels with a real store behind them, and until today
+   the ONLY way to reach one was to walk up to its stone in the Keep. That is
+   the Lab's scar exactly — "built and unreachable is the same as unbuilt" — and
+   it had been true since the ladder was built in July.
+
+   It mattered more than usual here: plans/THE-EIGHTFOLD-COURSE-LADDER.md has
+   every fold course writing its practice into its own ladder, and a course
+   cannot say "write this in the Right Livelihood ladder" and mean it while the
+   only route is a walk across a room.
+
+   ⚠ THE SIGN IS DERIVED, NEVER RESTATED. renderFoldReflection() needs `fold`,
+   `name` and `text`, and all three already live in scenes.keep.signs — so this
+   looks the sign up rather than keeping a second copy of eight names and eight
+   paragraphs, which is rule 4's exact shape and would drift the first time a
+   sign was reworded. npm test crosses the ids both ways. */
+export function openFold(id){
+  const sign=((scenes.keep&&scenes.keep.signs)||[]).find(s=>s&&s.fold===id);
+  /* Loud, not silent. A fold id with no stone behind it is a dead button, and
+     the house failure mode is the button that does nothing. */
+  if(!sign){ showToast('That fold is not in the Keep: "'+id+'". Worth reporting.'); return; }
+  openFoldReflection(sign);
+}
+/* The path's own front door — the pause menu opens it at the beginning, which
+   is where a path starts. Every other fold is one press away on the rail. */
+export function openEightfold(){ openFold('view'); }
+/* Every fold the Keep actually carries, in the order they are walked. Derived
+   from the scene so the rail cannot list a fold that is not there, nor miss one
+   that is. */
+function keepFolds(){
+  return ((scenes.keep&&scenes.keep.signs)||[]).filter(s=>s&&s.fold);
+}
 function foldEntries(id){ return data.temple.folds[id]||[]; }
 export function addFoldReflection(id){
   const where=((document.getElementById('foldWhere')||{}).value||'').trim();
@@ -9787,7 +9820,31 @@ function renderFoldReflection(){
   document.getElementById('foldPanel').innerHTML = `
     <button class="xbtn" onclick="closeUI()">Esc ✕</button>
     <h2>☸ ${esc(sign.name)}</h2>
-    <div class="meta" style="white-space:pre-wrap">${esc(sign.text)}</div>
+    ${(function(){
+      /* ★ THE PATH AS A RAIL, so the eight read as one ladder rather than eight
+         unrelated stones you happened to walk past. Same shape as the Course
+         Board's module rail, and derived the same way — from the scene itself,
+         so it cannot list a fold the Keep does not have.
+
+         ⚠ AND IT SHOWS NO STATE AT ALL. Not which ones you have written in, not
+         how many, not a tick. Every other rail in this Pavilion marks what is
+         done, and doing that here would turn the Path into an eight-item
+         checklist — the precise thing the panel below it refuses in its own
+         words ("never finished... no score here and nothing to complete; that's
+         on purpose"). A fold is never done, so nothing may look done. */
+      const all=keepFolds();
+      if(all.length<2) return '';
+      return `<div class="row" id="foldRail" style="margin-top:7px;gap:4px;flex-wrap:wrap;align-items:center">
+        ${all.map((f,i)=>{
+          const here=f.fold===id;
+          const col=here?'#ffd98a':'#8a7a63';
+          return `<button class="btn ghost" title="${esc(f.name)}" onclick="openFold('${jsq(f.fold)}')"
+            style="font-size:10.5px;padding:2px 7px;min-width:24px;border-color:${col};color:${col}${here?';background:#2a2013':''}">${i+1}</button>`;
+        }).join('')}
+        <span class="meta" style="margin-left:6px;opacity:.7">the eight, walked in order — none of them ever finishes</span>
+      </div>`;
+    })()}
+    <div class="meta" style="white-space:pre-wrap;margin-top:9px">${esc(sign.text)}</div>
     <div class="card" style="cursor:default;margin-top:12px;border-color:#c9a86a">
       <div class="t">Keep climbing</div>
       <div class="s" style="margin-top:6px">This fold is never finished — it's an aspect you can always take
@@ -14567,7 +14624,7 @@ Object.assign(window, {
   newExperimentForm, createExperiment, logExperimentToday, deleteExperiment, readExperimentWithInvestigator,
   newBuildForm, createBuild, deleteBuild, predictForm, createPrediction,
   closeBenchEntry, reopenBenchEntry, readBuildWithInvestigator,
-  openFoldReflection, addFoldReflection, deleteFoldReflection, talkToMonkAboutFold, talkToMonkAboutNote,
+  openFoldReflection, openFold, openEightfold, addFoldReflection, deleteFoldReflection, talkToMonkAboutFold, talkToMonkAboutNote,
   openLearningTree, openLesson, backToTree, toggleLessonStep, saveLessonToNotes, draftLessonPlanFromLesson,
   lessonFromPlanNote, openLessonFromNote, pickUpLesson, putDownLesson, currentStudy, nextStepOf,
   talkTo, openRoster, stewardPreNotes, findPassagesFor, loadBookText,
