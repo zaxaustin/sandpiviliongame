@@ -37,6 +37,36 @@ Read down the "it ends in" row and the whole design is there. A day ends in a
 record of that day. A quest ends in you being someone who can make a thing and
 hand it on. A mission ends in work that outlives whoever carried it.
 
+### ★ THE ONE EXCEPTION, AND IT IS THE SPINE — the Eightfold Path
+
+The steward, 2026-09-05: *"the Eightfold Path is truly one of the only things
+that can be both a mission and a daily task as well as a quest… a good path is
+good in the beginning, good in the middle and good in the end."*
+
+**A fold is all three at once**, and that is not a hole in the table above — it
+is what the word *path* means:
+
+| | as a **daily task** | as a **quest** | as a **mission** |
+|---|---|---|---|
+| Right Speech | today, say the true thing | walk its course once | a lifetime, unfinished |
+
+Everything else in this Pavilion is exactly one of the three. This is the
+stated exception, and the reflection ladder in the Keep is the only surface
+built for it — *"never finished… no score here and nothing to complete; that's
+on purpose."*
+
+⚠ **And the Path is where the Pavilion's own refusals came from**, which is
+worth saying because it was never said. The steward's reason for it is that it
+corrects **without self-hate** — it *"acknowledges the change that happens every
+day and points us in a good way to walk forwards."* That is the same instinct
+already written into `the-day.js` (*"a guilt inventory… the opposite of a
+habit"*), `daily-tasks.js` (*"nothing turns red and the word overdue does not
+appear"*) and the fold ladder itself. The app has been imitating this ladder for
+months without naming it.
+
+The eight fold courses, which of them can honestly be written today, and why
+three of them cannot: **`plans/THE-EIGHTFOLD-COURSE-LADDER.md`**.
+
 ---
 
 ## 1 · A DAILY TASK is one day, and it is finished
