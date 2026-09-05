@@ -432,8 +432,16 @@ function moduleRoom(s, c, i){
     /* A label this room has no entry for still gets rendered — silently
        dropping a part would be the "stored but invisible" failure this whole
        change is about, and PART_LABELS can grow without anyone remembering to
-       come back here. */
-    const head = meta && meta.label
+       come back here.
+
+       ★ AND AN AUTHOR'S OWN LABEL KEEPS ITS NAME. moduleParts() captures any
+       `**Something:**` it does not recognise under an `x:`-prefixed key — the
+       fix for `**Reading (optional):**`, which was shipping invisible in a real
+       course. The heading is the author's word, because they chose it. */
+    const own = key.startsWith('x:') ? key.slice(2) : '';
+    const head = own
+      ? `<div class="meta" style="margin:14px 0 2px;color:#c9a86a">${esc(own)}</div>`
+      : meta && meta.label
       ? `<div class="meta" style="margin:14px 0 2px;color:#c9a86a">${meta.icon} ${esc(meta.label)}</div>` : '';
     if(key === 'bodyText' || !meta){
       /* ⚠ EXTRA AIR, AND IT CAME FROM THE SCREENSHOT. The teaching text is the

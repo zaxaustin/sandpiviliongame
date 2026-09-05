@@ -3912,6 +3912,76 @@ for (const d of SEED_LIBRARY) {
   }
 }
 
+/* ---------- ★ EVERY COURSE THE PAVILION SHIPS MUST MEET THE STANDARD IT
+   MODELS (2026-09-05) ----------
+
+   `courses/` auto-loads into STARTER_COURSES, and the Receive panel offers them
+   as "start from a real one — read it before you write your own". That makes
+   them EXEMPLARS: the strongest thing the Pavilion hands an author is good work
+   they can open. An exemplar that does not itself meet the seven required
+   pieces teaches the opposite of what it is there for.
+
+   ⚠ DERIVED OVER THE DIRECTORY, never a list of filenames — the next four fold
+   courses inherit every check below by existing. */
+{
+  const { readdirSync } = await import('node:fs');
+  const CFS = await import('../src/game/data/course-format.js');
+  const dir = new URL('../courses/', import.meta.url);
+  const files = readdirSync(dir).filter(f => f.endsWith('.course.md'));
+  if (files.length < 2) {
+    fail(`courses/ holds ${files.length} exemplar(s) — either they have moved or this scrape is `
+       + 'broken, and a scrape that matches nothing reports that everything is fine.');
+  }
+  for (const f of files) {
+    const md = readFileSync(new URL(f, dir), 'utf8');
+    const r = CFS.parseCourse(md, { user: 'user 1' });
+    if (!r.ok || !r.lesson) { fail(`courses/${f} does not parse: ${(r.problems || []).join('; ')}`); continue; }
+    const c = CFS.courseFromLesson(r.lesson, { categories: ['practice','study','skill','work','health','personal'] });
+    const st = CFS.courseStanding(c);
+    if (!st.full) {
+      fail(`courses/${f} is offered as an exemplar and does not meet the standard — it reads as `
+         + `"${st.label}". Missing: ${st.missing.join(' | ')}`);
+    }
+    /* THE ROOM RENDERS `intro` PLUS THE PARTS AND NEVER THE RAW BODY, so an
+       exemplar whose body does not survive the split would show a person less
+       than its author wrote — silently. */
+    for (const [i, s] of (r.lesson.steps || []).entries()) {
+      const p = CFS.moduleParts(s.body);
+      const rebuilt = [p.intro, ...p.order.map(k => p[k])].filter(Boolean).join('\n');
+      const norm = t => String(t).replace(/\*\*[A-Z][^*\n]*:\*\*/g, ' ').replace(/\s+/g, ' ').trim();
+      if (norm(rebuilt) !== norm(s.body)) {
+        fail(`courses/${f} module ${i + 1} does not survive the split into a room — the Board renders `
+           + 'the pieces, so whatever is lost here is lost from the screen with nothing to say so.');
+      }
+      if (!p.objective && !p.bodyText && !p.intro) {
+        fail(`courses/${f} module ${i + 1} has neither an objective nor a body — it would open as a `
+           + 'bare heading.');
+      }
+    }
+    /* ★ A FOLD COURSE MUST ADMIT THE AUTHOR HAS NOT MASTERED THE FOLD.
+       plans/THE-EIGHTFOLD-COURSE-LADDER.md makes this the load-bearing caveat:
+       "Have I understood them, yes. Have I practiced them, yes. Do I master
+       them, no." A fold course implying otherwise fails its own required piece
+       2 and would be the first dishonest thing in this repository.
+
+       ⚠ Tested by requiring the ADMISSION, not by hunting for a false claim —
+       the baseline necessarily uses the word "mastered" to deny it, and a guard
+       matching the word would fire on the honest sentence. That mistake has
+       been made twice here already. */
+    if (/eightfold/i.test(String(r.lesson.track || ''))) {
+      const base = (r.lesson.baseline || []).join(' ');
+      if (!base.trim()) {
+        fail(`courses/${f} walks a fold of the Path and carries no baseline. Required piece 2 says `
+           + 'where this person actually is, and it travels so the next reader knows what the work costs.');
+      } else if (!/not mastered|has not|never mastered|do not master/i.test(base)) {
+        fail(`courses/${f} is a fold course whose baseline does not admit the author has not mastered `
+           + 'the fold. "Understood, yes. Practised, yes. Mastered, no" — that caveat is load-bearing, '
+           + 'not modesty.');
+      }
+    }
+  }
+}
+
 /* ---------- ★ THE EIGHTFOLD PATH — eight stones, one door, no scoreboard
    (2026-09-05) ----------
 
@@ -6922,6 +6992,25 @@ for (const d of SEED_LIBRARY) {
   }
   if (!/<b>bold<\/b>/.test(nasty)) fail('ui/dom.js: mdLite() did not render **bold**');
   if (/<b>/.test(mdLite('a * b * c'))) fail('ui/dom.js: mdLite() turned single asterisks into markup');
+  /* ★ ITALICS (2026-09-05). A course author writing `*The Autobiography of
+     Benjamin Franklin*` is writing ordinary Markdown, and it was rendering with
+     the asterisks still on screen — found in a screenshot of the Right
+     Livelihood course's first room. */
+  if (!/<i>a book<\/i>/.test(mdLite('*a book*'))) {
+    fail('ui/dom.js: mdLite() does not render *italics*, so a cited title shows its asterisks');
+  }
+  /* ⚠ AND THE OLD RULE STILL HOLDS, which is why the pattern requires a
+     non-space character inside each marker. A lone asterisk between spaces is
+     arithmetic, not emphasis. */
+  if (/<i>/.test(mdLite('a * b * c')) || /<i>/.test(mdLite('2 * 3 = 6 and 4 * 5 = 20'))) {
+    fail('ui/dom.js: mdLite() turned arithmetic into italics — the space-adjacency rule is gone');
+  }
+  if (!/<b>bold<\/b> and <i>it<\/i>/.test(mdLite('**bold** and *it*'))) {
+    fail('ui/dom.js: bold and italic no longer coexist — the italic rule is eating ** markers');
+  }
+  if (/<script/.test(mdLite('<script>x</script> *hi*'))) {
+    fail('ui/dom.js: the italic rule runs before escaping — author text can become markup');
+  }
 
   /* --- 6 · the packet carries the document --- */
   /* ⚠ THE COURSE BOARD MOVED to ui/course-board.js on 2026-09-04 and these

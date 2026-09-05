@@ -604,6 +604,35 @@ export function moduleParts(body) {
       at[key] = src.indexOf('**' + label + ':**', hit.index);
     }
   }
+  /* ★ AND ANY LABEL WE DO NOT KNOW IS STILL CAPTURED (2026-09-05).
+
+     Found the day the exemplar guard was written, in shipped content:
+     `courses/theoretical-minimum.course.md` writes `**Reading (optional):**`,
+     which is neither lifted at parse time (that regex wants exactly
+     `**Reading:**`) nor in PART_LABELS. So the generic lookahead ended the
+     preceding part at it and NOBODY claimed what followed — 221 characters of
+     a real course, invisible on screen, with nothing to say so. That is the
+     "stored but invisible" failure this project names more than any other, and
+     it had been shipping.
+
+     Editing the course file would have fixed one file. This fixes the class:
+     an author may write any label they like and it will still be rendered, in
+     the place they wrote it. The key is prefixed so it can never collide with
+     a known one, and the room derives the heading from the label. */
+  const KNOWN = new Set(PART_LABELS.map(x => x.label.toLowerCase()));
+  for (const m of src.matchAll(/(?:^|\n)\*\*([A-Z][^*\n]*?):\*\*/g)) {
+    const label = m[1];
+    if (KNOWN.has(label.toLowerCase())) continue;
+    const start = src.indexOf('**' + label + ':**', m.index);
+    if (start < 0) continue;
+    const after = start + label.length + 5;                 // past `**Label:**`
+    const next = src.slice(after).search(/\n\*\*[A-Z][^*\n]*:\*\*/);
+    const text = (next < 0 ? src.slice(after) : src.slice(after, after + next)).trim();
+    if (!text) continue;
+    const key = 'x:' + label;
+    out[key] = text;
+    at[key] = start;
+  }
   const order = Object.keys(at).sort((a, b) => at[a] - at[b]);
   const first = order.length ? at[order[0]] : -1;
   out.intro = (first > 0 ? src.slice(0, first) : first === 0 ? '' : src).trim();

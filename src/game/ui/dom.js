@@ -33,7 +33,21 @@ export function esc(s) {
    `<` cannot exist. Anything unmatched stays as literal asterisks, which is
    the honest failure. */
 export function mdLite(s) {
-  return esc(s == null ? '' : s).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+  return esc(s == null ? '' : s)
+    .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
+    /* ★ ITALICS, ADDED 2026-09-05, and the shape of the pattern is the whole
+       point. A course author writing `*The Autobiography of Benjamin Franklin*`
+       is writing ordinary Markdown, and it was rendering with the asterisks
+       still in it — seen in a screenshot of the Right Livelihood course's first
+       room, which is exactly how every visible wrong thing here gets found.
+
+       ⚠ BOTH EDGES MUST BE NON-SPACE. The existing guard requires that
+       `a * b * c` stays arithmetic and does not become markup, and it is right
+       to: a lone asterisk between spaces is not emphasis in anybody's writing.
+       Requiring a non-space character on the inside of each marker keeps that
+       true and still catches every real italic. Bold runs first, so `**x**`
+       never reaches this. */
+    .replace(/(^|[^*])\*(\S(?:[^*\n]*\S)?)\*(?!\*)/g, '$1<i>$2</i>');
 }
 
 /* A COURSE'S PROSE — paragraphs, soft line breaks, and the bold labels
@@ -74,20 +88,28 @@ export function checklistHTML(list, doors, opts) {
      purpose paragraph, rendered by the meta line AND the syllabus), and the
      fix then was the same as the fix now: one of them defers. The Board keeps
      it, because there the checklist is the only place it is stated plainly. */
+  /* ⚠ THE ROWS AND THE LEAD ARE THE AUTHOR'S OWN WORDS, QUOTED — so they go
+     through mdLite, not esc. They are lifted straight out of a module (the
+     first line of a Practice, of Primary resources), and that line is Markdown
+     because the whole module is. Escaping it left `*The Autobiography of
+     Benjamin Franklin*` sitting on screen with its asterisks, three inches
+     below the same title rendering correctly in the room above — found in a
+     screenshot on 2026-09-05. mdLite still escapes FIRST and introduces only
+     <b> and <i>, so nothing here can become markup that was not already. */
   const lead = (!opts || opts.lead !== false) ? (list.lead || '') : '';
   const counted = list.rows.filter(r => r.counted);
   const yours = list.rows.filter(r => !r.counted);
   const row = r => `<div style="display:flex;gap:8px;align-items:baseline;margin:5px 0">
       <span style="flex:0 0 auto;width:15px;text-align:center;color:${r.done ? '#7fa36b' : '#8a7a5f'}">${r.done ? '✓' : '○'}</span>
       <span style="flex:0 0 auto;opacity:.8">${r.icon}</span>
-      <span style="flex:1;font-size:13px;line-height:1.5;color:${r.done ? '#9db98a' : '#e2d5bd'}">${esc(r.text)}
+      <span style="flex:1;font-size:13px;line-height:1.5;color:${r.done ? '#9db98a' : '#e2d5bd'}">${mdLite(r.text)}
         <span class="meta" style="opacity:.7"> — ${esc(r.how)}</span>
         ${!r.done && r.door && d[r.door] ? d[r.door] : ''}</span>
     </div>`;
   const mine = r => `<div style="display:flex;gap:8px;align-items:baseline;margin:5px 0">
       <span style="flex:0 0 auto;width:15px;text-align:center;opacity:.45">·</span>
       <span style="flex:0 0 auto;opacity:.8">${r.icon}</span>
-      <span style="flex:1;font-size:13px;line-height:1.5;color:#cbbda3">${esc(r.text)}</span>
+      <span style="flex:1;font-size:13px;line-height:1.5;color:#cbbda3">${mdLite(r.text)}</span>
     </div>`;
   /* A REAL CLASS, not a shape a test has to infer. The first live suite found
      this box by looking for a div whose text starts with the heading — and got
@@ -99,7 +121,7 @@ export function checklistHTML(list, doors, opts) {
     <div class="meta" style="margin:0 0 6px">What gets you to the next module${counted.length
       ? ' — <b>' + list.done + ' of ' + counted.length + '</b>' : ''}</div>
     ${lead ? `<div style="margin:0 0 8px;padding-left:2px;font-size:13px;line-height:1.5;color:#cbbda3">
-        📖 ${esc(lead)}</div>` : ''}
+        📖 ${mdLite(lead)}</div>` : ''}
     ${counted.map(row).join('')}
     ${yours.length ? `<div class="meta" style="margin:9px 0 3px;opacity:.75;border-top:1px solid #3a2e1c;padding-top:7px">
         And these are yours to say — nobody can check them for you</div>
