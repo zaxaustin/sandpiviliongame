@@ -88,3 +88,22 @@ file on this machine.
 
 The longer form, with licence and provenance fields, is the **Caravan Desk** in
 the Workshop.
+
+---
+
+## What the shipped courses actually read (2026-09-05)
+
+The Pavilion's own starter courses cite texts from the tables above rather than
+inventing a bibliography, so getting these gets you the reading for a course you
+can already open. Nothing on this list is required to *start* one.
+
+| Course | Reads |
+|---|---|
+| **Right Livelihood — the fifth fold, asked honestly** | The Dhammapada · *Nicomachean Ethics* (Book II, on habit) · *The Autobiography of Benjamin Franklin* (the printing trade, and the thirteen virtues) |
+| Junior Electrical Engineer Path | Open engineering resources named in the course itself — not from this list |
+| The Theoretical Minimum | Its own reconstruction notes — not from this list |
+
+⚠ **The four remaining fold courses will read from here too**, and
+`plans/THE-EIGHTFOLD-COURSE-LADDER.md` names which text grounds which fold
+before any of them is written. That is deliberate: a course whose reading you
+cannot legally and freely obtain is a course most people cannot walk.

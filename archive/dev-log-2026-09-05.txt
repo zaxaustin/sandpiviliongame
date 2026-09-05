@@ -1,0 +1,215 @@
+================================================================
+DEV LOG — 2026-09-05
+The fifth fold: a map for eight courses, one of them written, and
+the workflow the person was never shown
+================================================================
+
+Continues 2026-09-04, which ended with missions built and the path to
+them made visible. The steward asked what to do next, and the answer
+turned out to be a reframing rather than a feature.
+
+
+----------------------------------------------------------------
+0 · WHAT HE SAID, BECAUSE IT CHANGED THE DESIGN TWICE
+----------------------------------------------------------------
+
+First, on what the foundation actually is:
+
+  "For me personally this is finding right livelihood in the eightfold
+   path. I'm at this part of my journey where I'm trying to figure out
+   how to merge my spiritual practice into daily life and into how I
+   find my livelihood. This is something personal to me as well as
+   something I want to set as a goal for other people — something they
+   can use to set their intentions as."
+
+That killed the feature I was about to plan (a skills-inventory panel).
+Right Livelihood is FOLD 5. Its stone has stood in the Keep since July,
+its reflection ladder has worked since then, and the F mission has been
+asking "Your livelihood, as it actually is today" with nowhere to
+answer. The surface existed; the connections did not.
+
+Then, on the Path itself:
+
+  "The Eightfold Path is truly one of the only things that can be both a
+   mission and a daily task as well as a quest... a good path is good in
+   the beginning, good in the middle and good in the end... a foundation
+   of a way to fix things that doesn't require this self-hate, but
+   acknowledges the change that happens every day and points us in a
+   good way to walk forwards."
+
+★ A FOLD IS ALL THREE TIERS AT ONCE, and it is the only thing here that
+is. Right Speech is a daily task (today, say the true thing), a quest
+(walk its course once) and a mission (a lifetime, unfinished). That is
+not a hole in THE-THREE-TIERS; it is what the word path means, and it is
+recorded there now as the stated exception.
+
+★★ AND THE PATH IS WHERE THIS CODEBASE'S OWN REFUSALS CAME FROM. It
+corrects WITHOUT SELF-HATE — which is the same instinct already written
+into the-day.js ("a guilt inventory... the opposite of a habit"),
+daily-tasks.js ("nothing turns red and the word overdue does not
+appear") and the fold ladder ("never scored and never done on purpose").
+The app has been imitating this ladder for months without naming it.
+That is now the rule every fold course must obey, stated as four things
+such a course may never do.
+
+And his scope honesty, which is a design constraint rather than a
+caveat: folds 1-5 he can author, 6-8 he has not reached, and even the
+five are "understood yes, practiced yes, mastered no. This many
+lifetimes it might take."
+
+
+----------------------------------------------------------------
+1 · THE MAP — plans/THE-EIGHTFOLD-COURSE-LADDER.md
+----------------------------------------------------------------
+
+No code. It is what somebody who is not in that conversation will write
+folds 1-4 from: the question each fold actually asks, the texts that
+ground it (all already on docs/BOOKS-TO-SOURCE.md, so no course invents
+a bibliography), what its practice produces, and what its Baseline has
+to admit. Two of them already have Pavilion surfaces holding their
+material — Right Action in the daily tasks, Right Intention in the
+Writing Desk's morning question, which the Keep's own sign points at.
+
+Folds 6-8 are not written and the file says why. Writing them from
+reading alone would produce exactly the course the high standard exists
+to prevent. Same sentence the empty mission rungs carry.
+
+
+----------------------------------------------------------------
+2 · THE EIGHT FOLDS HAD BEEN WALK-ONLY SINCE JULY
+----------------------------------------------------------------
+
+Real panels, a real store, the Monk askable about any one of them — and
+the only route was standing in front of a stone. The Lab's scar, sitting
+in the temple, in a room that had no PLACES entries at all until the
+Mission Board went in yesterday.
+
+openFold(id) DERIVES its sign from scenes.keep.signs. openEightfold()
+opens the path at fold 1, and a rail reaches the other seven.
+
+★ THE RAIL SHOWS NO STATE AT ALL. Every other rail here marks what is
+done; marking these would make the Noble Eightfold Path an eight-item
+checklist — the exact thing the panel below it refuses. Guarded, and
+broken with a literal tick to prove it.
+
+⚠ FOUR SABOTAGE CASES, AND THE FIRST FOUND A REAL GAP rather than
+confirming a guard: renaming `livelihood` to `earning` in scenes.js
+passed everything. Still 8 signs, names untouched, and
+openFold('livelihood') had silently stopped resolving. The eight ids are
+pinned now — an argued exception to rule 4, because these are not a
+codebase artifact that a feature might rename.
+
+
+----------------------------------------------------------------
+3 · THE COURSE, AND TWO WAYS A COURSE WAS LOSING WORDS ON SCREEN
+----------------------------------------------------------------
+
+courses/right-livelihood.course.md. Five modules: what you can actually
+do including the parts you would leave off a CV, what your living costs
+and WHO PAYS IT, what you would refuse, where practice and earning
+already touch, and one small step. It ends by handing you to the ladder
+— followable only because of §2.
+
+Its baseline says the author has practised and understood these ideas
+and HAS NOT MASTERED THEM. Offered as a starter, never installed.
+
+★ EVERY SHIPPED COURSE NOW MUST MEET THE STANDARD IT MODELS, derived
+over courses/ rather than by filename, so the next four inherit the
+checks by existing. The mastery caveat is tested by requiring the
+ADMISSION, never by hunting the word "mastered" — the honest sentence
+necessarily contains it, and that mistake has been made twice here.
+
+★★ AND THE GUARD FOUND A REAL BUG ON ITS FIRST RUN, IN SHIPPING
+CONTENT. theoretical-minimum.course.md writes **Reading (optional):**,
+which is neither lifted at parse time nor in PART_LABELS — so the
+preceding part ended at it and NOBODY claimed what followed. 221
+characters of a real course, invisible, with nothing to say so. Editing
+the file would have fixed one file; moduleParts() now captures ANY label
+it does not recognise, and the room renders it under the author's own
+word. No author can lose text with a label we did not anticipate.
+
+AND LOOKING FOUND THE SECOND. *The Autobiography of Benjamin Franklin*
+rendered with its asterisks — mdLite did bold and not italics. It does
+both now, with a non-space-adjacency rule so `a * b * c` stays
+arithmetic (proven by widening it until arithmetic became italics). Then
+the SAME title appeared with asterisks three inches lower, in the
+checklist, which escaped the author's own quoted line instead of
+rendering it.
+
+
+----------------------------------------------------------------
+4 · THE F MISSION CAN HEAR ITS OWN QUESTION
+----------------------------------------------------------------
+
+A seeded Missing node may name a DOOR now, and the livelihood gap is the
+first. It points at fold 5 and says whether anything is written there
+and when.
+
+⚠ IT REPORTS AND NEVER GRADES: "You have written here — last on <date>.
+It is never finished, which is the point." No count, no tick. The ladder
+refuses to score itself and nothing may score it from outside; that
+refusal is the steward's entire reason for the Path.
+
+★ AND A STRANGER CAN CONTRIBUTE ON THEIR FIRST MINUTE. Adding to what is
+missing needs no graduation, no account and no skill. It has worked
+since the board was built and MISSIONS_NOTICE said only that the
+missions could be READ — so somebody who could help was being told they
+could look.
+
+
+----------------------------------------------------------------
+5 · THE SEVEN STEPS WERE TOLD TO THE MODEL AND NEVER TO THE PERSON
+----------------------------------------------------------------
+
+Asked what would raise the bar for authors, the steward said the tools
+are all here and the workflow between them is not. There is one variable
+that proves it exactly:
+
+  PROTOCOL_STEPS in data/course-prompt.js — the seven-step authoring
+  protocol — had ONE CALLER, and it was the function that builds a
+  prompt for a model. Its own comment says it was "handed to nobody".
+
+783 lines of real workflow also sit in PROTOCOLS.md, outside the app.
+
+The same constant now renders for a human, with the tool and the door
+for each step, and FOUR OF SEVEN MARKED "YOURS — nothing here can do it
+for you". That is not an apology: a machine doing step 1 is how you get
+a course nobody chose, which is the seed-shelf mistake in a new place. A
+guard fails if every step is ever marked as ours.
+
+THE EXEMPLARS LEAD NOW, and it is a change of mind. They had been moved
+UNDER the paste box, which was itself a fix — the shelf had been its own
+step that nothing called, built and unreachable. But reachable is not
+leading, and they were sitting after the fold like a fallback for people
+who could not manage the real way in.
+
+
+----------------------------------------------------------------
+WHAT THE GUARDS AND THE PICTURES CAUGHT
+----------------------------------------------------------------
+
+Sabotage cases this session: 4 on the folds, 3 on the exemplar standard,
+4 on the Missing-node door and the contribute clause, 5 on the authoring
+arc, 4 on mdLite. All broken against a green baseline.
+
+Screenshots caught, and no test could have: the italics in two separate
+places, and the arc sitting above the exemplars when the whole argument
+for it was that reading good work comes first.
+
+npm test green. Live suites green, including the new
+test/live/right-livelihood.mjs which walks the whole path on a save that
+has graduated nothing.
+
+
+----------------------------------------------------------------
+NEXT
+----------------------------------------------------------------
+
+  · the steward walks it
+  · THE SIT — the practice under folds 7 and 8, and the only thing that
+    makes them writable. toggleMeditate() still only changes a posture,
+    and two places in the app still say "the daily sit (M)".
+  · folds 1-4, from the map, when there is something honest to say
+  · and still: put a build in front of the four people, and carry ONE
+    REAL PACKET to one of them. Zero packets have ever gone from one
+    person to another.

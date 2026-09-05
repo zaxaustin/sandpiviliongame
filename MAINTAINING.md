@@ -496,8 +496,49 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 >   it on purpose: you can read every mission today; only carrying waits.
 > - **Sebastian carries one line about it**, and is told not to raise it unasked.
 >
+> ## ☸ THE FIFTH FOLD, AND THE WORKFLOW MADE VISIBLE — 2026-09-05
+>
+> Full account in [`archive/dev-log-2026-09-05.txt`](archive/dev-log-2026-09-05.txt).
+>
+> **★ The Eightfold Path is all three tiers at once**, and it is the only thing
+> here that is — *"good in the beginning, good in the middle and good in the
+> end."* Recorded in `THE-THREE-TIERS.md` as the stated exception, and **the
+> Path turns out to be where this codebase's own refusals came from**: it
+> corrects *without self-hate*, which is the same instinct already in
+> `the-day.js`, `daily-tasks.js` and the fold ladder. The map for all eight fold
+> courses is [`plans/THE-EIGHTFOLD-COURSE-LADDER.md`](plans/THE-EIGHTFOLD-COURSE-LADDER.md)
+> — five writable now, three that say plainly the author has not got there.
+>
+> **The eight folds had been walk-only since July.** Real panels, a real store,
+> reachable only by standing in front of a stone — the Lab's scar, in the
+> temple. `openFold(id)` derives its sign from `scenes.keep.signs`, the pause
+> menu opens the path at fold 1, and a rail reaches the rest. ⚠ **That rail
+> shows no state at all**: marking folds done would make the Path an eight-item
+> checklist, which is what the ladder under it refuses in its own words.
+>
+> **`courses/right-livelihood.course.md`** — five modules, offered as a starter
+> and never installed, whose baseline says the author has **not mastered** the
+> fold. The F mission's *"Your livelihood, as it actually is today"* Missing node
+> now carries a **door** to that ladder and reports whether anything is written
+> there — never a count, never a tick.
+>
+> **★ `PROTOCOL_STEPS` had one caller, and it was the prompt.** The model was
+> told the seven authoring steps and the person never was. The same constant now
+> renders for a human with the tool and door for each step, and **four of seven
+> marked "yours"**. The exemplars lead the Receive panel instead of sitting under
+> the paste box.
+>
+> **Two content bugs found by the new guards and by looking:** `**Reading
+> (optional):**` in a shipped course was claimed by no part and **221 characters
+> were invisible on screen** — `moduleParts()` now captures any label it does not
+> know; and `mdLite` did bold but not italics, so cited titles kept their
+> asterisks in two places at once.
+>
 > ### Still open, in order
 > 1. **The steward walks it.** Still the next thing.
+> 1a. **The sit** — the practice under folds 7 and 8, and the thing that makes
+>    them writable. `toggleMeditate()` still only changes a posture.
+> 1b. **Folds 1–4**, from the map, when there is something honest to say.
 > 1b. **Put a build in front of the four people.** Nothing in `release/` is
 >    publishable. Until somebody who is not the steward opens it, every claim
 >    about "useful" is a guess.

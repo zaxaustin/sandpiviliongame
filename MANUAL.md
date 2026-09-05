@@ -120,6 +120,16 @@ is scenery, not access; nothing in this Pavilion is reachable only on foot.
   added to over time. It's never scored and never "done" on purpose: the point
   is that you can always keep climbing. The Monk can be asked about any single
   fold right from its panel.
+    - **You no longer have to walk to a stone to open one.** `☸ The Eightfold
+      Path` in the pause menu opens the path at the first fold, and a strip of
+      numbers moves you between all eight. ⚠ Nothing on that strip is ever
+      marked done, and that is deliberate — a fold is not a task you complete.
+    - **📚 A course for the fifth fold.** *Right Livelihood — the fifth fold,
+      asked honestly* is on the Course Board's starter shelf: five modules on
+      what you can actually do, what your living costs and who pays for it,
+      what you would refuse, and where your practice and your earning already
+      touch. It ends by handing you to the Right Livelihood ladder, and it is
+      offered rather than installed — nothing is pinned until you press.
     - **🗺 The Mission Board** stands on the west wall, a pace from **Right
       Livelihood**, and that placement is the whole idea. A **mission** is work
       that outlasts a day and usually outlasts a person: F is standing on your
@@ -769,6 +779,17 @@ your own standing instructions, so you can watch them take effect.
     - **It opens as three choices**, so there is nothing to work out:
       **📥 Bring a course in · ✍ Draft a high-standard one · 📐 What
       "high-standard" means.**
+    - **Under them, real courses to read before you write one.** Junior
+      Electrical Engineer, the Theoretical Minimum, and Right Livelihood — all
+      of them meet the standard, and opening one teaches more than any
+      checklist can. Nothing is pinned until you press.
+    - **And the whole arc, in seven steps.** The same authoring protocol the
+      drafting prompt hands a model, shown to you as well: each step says which
+      tool in the Pavilion does it, whether the Pavilion can carry that step or
+      it is yours alone, and has a door straight to it. Four of the seven are
+      marked **yours** — the goal, the practice, the polishing and the handing
+      on. Nothing here can do those for you, and a course where a machine did
+      them is a course nobody chose.
     - **📥 Bring a course in.** A real course — modules with actual
       explanatory text, practice, reflection and an artifact — arrives as a
       Markdown file. **Paste it, or drop a `.course.md` anywhere on the
