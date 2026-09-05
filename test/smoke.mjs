@@ -7670,6 +7670,56 @@ for (const d of SEED_LIBRARY) {
      regression. Checking COURSE_DOORS survives rewording and still fails if a
      door is dropped. */
   const doors = /const COURSE_DOORS\s*=\s*\[[\s\S]*?\n\];/.exec(ovP);
+  /* ---------- ★ THE SEVEN STEPS ARE SHOWN TO THE PERSON (2026-09-05) ----------
+
+     PROTOCOL_STEPS had exactly ONE caller until today, and it was the function
+     that builds a prompt for a model — its own comment says it was "handed to
+     nobody". The model was told the seven steps and the person never was. */
+  {
+    const CP = await import('../src/game/data/course-prompt.js');
+    const cb = noComments(readFileSync(new URL('../src/game/ui/course-board.js', import.meta.url), 'utf8'));
+    const winB = readFileSync(new URL('../src/game/ui/overlays.js', import.meta.url), 'utf8')
+      .split('Object.assign(window').pop();
+    const tools = (cb.match(/const PROTOCOL_TOOLS = \[([\s\S]*?)\n\];/) || [])[1] || '';
+    const rows = (tools.match(/\{\s*ours:/g) || []).length;
+    if (!rows) fail('the Course Board no longer shows the seven authoring steps to a person — they are '
+                  + 'still handed to the model, which was the whole imbalance.');
+    /* ⚠ A LIST THAT MUST MATCH ANOTHER LIST. Rule 4, and the reason the on-screen
+       steps are rendered FROM PROTOCOL_STEPS rather than retyped: the prompt,
+       the panel and PROTOCOLS.md would otherwise teach three protocols. */
+    else if (rows !== CP.PROTOCOL_STEPS.length) {
+      fail(`PROTOCOL_TOOLS has ${rows} rows against PROTOCOL_STEPS' ${CP.PROTOCOL_STEPS.length}. `
+         + 'They are two halves of one protocol and a step with no tool renders as nothing.');
+    }
+    if (!/PROTOCOL_STEPS\[i\]/.test(cb)) {
+      fail('the Course Board types the seven steps out instead of rendering PROTOCOL_STEPS. A copy of '
+         + 'a list that must match another file is rule 4, and this one would drift from the prompt '
+         + 'the model is given.');
+    }
+    /* HALF OF IT MUST STAY THE PERSON'S. Steps 1 and 2 are what make the course
+       theirs; a panel claiming the Pavilion carries all seven would be offering
+       to write somebody a course nobody chose. */
+    if (!/ours:false/.test(tools)) {
+      fail('every authoring step is now marked as something the Pavilion carries. The first two are '
+         + 'what make a course somebody\'s own — saying otherwise offers to hand them a course '
+         + 'nobody chose, which is the seed-shelf mistake in a new place.');
+    }
+    for (const m of tools.matchAll(/door:\s*['"]([A-Za-z_$][\w$]*)\(/g)) {
+      if (!new RegExp('\\b' + m[1] + '\\b').test(winB)) {
+        fail(`the authoring arc offers '${m[1]}()', which is not in the window export block — that step `
+           + 'is a button that silently does nothing.');
+      }
+    }
+    /* ★ AND THE EXEMPLARS LEAD. Reading one good course teaches more than seven
+       bullet points; the shelf sat under the paste box, after the fold, reading
+       as a fallback for people who could not manage the real way in. */
+    if (!/\$\{!step&&STARTER_COURSES\.length\?/.test(cb)) {
+      fail('the starter courses are no longer on the Receive panel\'s first screen. They are the '
+         + 'exemplars — the strongest thing this panel can hand somebody who has never written a '
+         + 'course is excellent work they can open.');
+    }
+  }
+
   if (!doors) fail('the Course Board: COURSE_DOORS not found — the Board explains itself from that table');
   else {
     for (const [what, re] of [['bringing a course in', /openReceiveCourse\('paste'\)/],

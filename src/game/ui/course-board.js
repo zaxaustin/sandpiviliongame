@@ -52,7 +52,7 @@ import { esc, jsq, courseProse, checklistHTML } from './dom.js';
 import { visBadge } from '../data/visibility.js';
 import { parseCourse, courseFromLesson, courseStanding,
          courseSyllabus, moduleParts, moduleChecklist } from '../data/course-format.js';
-import { BASELINE_QUESTIONS, buildDraftingPrompt, buildReadingPrompt, promptGaps }
+import { BASELINE_QUESTIONS, buildDraftingPrompt, buildReadingPrompt, promptGaps, PROTOCOL_STEPS }
   from '../data/course-prompt.js';
 import { STARTER_COURSES, starterCourse } from '../data/starter-courses.js';
 import { lookupTerms } from '../data/lookup.js';
@@ -160,6 +160,79 @@ const COURSE_DOORS = [
   { icon:'✍',  label:'Draft a high-standard one', hint:'Four questions, then a prompt for any chat model.',     go:"openReceiveCourse('draft')" },
   { icon:'📐', label:'What "high-standard" means', hint:'The seven pieces, briefly.',                            go:'openCourseStandard()' },
 ];
+/* ================================================================
+   ★ THE SEVEN STEPS, SHOWN TO THE PERSON (2026-09-05).
+
+   The steward, asked what would raise the bar for people writing their own
+   courses: *"We have all the tools in place... what we'll actually do it is
+   making the process streamlined in between utilizing all the tools in the
+   Sand Pavilion and developing a workflow that is easy to get attached to."*
+
+   He was exactly right, and there is one variable that proves it.
+   PROTOCOL_STEPS in data/course-prompt.js is the seven-step authoring protocol,
+   and until today it had ONE CALLER: the function that builds a prompt handed
+   to a model. Its own comment says it was "handed to nobody". **The model was
+   told the seven steps and the person never was**, while 783 lines of real
+   workflow sat in PROTOCOLS.md outside the app entirely.
+
+   ⚠ DERIVED FROM THE SAME CONSTANT THE PROMPT USES. A hand-typed copy of the
+   steps on screen is rule 4's exact shape, and it would drift from the prompt
+   and from the manual within a month — the three would then be teaching three
+   different protocols. npm test fails if this table and PROTOCOL_STEPS ever
+   stop being the same length.
+
+   WHAT THE TABLE ADDS is the half a prompt does not need: which tool in this
+   Pavilion does this step, and whether the Pavilion can carry it or you must.
+   `ours:false` is not an apology — steps 1 and 2 are the ones that make the
+   course yours, and a machine doing them is how you get a course nobody
+   chose. */
+const PROTOCOL_TOOLS = [
+  { ours:false, tool:'You, before anything else',
+    how:'Four questions on the drafting screen get this out of you — but the answers are yours.',
+    door:"openReceiveCourse('draft')", label:'✍ The four questions' },
+  { ours:true,  tool:'Your shelf',
+    how:'What the course reads has to be gettable. The Pavilion checks your shelf and says plainly what is missing.',
+    door:'openBookIntake()', label:'📥 Bring a book in' },
+  { ours:true,  tool:'A model, local or otherwise',
+    how:'Copy the prompt into any chat window, or draft in-app if you have a model connected.',
+    door:"openReceiveCourse('draft')", label:'📋 The drafting prompt' },
+  { ours:true,  tool:'A model, then you',
+    how:'The body is the teaching. Whatever a model writes, you are the one who has to stand behind it.',
+    door:"openReceiveCourse('paste')", label:'📥 Bring the reply back' },
+  { ours:false, tool:'The Learning Desk',
+    how:'A practice nobody has done is a guess. Walk your own modules before you hand them to anyone.',
+    door:'openLearningDesk()', label:'🧠 The Learning Desk' },
+  { ours:false, tool:'The ready-for-others list',
+    how:'It sits open on any full course you wrote, and names what the standard still asks for.',
+    door:'openCourses()', label:'📋 Your courses' },
+  { ours:false, tool:'The Commons Table',
+    how:'A packet is a file you hand somebody. Nothing uploads and nothing moves by itself.',
+    door:'openCommonsTable()', label:'🏛 The Commons Table' },
+];
+function protocolBlock(){
+  /* If the two lists ever diverge, show only what both agree on rather than
+     rendering an undefined row — and npm test has already failed by then. */
+  const n = Math.min(PROTOCOL_STEPS.length, PROTOCOL_TOOLS.length);
+  return `<details id="courseProtocol" style="margin-top:16px">
+    <summary class="meta" style="cursor:pointer;color:#ffd98a">📐 The whole arc — seven steps, and which
+      tool does each</summary>
+    <div class="meta" style="margin-top:6px">This is the same protocol the drafting prompt hands a
+      model. You are entitled to it too.</div>
+    ${Array.from({length:n}, (_,i)=>{
+      const t = PROTOCOL_TOOLS[i];
+      return `<div class="card" style="cursor:default;margin-top:8px">
+        <div class="t">${i+1} · ${esc(PROTOCOL_STEPS[i])}</div>
+        <div class="meta" style="margin-top:4px">${t.ours
+          ? 'The Pavilion can carry this'
+          : '<b>Yours</b> — nothing here can do it for you'} · ${esc(t.tool)}</div>
+        <div class="s" style="margin-top:4px">${esc(t.how)}</div>
+        <div class="row" style="margin-top:7px"><button class="btn ghost"
+          style="font-size:11px;padding:3px 9px" onclick="${t.door}">${t.label}</button></div>
+      </div>`;
+    }).join('')}
+  </details>`;
+}
+
 function courseGuidanceBlock(where){
   if(where==='compact'){
     return `<div class="row" id="courseGuide" style="margin:12px 0 4px;gap:6px;flex-wrap:wrap">
@@ -731,15 +804,25 @@ Real paragraphs. As many as it takes.
       </div>
       ${backRow}` : ''}
 
-      ${/* THE STARTER SHELF LIVES UNDER THE PASTE BOX, and that is a fix rather
-            than a preference. It was its own step for an hour and NOTHING
-            CALLED receiveStep('starters') — the three doors are paste, draft
-            and the standard, so the shelf was built and unreachable, which is
-            the Lab's bug committed twice in one day by the person who wrote
-            the rule down. Both are ways of getting a course in, so they belong
-            on the same screen: paste yours, or take one of these. */''}
-      ${step==='paste'&&STARTER_COURSES.length?`<div id="rcStarters" style="margin-top:18px">
-        <div class="meta">Or start from a real one — read it before you write your own.
+      ${/* THE EXEMPLARS LEAD NOW, and that is a change of mind worth recording.
+
+            They lived UNDER THE PASTE BOX, which was itself a fix: the shelf
+            had been its own step that nothing called, built and unreachable —
+            the Lab's bug, committed twice in one day by the person who wrote
+            the rule down. Putting it beside the paste box made it reachable.
+
+            But reachable is not the same as leading. The steward, 2026-09-05,
+            on what would raise the bar for authors: the tools are all here, and
+            what is missing is the workflow between them. The strongest thing
+            this panel can hand somebody who has never written a course is
+            EXCELLENT WORK THEY CAN OPEN — reading one good course teaches more
+            than seven bullet points do — and it was sitting below a text box,
+            after the fold, reading as a fallback for people who could not
+            manage the real way in. So it is on the front screen, first, with
+            the seven steps under it. */''}
+      ${!step&&STARTER_COURSES.length?`<div id="rcStarters" style="margin-top:18px">
+        <div class="meta"><b>Start by reading one.</b> These are real courses that meet the standard,
+          and opening one teaches more than any checklist can.
           <b>Nothing is pinned until you press.</b></div>
         ${STARTER_COURSES.map(sc=>{
           const r=parseCourse(sc.text,{user:currentUser()});
@@ -752,6 +835,7 @@ Real paragraphs. As many as it takes.
           </div>`;
         }).join('')}
       </div>`:''}
+      ${!step?protocolBlock():''}
       ${/* THE PREVIEW TRAVELS. It is not a step: wherever you are when a course
             has been read, "Pin it to the board" is right there. Putting the one
             action that matters behind a navigation would be the density

@@ -86,10 +86,13 @@ ok('fold 5 is Right Livelihood', /RIGHT LIVELIHOOD/.test(await text('foldPanel')
 await p.screenshot({ path: 'test/live/_rl-1-fold.png' });
 
 console.log('\n2 · The course is OFFERED, and pins nothing until you press\n');
-await p.evaluate(() => window.openCourses());
-await wait(400);
-await clickText('Bring a course in');
-await wait(400);
+/* ⚠ THE FRONT SCREEN, not the paste step. The exemplars moved there on
+   2026-09-05: they had been under the paste box, after the fold, reading as a
+   fallback for people who could not manage the real way in — and the strongest
+   thing this panel can hand somebody who has never written a course is
+   excellent work they can open. */
+await p.evaluate(() => { window.openCourses(); window.openReceiveCourse(''); });
+await wait(600);
 const shelf = await text('coursePanel');
 ok('it is on the starter shelf', /Right Livelihood/.test(shelf));
 ok('it says nothing is pinned until you press', /Nothing is pinned until you press/i.test(shelf));
