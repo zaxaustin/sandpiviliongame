@@ -32,7 +32,7 @@ import { state, data, persist, todayKey } from '../entities.js';
 import { esc, jsq } from './dom.js';
 import {
   STAGES, STAGE_COUNT, stageState, currentStage,
-  readyChecks, canGraduate, WHAT_GRADUATING_MEANS, TUTORIAL_NOTICE,
+  readyChecks, canGraduate, WHAT_GRADUATING_MEANS, TUTORIAL_NOTICE, WHERE_THE_WALK_GOES, nextStep,
 } from '../data/tutorial.js';
 import { PLACES } from '../data/places.js';
 
@@ -68,6 +68,19 @@ function store(){
     tutorial: tut(),
   };
 }
+/* ★ WHERE THIS PERSON IS ON THE PATH, for surfaces that are not this one
+   (2026-09-04). The Mission Board's F rank and Sebastian both need to answer
+   "where am I?", and the answer is these five stages — they end at exactly the
+   flag missionGate() reads.
+
+   ⚠ IT GOES THROUGH store() ON PURPOSE. That function assembles the shape
+   data/tutorial.js expects, including the two fields only this module can
+   supply (allDocsCount and lessonDone, both injected). A second caller
+   building its own store would drift from this one within a week, and the two
+   surfaces would then disagree about which stage somebody is on — which is the
+   syllabus-and-shelf-predicate bug, twice in one day, all over again. */
+export function pathStep(){ return nextStep(store()); }
+
 /* The three fields, and nothing else, ever. entities.js backfills this;
    the accessor exists so a save written before today cannot throw. */
 function tut(){
@@ -192,6 +205,7 @@ export function renderTutorial(){
     <button class="xbtn" onclick="closeUI()">Esc ✕</button>
     <h2>🧭 A walk through the Pavilion</h2>
     <div class="meta">${esc(TUTORIAL_NOTICE)}</div>
+    <div class="meta" style="margin-top:6px;padding:8px 11px;border-left:3px solid #c9a86a;background:#241c12;border-radius:0 7px 7px 0">${esc(WHERE_THE_WALK_GOES)}<button class="btn ghost" style="font-size:11px;padding:2px 8px;margin-left:6px" onclick="tutorialGo('openMissions')">🗺 The Mission Board</button></div>
     <div class="meta" style="margin-top:6px">${done} of ${STAGE_COUNT} done${
       now > STAGE_COUNT ? ' — all of it.' : ''}</div>
     <div id="tutMsg" class="meta" style="color:var(--danger-soft)"></div>

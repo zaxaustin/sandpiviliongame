@@ -110,6 +110,16 @@ ok('★ and every Missing node is visible, unhidden',
 ok('★ including the honest one about the sit that is not built',
    /NOT BUILT/.test(t) && /only changes your posture/.test(t));
 ok('the work packages are listed', /Write the livelihood note/.test(t));
+/* ★ THE "WAY TO GET THERE" — F is the only rank whose gate the Pavilion can
+   see, and until 2026-09-04 it described that gate as prose while the walk
+   held the same gate as five derived rows, with neither pointing at the
+   other. */
+ok('★ F says where you actually stand on the way to it',
+   /Where you are on the way to this/.test(t));
+ok('★ and names the NEXT concrete thing, not a score',
+   /The next thing is/.test(t) && !/\d+ of 5|stage \d+ of/i.test(t),
+   (t.match(/The next thing is [^.]*/) || ['-'])[0]);
+ok('★ with a door to the path itself', /The walk — see where you are/.test(t));
 
 console.log('\n3 · ★ Carrying is REFUSED IN A SENTENCE, and the refusal says what is open\n');
 const before = await save();
@@ -187,6 +197,8 @@ ok('the board remembers it was taken', /already taken into a day/.test(await pan
 
 console.log('\n7 · ★ Nothing was celebrated, and no rank is on anybody\n');
 const t7 = await panel();
+ok('★ F stops asking you to walk a path you already walked',
+   /You have already done this/.test(t7) && !/The next thing is/.test(t7));
 ok('★ no rank is announced about the person', !/your rank|you are now|congratulations/i.test(t7));
 ok('★ and the missions did not become "unlocked" — they were always readable',
    !/unlocked/i.test(t7));

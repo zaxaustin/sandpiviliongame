@@ -37,6 +37,9 @@ import { referenceBlock } from '../data/reference.js';
    about whether a course is finishable by a stranger. */
 import { courseStanding } from '../data/course-format.js';
 import { currentUser } from '../data/note-versions.js';
+/* Where they are on the walk — the five stages that end at the mission gate.
+   ui/tutorial.js owns the store shape; a second one here would drift. */
+import { pathStep } from './tutorial.js';
 /* groundingPlan() DECIDES, this file PERFORMS. Not lookupTerms() directly any
    more: extracting the terms here and searching on them was performing a plan
    without ever asking for one, which is how lookup.js came to describe a
@@ -1292,6 +1295,20 @@ function butlerCourseRead(){
   }
   return s;
 }
+/* ONE LINE, AND IT IS NEVER A NUDGE. It says where the person is and what the
+   next concrete thing would be — and then tells him not to raise it unasked,
+   because a butler who opens every conversation with your unfinished business
+   is the nag this whole codebase keeps refusing. Derived; stores nothing. */
+function butlerPathRead(){
+  let step=null;
+  try{ step=pathStep(); }catch(e){ return ''; }
+  if(!step) return 'They have already made a course of their own and made it usable by somebody else — '
+    + 'the one thing that opens is carrying a piece of a mission, and it is open. Do not congratulate '
+    + 'them for it unprompted; it is months old to them by now.';
+  return 'On the longer path (the walk, five stages, ending in a course of their own that a stranger '
+    + 'could follow): they are on stage ' + step.stage + ', and the next concrete thing is "'
+    + step.text + '". Mention it only if they ask where they are or what to do next.';
+}
 function butlerDayRead(){
   const k=todayKey();
   const day=data.planner[k];
@@ -1315,6 +1332,12 @@ function butlerDayRead(){
   if(taskLine) lines.push(taskLine);
   const courseLine=butlerCourseRead();
   if(courseLine) lines.push(courseLine);
+  /* ★ THE LONGER ARC, IN ONE LINE. He keeps the day; this is the only thing he
+     is told about the season, and it is one sentence on purpose. "Where am I?"
+     is a question people actually ask the hub, and until 2026-09-04 the honest
+     answer lived in a panel he had never heard of. */
+  const step=butlerPathRead();
+  if(step) lines.push(step);
   // a busy day is exactly when he must stay fast — capped, remainder named
   if(todaysEvents.length) lines.push(`On the calendar today: ${todaysEvents.slice(0,LIST_CAP).map(e=>`"${e.title}"${e.start?' at '+e.start:''}`).join('; ')}`
     +(todaysEvents.length>LIST_CAP?`, and ${todaysEvents.length-LIST_CAP} more`:'')+'.');

@@ -218,6 +218,48 @@ export function currentStage(store) {
   return st ? st.n : STAGE_COUNT + 1;
 }
 
+/* ---------- ★ THE ONE NEXT THING, FOR SURFACES THAT ARE NOT THIS ONE
+   (2026-09-04) ----------
+
+   The steward wanted "a higher mission and a way to get there". The way
+   there already existed and was wearing the wrong name: these five
+   stages ARE the path, they end at exactly the flag the Mission Board's
+   gate reads, and until today nothing outside this file could ask them
+   where a person had got to.
+
+   ⚠ SO THIS IS AN ACCESSOR, NOT A SECOND PROGRESS SYSTEM. It computes
+   nothing new. It walks stageState() — already derived, already stored
+   nowhere — and hands back the first unfinished beat. If a `data.path`
+   or `data.quest` store ever appears beside it, that is rule 4 and this
+   comment is where to come back to.
+
+   Returns null once everything is done, which is the honest answer and
+   the one the callers actually want: nothing is next.
+
+   `beat` is null on stage 5 alone, because that stage is a readiness
+   CHECKLIST rather than a list of one-press doors — readyChecks() is
+   the thing to ask there, and the caller is told which stage it is so
+   it can. */
+export function nextStep(store) {
+  const stages = stageState(store);
+  const here = stages.find(x => x.current);
+  if (!here) return null;                       // all five done
+  const beat = (here.beats || []).find(b => !b.done) || null;
+  return {
+    stage: here.n,
+    stageTitle: here.title,
+    /* What to actually do, in the person's language, wherever they are
+       standing when they read it. */
+    text: beat ? beat.text : here.title,
+    note: beat ? (beat.note || '') : here.why,
+    door: beat ? (beat.door || null) : null,
+    place: beat ? (beat.place || null) : null,
+    /* Stage 5 has no beats and is the gate itself — say so rather than
+       returning an empty step and letting the caller guess. */
+    isGate: here.n === STAGE_COUNT,
+  };
+}
+
 /* ---------- Stage 5: is this course ready for another person? ----------
    The five rows are plans/INDEPENDENT-COURSE-GRADUATION.md's graduation
    check. Three are DERIVED and two are the visitor's own judgement,
@@ -294,6 +336,23 @@ export const WHAT_GRADUATING_MEANS =
 export const TUTORIAL_NOTICE =
   'Nothing here is locked, and none of it has to be done in order — every room is open from the '
 + 'moment you arrive. This is only the Pavilion pointing at what it is for.';
+
+/* ★ WHERE THE WALK ACTUALLY GOES (2026-09-04).
+
+   These five stages have always ended at graduation, and graduation used to
+   end at nothing — so the panel could only ever describe itself as an
+   introduction. It is not one. It is the road to the only gate in the
+   Pavilion, and now that the Mission Board exists it can say so without
+   promising a door onto nothing.
+
+   ⚠ IT PROMISES ONE THING AND UNDERSELLS IT ON PURPOSE. Reading missions was
+   never gated, so this must not imply the walk unlocks them — it opens
+   carrying, and nothing else, and the sentence has to survive somebody who has
+   already read every mission on the board before starting stage 1. */
+export const WHERE_THE_WALK_GOES =
+  'These five are also the way to the Mission Board — the last of them is a course of your own that '
++ 'somebody else could walk, which is what carrying a piece of a mission waits on. You can read '
++ 'every mission in the Keep today, before any of this. Only carrying waits.';
 
 /* Every door any stage names, for the export-drift guard in npm test.
    Derived rather than listed: a beat pointing at a door nobody wired is

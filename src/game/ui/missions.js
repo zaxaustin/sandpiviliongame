@@ -36,6 +36,13 @@ import { esc, jsq } from './dom.js';
 import { MISSIONS, RANKS, RANK_ORDER, STATUSES, missionById, missionsAtRank,
          missionGate, overlayOf, missingOf, tookOf, MISSIONS_NOTICE } from '../data/missions.js';
 import { STEP_WHERE, canTake } from '../data/daily-tasks.js';
+/* ★ WHERE THE VISITOR ACTUALLY IS ON THE PATH TO THE GATE. The five stages of
+   the walk end at exactly the flag missionGate() reads, so they ARE the road to
+   F rank — and until 2026-09-04 the two surfaces described one journey and
+   pointed at each other nowhere. pathStep() is the accessor; the store it needs
+   is assembled in ui/tutorial.js, which is the only module holding the two
+   injected pieces it depends on. */
+import { pathStep } from './tutorial.js';
 
 /* Injected once, at import time in overlays.js. Only the panel frame —
    everything else this room needs, it imports. */
@@ -142,6 +149,53 @@ function renderMission(el, id) {
     <div class="meta" style="margin-top:9px;padding:9px 12px;border-left:3px solid #c9a86a;
          background:#241c12;border-radius:0 7px 7px 0"><b>The fold this stands on:</b> ${esc(m.eightfold)}</div>
 
+    ${(function(){
+      /* ★ WHERE YOU STAND — on the F mission only, because F is the only rank
+         whose gate the Pavilion can actually see (2026-09-04).
+
+         The steward asked for "a higher mission and a way to get there". The
+         way there already existed and was wearing the wrong name: the five
+         stages of the walk end at the very flag missionGate() reads, so they
+         are the road to this rank — and the two surfaces described one journey
+         while pointing at each other precisely nowhere. F said "one course of
+         your own, walked to the end and made usable by a stranger" as prose;
+         Stage 5 had that same gate as five derived rows. Now F shows the real
+         position and the next real door.
+
+         ⚠ DERIVED, NOTHING STORED, AND NO SECOND PROGRESS SYSTEM. pathStep()
+         walks stageState(), which has never stored which stage you are on
+         because "two progress systems that must agree is rule 4's exact shape".
+
+         ⚠ AND NO COUNT. It says what is NEXT, never "3 of 5" — a tally of how
+         far along a person is toward being allowed to do something is a score
+         of them, which is the one thing every document about this rank refuses. */
+      if (m.rank !== 'F') return '';
+      if (g.open) {
+        return `<div class="card" style="cursor:default;margin-top:14px;border-color:#7fa36b">
+          <div class="t">✓ You have already done this</div>
+          <div class="s" style="margin-top:4px">You made a course of your own and edited it until
+            somebody who never met you could walk it. Carrying a piece of any of this is yours to
+            take on.</div>
+        </div>`;
+      }
+      const step = pathStep();
+      if (!step) return '';
+      const door = step.isGate
+        ? { fn: 'openTutorial()', label: '🧭 The readiness checklist' }
+        : { fn: 'openTutorial()', label: '🧭 The walk — see where you are' };
+      return `<div class="card" style="cursor:default;margin-top:14px;border-color:#c9a86a">
+        <div class="t">Where you are on the way to this</div>
+        <div class="s" style="margin-top:5px">${step.isGate
+          ? 'You have made a course of your own. What is left is the honest part: editing it until a '
+            + 'stranger could walk it, and saying so yourself — nobody can check that for you.'
+          : 'The next thing is <b>' + esc(step.text) + '</b>.'}</div>
+        ${step.note && !step.isGate ? `<div class="meta" style="margin-top:5px">${esc(step.note)}</div>` : ''}
+        <div class="row" style="margin-top:9px">
+          <button class="btn ghost" style="font-size:11.5px;padding:4px 10px"
+            onclick="${door.fn}">${door.label}</button>
+        </div>
+      </div>`;
+    })()}
     ${m.readOnly ? `
       <div class="card" style="cursor:default;margin-top:14px">
         <div class="t">Not a workspace yet</div>

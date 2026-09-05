@@ -234,9 +234,13 @@ data/seed.js → data/store.js → scenes.js → entities.js → ui/overlays.js 
     with the seed. The module stays: it is what your own bequests are built
     from, and deleting a working shape because its list is empty is how a
     feature quietly disappears.
-  - `supabase.js`/`auth.js`/`exchange.js`/`agentNotes.js` — the optional,
-    dormant server layer. **Supabase is gone** (2026-08-02); these are kept as
-    history, never as instructions.
+  - ⚠ **`supabase.js`, `auth.js`, `exchange.js` and `agentNotes.js` DO NOT
+    EXIST.** This line described them as "the optional, dormant server layer,
+    kept as history" — all four were deleted with Supabase on 2026-08-02 and
+    the map went on listing them until 2026-09-04. Nothing imports them and
+    nothing ever will; the entry is kept only so the next person who greps for
+    them learns they are gone rather than that they are missing. **There is no
+    server layer in this repository, dormant or otherwise.**
 
   **The five that were missing from this map entirely** until 2026-08-10, all
   load-bearing and all added since the map was last written:
@@ -472,8 +476,40 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > `test/live/missions.mjs` (8 sections) drives it on an **ungraduated** save
 > first. **Fourteen live suites green.**
 >
+> ## 🧭 AND THE PATH BETWEEN THEM — the same day
+>
+> *"I want a higher mission and a way to get there."* The way there already
+> existed and was wearing the wrong name: **the five stages of the walk end at
+> exactly the flag `missionGate()` reads.** They are the road to F rank, and the
+> two surfaces described one journey while pointing at each other nowhere.
+>
+> **`nextStep()` is an accessor, not a third progress system.** It walks
+> `stageState()` — already derived, already stored nowhere — and returns the
+> first unfinished beat. `pathStep()` in `ui/tutorial.js` is the one place the
+> store shape is assembled, because two builders would drift and the two
+> surfaces would then disagree on screen about which stage you are on.
+>
+> - **The F mission shows where you actually stand** and names the next concrete
+>   thing, with a door to the walk. ⚠ **Never a count** — a tally toward being
+>   allowed to do something is a score of a person, guarded.
+> - **The walk says where it goes**, which it could not before, and undersells
+>   it on purpose: you can read every mission today; only carrying waits.
+> - **Sebastian carries one line about it**, and is told not to raise it unasked.
+>
 > ### Still open, in order
 > 1. **The steward walks it.** Still the next thing.
+> 1b. **Put a build in front of the four people.** Nothing in `release/` is
+>    publishable. Until somebody who is not the steward opens it, every claim
+>    about "useful" is a guess.
+> 1c. **★ ONE REAL PACKET HAND-OFF.** Packets and bequests are built and tested
+>    and **no packet has ever gone from one person to another** — 3 seeded, 0
+>    bequests, zero real exchanges. The whole collaboration story is verified
+>    against itself. One file carried to one friend and walked back will teach
+>    more than `COMMONS-BACKEND-PLAN.md` will, and costs nothing.
+> 1d. **65 open plans against 20 done, 18 untouched since July.** "What's next"
+>    is genuinely hard to see from inside them — which is why this session
+>    needed a handoff document to re-derive state the repo already had. A sweep
+>    into `done/` or a superseded marker would make the real backlog visible.
 > 2. **The ramp**, which is the real next stage in his own words: **a daily sit
 >    that records something** — `toggleMeditate()` still only changes posture —
 >    and the courses that do not exist yet (conduct, how to meditate, how to

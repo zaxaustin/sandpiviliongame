@@ -3870,6 +3870,36 @@ for (const d of SEED_LIBRARY) {
        + 'Deleting somebody else\'s stated gap is editing the mission, not working on it.');
   }
 
+  /* ★ "WHERE YOU STAND" IS ON F ALONE, AND CARRIES NO COUNT (2026-09-04).
+     F is the only rank whose gate the Pavilion can actually see. And a tally
+     of how far along somebody is toward being allowed to do something is a
+     score of them — the one thing every document about this rank refuses — so
+     the block names the NEXT thing and never "3 of 5". */
+  {
+    const uiSrc = noComments(readFileSync(new URL('../src/game/ui/missions.js', import.meta.url), 'utf8'));
+    if (!/m\.rank\s*!==\s*'F'/.test(uiSrc)) {
+      fail("ui/missions.js no longer scopes the where-you-stand block to rank F. Every other rank's "
+         + 'gate is something the Pavilion cannot see, so showing a position against it would be an '
+         + 'invented measurement.');
+    }
+    if (!/pathStep\(\)/.test(uiSrc)) {
+      fail('ui/missions.js does not call pathStep(), so the F mission has stopped saying where the '
+         + 'person actually is — which was the whole "a way to get there".');
+    }
+    /* ⚠ THE STORE SHAPE LIVES IN ONE PLACE. If this module ever builds its own
+       `catalogueCount:` bag rather than going through ui/tutorial.js, the two
+       surfaces will drift on which stage somebody is on. */
+    if (/catalogueCount\s*:/.test(uiSrc)) {
+      fail('ui/missions.js is assembling its own tutorial store. pathStep() exists so there is ONE '
+         + 'store shape — a second one drifts, and then the Mission Board and the walk disagree on '
+         + 'screen about which stage you are on.');
+    }
+    if (/\$\{\s*done\s*\}\s*of\s*\$\{|of\s+5\s+(stages|done)|stage \d+ of \d/i.test(uiSrc)) {
+      fail('ui/missions.js has grown a count of how far along the path somebody is. Say what is '
+         + 'NEXT — a tally toward being allowed to do something is a score of a person.');
+    }
+  }
+
   /* The notice, pinned like TASKS_NOTICE. */
   if (!/open to read/i.test(M.MISSIONS_NOTICE)) {
     fail('missions: MISSIONS_NOTICE no longer says the missions are open to read — that is the one '
@@ -6471,6 +6501,67 @@ for (const d of SEED_LIBRARY) {
   if (/\byour rank\b|\branked\b|\bleaderboard\b|\bpublicly\b|everyone (can )?see/i.test(five)) {
     fail('Stage 5 has started announcing a rank. "Recognition is local and honest... There is no '
        + 'public badge or ranking of people" — MISSION-SYSTEM-PLAN.md.');
+  }
+
+  /* --- 6 · ★ THE WALK IS THE PATH TO THE GATE, and now says so (2026-09-04)
+
+     The steward asked for "a higher mission and a way to get there". The way
+     there already existed and was wearing the wrong name — these five stages
+     end at exactly the flag missionGate() reads. nextStep() is the accessor
+     that let the Mission Board and Sebastian ask where somebody is, and it
+     must stay an ACCESSOR: it computes nothing, stores nothing, and if a
+     data.path or data.quest store ever appears these fail. */
+  {
+    const base = { catalogueCount: 0, badges: {}, dailyTasks: [], myLessons: [],
+                   commons: { published: [] }, lessonsDone: [], tutorial: {} };
+    const first = T.nextStep(base);
+    if (!first || first.stage !== 1) {
+      fail(`nextStep(): a fresh save should be on stage 1 with something to do — got ${JSON.stringify(first)}`);
+    }
+    if (!first.text || !first.place && !first.door) {
+      fail('nextStep(): the first thing on the path names no door and no place, so a surface showing '
+         + 'it can only print a sentence nobody can act on');
+    }
+    /* IT AGREES WITH THE PANEL. Two readings of "which stage am I on" that can
+       disagree is the syllabus-vs-shelf-predicate bug, which bit twice in one
+       day; nextStep() must be walking the same stageState() the walk renders. */
+    if (first.stage !== T.currentStage(base)) {
+      fail(`nextStep() says stage ${first.stage} while currentStage() says ${T.currentStage(base)} — `
+         + 'two answers to one question, and the Mission Board and the walk would disagree on screen');
+    }
+    /* NULL WHEN THERE IS NOTHING NEXT. The callers render "you have already
+       done this" off exactly this, so a stray object here would show somebody
+       an unfinished path they finished months ago. */
+    const done = { ...base, catalogueCount: 3,
+      badges: { 'first-book-note': 1, 'first-carry': 1, 'first-word': 1 },
+      dailyTasks: [{}], myLessons: [{ id: 'a' }], tutorial: { graduated: { on: '2026-09-04' } } };
+    if (T.nextStep(done) !== null) {
+      fail(`nextStep() returns something for somebody who has finished all five — got `
+         + JSON.stringify(T.nextStep(done)));
+    }
+    /* STAGE 5 IS THE GATE AND SAYS SO, because it is a readiness checklist
+       rather than a list of one-press doors and a caller must not render it
+       as though it were. */
+    const atGate = T.nextStep({ ...done, tutorial: {} });
+    if (!atGate || !atGate.isGate) {
+      fail('nextStep(): stage 5 does not flag itself as the gate, so a caller would show its title '
+         + 'as if it were a beat you can press a door for');
+    }
+
+    /* ★ THE WALK SAYS WHERE IT GOES — and undersells it on purpose. */
+    if (!/Mission Board/i.test(T.WHERE_THE_WALK_GOES)) {
+      fail('WHERE_THE_WALK_GOES does not name the Mission Board. The walk ends at the only gate in '
+         + 'the Pavilion and saying so is its whole job now that missions exist.');
+    }
+    if (!/read every mission|only carrying waits/i.test(T.WHERE_THE_WALK_GOES)) {
+      fail('WHERE_THE_WALK_GOES does not say the missions are readable before any of this. Implying '
+         + 'the walk unlocks them turns reading into a reward — the gate is on the claim, never on '
+         + 'the learning.');
+    }
+    if (/\bunlocks?\b/i.test(T.WHERE_THE_WALK_GOES)) {
+      fail('WHERE_THE_WALK_GOES says the walk "unlocks" something. It opens carrying, and nothing '
+         + 'else was ever shut.');
+    }
   }
 
   /* --- 6 · graduation refuses with sentences --- */
