@@ -215,6 +215,32 @@ function renderMission(el, id) {
         <div class="card" style="cursor:default;border-color:${x.mine ? '#7fa36b' : '#55432e'}">
           <div class="t">◇ ${esc(x.title)}${x.mine ? ' <span class="badge">yours</span>' : ''}</div>
           ${x.under ? `<div class="meta" style="margin-top:3px;opacity:.7">under “${esc(x.under)}”</div>` : ''}
+          ${(function(){
+            /* ★ A GAP WITH SOMEWHERE TO GO (2026-09-05). Most Missing nodes are
+               notes you read; this renders the door when the seed names one, so
+               the gap is a thing you can start rather than only a thing you can
+               agree with.
+
+               ⚠ AND IT REPORTS, NEVER GRADES. Where the door leads to a fold
+               ladder, it says whether anything is written there and when — not
+               how much, not a tick, not "done". The ladder refuses to score
+               itself and nothing may score it from outside; that refusal is the
+               steward's whole reason for the Path. */
+            if(!x.door || !x.door.open) return '';
+            const call = x.door.arg
+              ? `${x.door.open}('${jsq(x.door.arg)}')` : `${x.door.open}()`;
+            let stateLine = '';
+            if(x.door.open === 'openFold' && x.door.arg){
+              const kept = ((data.temple && data.temple.folds && data.temple.folds[x.door.arg]) || []);
+              stateLine = kept.length
+                ? `<div class="meta" style="margin-top:4px;color:#7fa36b">You have written here — last on
+                     ${esc(kept[0].ts || '')}. It is never finished, which is the point.</div>`
+                : `<div class="meta" style="margin-top:4px;opacity:.75">Nothing written here yet.</div>`;
+            }
+            return stateLine + `<div class="row" style="margin-top:7px">
+              <button class="btn ghost" style="font-size:11.5px;padding:4px 10px"
+                onclick="${call}">${esc(x.door.label || 'open it')}</button></div>`;
+          })()}
           ${/* ⚠ NO BODY HERE, AND THE FIRST VERSION HAD ONE. Every seeded gap
                 is already written out in full inside the living plan above,
                 where the surrounding work explains it — printing it again

@@ -141,8 +141,18 @@ export const MISSIONS = [
             body: 'One line, written down. It is easier to hold a line you have already said out loud.' },
           { title: 'Your livelihood, as it actually is today',
             missing: true,
+            /* ★ A MISSING NODE MAY NAME A DOOR (2026-09-05), and this is the
+               first one that does. Until today every gap here was a note you
+               could read and not act on — which is halfway to the dead drop
+               this board exists to remove. The fifth fold has a ladder in the
+               Keep built exactly for this answer, and `courses/right-
+               livelihood.course.md` walks somebody to it. */
+            door: { open: 'openFold', arg: 'livelihood',
+                    label: '☸ The Right Livelihood ladder' },
             body: 'Nobody but you can write this, and the Pavilion is not going to guess at it. What '
-                + 'you live on, what it costs you, and what you would change first.' },
+                + 'you live on, what it costs you, and what you would change first. The fifth fold\'s '
+                + 'ladder in the Keep is where it goes, and it is never finished — you write where you '
+                + 'honestly are and one small way to push it, and come back whenever you like.' },
         ] },
       { title: 'One course of your own, walked to the end and made usable by a stranger',
         body: 'Designed by you, finished by you, and then edited until somebody who never met you '
@@ -360,13 +370,15 @@ export function missingOf(mission, overlay) {
   const out = [];
   const walk = (nodes, path) => {
     for (const n of (nodes || [])) {
-      if (n.missing) out.push({ title: n.title, body: n.body || '', under: path, mine: false });
+      if (n.missing) out.push({ title: n.title, body: n.body || '', under: path, mine: false,
+                                door: n.door || null });
       if (n.children) walk(n.children, n.title);
     }
   };
   walk(m.plan, '');
   for (const own of (o.missing || [])) {
-    out.push({ title: own.text || '', body: '', under: own.node || '', mine: true, at: own.at || '' });
+    out.push({ title: own.text || '', body: '', under: own.node || '', mine: true, at: own.at || '',
+               door: null });
   }
   return out;
 }
@@ -391,5 +403,12 @@ export function tookOf(overlay, packageId) {
    says what missions ARE; the gate says what waits. One each. */
 export const MISSIONS_NOTICE =
   'Missions are the work that outlasts a day, and most of them outlast a person. All of it is open '
-  + 'to read — every rank, every plan, and what is still missing from it. Nothing here is scored, '
-  + 'nothing here is a race, and no rank is ever put on a person.';
+  + 'to read — every rank, every plan, and what is still missing from it. '
+  /* ★ AND THE ONE THING A STRANGER CAN DO ON THEIR FIRST MINUTE (2026-09-05).
+     Adding to what is missing needs no graduation, no account and no skill — it
+     is the lowest-barrier contribution in the whole Pavilion, it has worked
+     since the board was built, and this notice said only that the missions
+     could be READ. Somebody who can help was being told they could look. */
+  + 'Adding to what is missing is open to you today, before anything — you do not have to have '
+  + 'earned it and nobody has to agree. Nothing here is scored, nothing here is a race, and no rank '
+  + 'is ever put on a person.';

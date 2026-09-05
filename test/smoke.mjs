@@ -3900,10 +3900,66 @@ for (const d of SEED_LIBRARY) {
     }
   }
 
+  /* ★ A MISSING NODE'S DOOR MUST GO SOMEWHERE (2026-09-05). The first seeded
+     gap to carry one points at the fifth fold's ladder. A door onto nothing is
+     worse than a note, because it looks like work you can start. */
+  {
+    const { scenes: sc } = await import('../src/game/scenes.js');
+    const foldIds = ((sc.keep && sc.keep.signs) || []).filter(s => s && s.fold).map(s => s.fold);
+    const winBlk = readFileSync(new URL('../src/game/ui/overlays.js', import.meta.url), 'utf8')
+      .split('Object.assign(window').pop();
+    let seen = 0;
+    for (const m of M.MISSIONS) {
+      for (const g of M.missingOf(m, { missing: [] })) {
+        if (!g.door) continue;
+        seen++;
+        if (!g.door.open) fail(`missions: a Missing node in '${m.id}' has a door with no opener`);
+        else if (!new RegExp('\\b' + g.door.open + '\\b').test(winBlk)) {
+          fail(`missions: the Missing node "${g.title}" opens '${g.door.open}', which is not in the `
+             + 'window export block — that button silently does nothing.');
+        }
+        if (g.door.open === 'openFold' && !foldIds.includes(g.door.arg)) {
+          fail(`missions: the Missing node "${g.title}" points at the fold '${g.door.arg}', which the `
+             + 'Keep does not have.');
+        }
+        if (!String(g.door.label || '').trim()) {
+          fail(`missions: the Missing node "${g.title}" has a door with no words on it`);
+        }
+      }
+    }
+    if (!seen) {
+      fail('missions: not one seeded Missing node names a door any more. The livelihood gap has had '
+         + 'one since 2026-09-05, and without it a gap is a note you can agree with rather than work '
+         + 'you can start.');
+    }
+    /* ⚠ AND THE FOLD STATE REPORTS, NEVER GRADES. The ladder refuses to score
+       itself — "never finished... no score here and nothing to complete" — and
+       reading it from the Mission Board must not score it from outside. */
+    const uiM = noComments(readFileSync(new URL('../src/game/ui/missions.js', import.meta.url), 'utf8'));
+    const at = uiM.indexOf('temple');
+    if (at < 0) fail('ui/missions.js no longer reads the fold ladder, so the livelihood gap cannot say whether it has been answered');
+    else {
+      const near = uiM.slice(Math.max(0, at - 400), at + 700);
+      if (/✓|kept\.length\s*\+|of \d|\bdone\b/.test(near)) {
+        fail('ui/missions.js has started counting or ticking the fold ladder. It may say whether '
+           + 'anything is written and when — never how much, and never done.');
+      }
+    }
+  }
+
   /* The notice, pinned like TASKS_NOTICE. */
   if (!/open to read/i.test(M.MISSIONS_NOTICE)) {
     fail('missions: MISSIONS_NOTICE no longer says the missions are open to read — that is the one '
        + 'promise this whole surface makes.');
+  }
+  /* ★ AND THAT A STRANGER CAN CONTRIBUTE TODAY. Adding to what is missing needs
+     no graduation, no account and no skill; it has worked since the board was
+     built and the notice said only that the missions could be READ. Somebody
+     who could help was being told they could look. */
+  if (!/adding to what is missing is open/i.test(M.MISSIONS_NOTICE)) {
+    fail('missions: MISSIONS_NOTICE does not say that adding to what is missing is open today. It is '
+       + 'the lowest-barrier contribution in the Pavilion and the only one a stranger can make on '
+       + 'their first minute — leaving it unsaid is why nobody knew.');
   }
   if (/\b(xp|level|score|points|rank up|leaderboard)\b/i.test(M.MISSIONS_NOTICE)) {
     fail('missions: MISSIONS_NOTICE has grown the vocabulary of a game score. "There are no XP, '
