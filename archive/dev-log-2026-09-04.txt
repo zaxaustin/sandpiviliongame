@@ -367,6 +367,45 @@ inside the living plan AND again underneath it. The plan is the document;
 
 
 ----------------------------------------------------------------
+6 · THE WAY TO GET THERE, WHICH ALREADY EXISTED
+----------------------------------------------------------------
+
+"I want a higher mission and a way to get there." Before building
+anything: THE FIVE STAGES OF THE WALK END AT EXACTLY THE FLAG
+missionGate() READS. The road to F rank was already built and was
+wearing the wrong name -- "A walk through the Pavilion" reads as
+onboarding. F described its gate as prose while Stage 5 held that same
+gate as five derived rows, and neither pointed at the other.
+
+So no new surface and above all NO NEW STORE. A separate quest panel
+would have been the third progress system THE-THREE-TIERS forbids,
+built next to a tutorial whose own header refuses to be the second.
+
+nextStep() is an accessor over stageState(). pathStep() in
+ui/tutorial.js is the ONE place the store shape is assembled -- two
+builders drift, and then the Mission Board and the walk disagree on
+screen about which stage somebody is on, which is the
+syllabus-vs-shelf-predicate bug that bit twice in one day.
+
+The F mission shows where you stand and names the next concrete thing,
+with a door to the walk. ⚠ NEVER A COUNT: a tally toward being allowed
+to do something is a score of a person. The walk says where it goes and
+undersells it -- you can read every mission today, only carrying waits.
+Sebastian carries one line and is told not to raise it unasked.
+
+⚠ FOUND WHILE TAKING STOCK: the code map listed supabase.js, auth.js,
+exchange.js and agentNotes.js as "the optional, dormant server layer,
+kept as history". All four were deleted on 2026-08-02. The map had been
+wrong for a month, in the section a new person reads first.
+
+MEASURED, for the record: 36,188 lines across 63 files; an 8,981-line
+guard suite and fourteen live suites; 59 openable panels; 65 open plans
+against 20 done, 18 of them untouched since July; and -- the number that
+matters most -- THREE seeded commons packets, ZERO bequests, and ZERO
+packets ever carried from one person to another.
+
+
+----------------------------------------------------------------
 WHAT IS DELIBERATELY NOT HERE
 ----------------------------------------------------------------
 
