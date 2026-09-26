@@ -9581,6 +9581,63 @@ for (const d of SEED_LIBRARY) {
 }
 
 /* ================================================================
+   ONE DOOR PER ROOM ON THE MENU (2026-09-26).
+
+   The first blind look at the menu counted "at least seven" places that
+   sounded like learning and could not tell them apart. Two of them were the
+   same rooms twice: "Lesson plans" and "The Course Board", hand-listed in
+   Your day in August, while The Study section derives both from PLACES.
+
+   Derived both ways: the hand-written item() calls in renderMenu(), and the
+   doors placesSections() will draw from data/places.js.
+   ================================================================ */
+{
+  const { placesByScene } = await import('../src/game/data/places.js');
+  const ov = noComments(readFileSync(new URL('../src/game/ui/overlays.js', import.meta.url), 'utf8'));
+  const menuFn = /function renderMenu\(\)\{[\s\S]*?\n\}/.exec(ov);
+  if (!menuFn) fail('overlays.js: renderMenu() not found — the one-door-per-room check is reading nothing');
+  else {
+    const hand = [...menuFn[0].matchAll(/item\('([A-Za-z_$][\w$]*)\(/g)].map(m => m[1]);
+    const derived = placesByScene(scenes).flatMap(g => g.items.map(i => i.door));
+    if (hand.length < 15 || derived.length < 15) {
+      fail(`menu door check: found ${hand.length} hand-listed and ${derived.length} derived doors — too few to be the real menu`);
+    }
+    const all = [...hand, ...derived];
+    /* FOUND BY THIS GUARD ON ITS FIRST RUN, and left for the steward to
+       decide rather than cut inside a change about courses. Each is stated,
+       so a NEW duplicate still fails. Take a line out when it is settled. */
+    const STATED_TWICE = {
+      openLab: 'the Your-day copy carries "· N waiting"; the Workshop entry does not',
+      openReviewQueue: 'filed under What you are carrying since before PLACES; no count either side',
+      openNotesLog: 'a daily door in Your day, and a room in The Study',
+    };
+    const twice = [...new Set(all.filter((d, i) => all.indexOf(d) !== i))].filter(d => !STATED_TWICE[d]);
+    for (const d of Object.keys(STATED_TWICE)) {
+      if (all.filter(x => x === d).length < 2) fail(`STATED_TWICE still names ${d}(), which the menu now shows once. Take it out of the list.`);
+    }
+    if (twice.length) {
+      fail('the pause menu shows the same room more than once: ' + twice.map(d => d + '()').join(', ')
+         + '. A room listed twice under two names reads as two rooms. If it is in data/places.js, The '
+         + 'Study (or its own room\'s section) already draws it — take the hand-written item() out.');
+    }
+    /* One icon, one room, for the learning doors the blind look could not
+       tell apart. Scoped to these on purpose: the whole menu has other
+       honest repeats, and a rule that fails on all of them gets switched off. */
+    const icons = {};
+    for (const m of menuFn[0].matchAll(/item\('([A-Za-z_$][\w$]*)\(\)',\s*[`']([^\s`']+)/g)) icons[m[1]] = m[2];
+    for (const g of placesByScene(scenes)) for (const i of g.items) icons[i.door] = i.icon;
+    const learning = ['openCourses', 'openLearningTree', 'openTutorial', 'openPaths', 'openLearningDesk', 'openEightfold', 'openMissions'];
+    const seen = {};
+    for (const d of learning) {
+      const ic = icons[d]; if (!ic) continue;
+      if (seen[ic]) fail(`the menu gives ${seen[ic]}() and ${d}() the same icon, ${ic}. Two doors about learning `
+                       + 'with one picture read as one door.');
+      seen[ic] = d;
+    }
+  }
+}
+
+/* ================================================================
    THE VERDICT IS LAST. A check written below the report can never fail:
    it runs, it appends to `failures`, and nothing reads `failures` again.
 

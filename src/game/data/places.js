@@ -99,9 +99,12 @@ export const PLACES = {
      for writing, so studying moved out of it. */
   learning: { icon: '🧠', label: 'The Learning Desk', door: 'openLearningDesk',
     scene: 'study', station: 'learning' },
-  courses: { icon: '📋', label: 'The Course Board', door: 'openCourses',
+  /* 🌳 since 2026-09-26, when the Board began opening on the course tree. It
+     was 📋, which also meant Today's Tasks and Still Open. The Learning Tree
+     gave up 🌳 the same day, so one icon means one room. */
+  courses: { icon: '🌳', label: 'The Course Board', door: 'openCourses',
     scene: 'study', station: 'courses' },
-  tree: { icon: '🌳', label: 'The Learning Tree', door: 'openLearningTree',
+  tree: { icon: '🛠', label: 'The Learning Tree', door: 'openLearningTree',
     scene: 'study', station: 'tree' },
   notes: { icon: '🗒️', label: 'Your Notes', door: 'openNotesLog',
     scene: 'study', station: 'notes' },

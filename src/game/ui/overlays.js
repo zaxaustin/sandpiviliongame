@@ -2735,18 +2735,14 @@ function renderMenu(){
          something is actually waiting). The phone is the primary surface; this is the
          keystroke-from-anywhere one. */
       item('openMessages()', `✉ Messages${(function(){const n=messagesUnread();return n?' · '+n:'';})()}`),
-      item('openLearningTree()', `🌳 Lesson plans${(function(){
-        const cur=currentStudy(); if(!cur) return '';
-        return ' \u00b7 ' + cur.node.title.slice(0,26);
-      })()}`),
-      /* The Course Board had NO menu door at all — you reached it by walking
-         to a desk in the Study, or backwards out of the Learning Tree. Asked
-         plainly 2026-08-03: "where in game can i make a course, the course
-         board?" A room that can only be found by remembering where it is has
-         the Lab's problem in a milder form. */
-      item('openCourses()', `📋 The Course Board${(function(){
-        const n=(data.courses||[]).filter(c=>!c.archived).length; return n?' · '+n:'';
-      })()}`),
+      /* "Lesson plans" and "The Course Board" were here until 2026-09-26, and
+         both were COPIES: The Study section below derives the same two rooms
+         from data/places.js, so the menu showed the Course Board twice and the
+         Learning Tree under two names. The first blind look at the menu counted
+         "at least seven" learning doors it could not tell apart. They were
+         hand-listed here in August, before PLACES existed, and nobody took them
+         out when PLACES began deriving the rest. npm test now fails on any door
+         the menu shows twice. */
       item('openAcademy()', '🎓 The Academy'),
       /* The Lab is four hops away — Grounds, Workshop, up, up — on a floor that
          until 2026-08-02 said "nothing open here", so anyone who explored early
@@ -2765,7 +2761,7 @@ function renderMenu(){
       /* The walk, reachable after the title screen has gone. One of exactly
          three doors to it, and the only one that is not on arrival — a person
          who skipped it on day one has to be able to find it on day four. */
-      item('openTutorial()', '🧭 A walk through the Pavilion'),
+      item('openTutorial()', '🚶 A walk through the Pavilion'),
     ])}
     ${/* Was "Library", which never described these three and became actively
           misleading on 2026-08-10 when the rooms went in below: a section

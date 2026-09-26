@@ -58,7 +58,7 @@ const findable = await p.evaluate(async () => {
   closeUI(); openMenu();
   await new Promise(r => setTimeout(r, 400));
   const menu = [...document.querySelectorAll('#menuOv button')].map(x => x.textContent.trim());
-  return { menu, courseBoard: menu.some(t => /Course Board/.test(t)), tree: menu.some(t => /Lesson plans/.test(t)) };
+  return { menu, courseBoard: menu.some(t => /Course Board/.test(t)), tree: menu.some(t => /Learning Tree/.test(t)) };
 });
 ok('the Course Board has a door in the pause menu', findable.courseBoard,
   findable.menu.filter(t => /Course|Lesson|Academy/.test(t)).join(' · '));

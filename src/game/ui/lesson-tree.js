@@ -433,15 +433,15 @@ export function toggleLessonStep(id,i){
 function renderLearningTree(){
   const v=state.treeView||{mode:'list'}, panel=document.getElementById('treePanel');
   const tabs=(active)=>`<div class="row" style="gap:6px;margin:10px 0;flex-wrap:wrap">
-    <button class="btn ${active==='list'?'':'ghost'}" onclick="treeTab('list')">🌳 Your tree</button>
-    <button class="btn ${active==='collective'?'':'ghost'}" onclick="treeTab('collective')">🏛 The collective tree</button>
+    <button class="btn ${active==='list'?'':'ghost'}" onclick="treeTab('list')">🛠 Lessons</button>
+    <button class="btn ${active==='collective'?'':'ghost'}" onclick="treeTab('collective')">🏛 What people handed on</button>
   </div>`;
   if(v.mode==='collective'){
     const nodes=collectiveNodes();
     const mine=nodes.filter(x=>x.__mine).length;
     panel.innerHTML = `
       <button class="xbtn" onclick="closeUI()">Esc ✕</button>
-      <h2>🏛 The collective tree</h2>
+      <h2>🏛 What people handed on</h2>
       ${tabs('collective')}
       <div class="meta">Everything people have actually <b>handed on</b> — a class they wrote, notes worth
         reading, an analysis they kept. <b>Finishing something adds nothing here.</b> Only contributing
@@ -667,11 +667,11 @@ function renderLearningTree(){
   };
   panel.innerHTML = `
     <button class="xbtn" onclick="closeUI()">Esc ✕</button>
-    <h2>🌳 The Learning Tree</h2>
+    <h2>🛠 The Learning Tree</h2>
     ${tabs('list')}
-    <div class="meta">Start at a 101 and climb — each course unlocks the next once you've walked it. The
-      board confers nothing; the walking is the whole credential. This is the first, small tree — here to
-      be poked at, so tell me what's missing before we grow the coding branch for real.</div>
+    <div class="meta">Setting up the Pavilion, and the lessons you write here, in the order they build on
+      each other. Every lesson opens; "comes after" is the order, and only the tick waits for the one
+      before it.</div>
     ${(function(){
       /* What you are ON, before everything you COULD do. The tree used to open
          as a flat catalogue of tracks, which answers "what exists here" and
@@ -692,10 +692,10 @@ function renderLearningTree(){
           own session — this is the signpost, so the relationship is stated
           somewhere a person actually stands rather than only in a plan. */''}
     <div class="card" style="cursor:pointer;margin-top:12px;border-color:#c9a86a" onclick="openCourses()">
-      <div class="t">📋 Courses are walked on the Course Board</div>
-      <div class="s" style="margin-top:5px">This tree is the map — what exists, and what leads to what.
-        A course you are actually working through, or one drafted elsewhere and received here, lives on
-        the <b>Course Board</b> with its full text. → open it</div>
+      <div class="t">🌳 The course tree is on the Course Board</div>
+      <div class="s" style="margin-top:5px">Every course hangs there — the trunk everybody needs, the
+        fields that branch from it, <b>your own tree</b> and <b>the commons</b>. These lessons sit at its
+        root, under "Start here". → open it</div>
     </div>
     <div class="card" style="cursor:default;margin-top:10px;border-color:#8fb4d9">
       <div class="t">🔒 Your own private sandbox</div>
