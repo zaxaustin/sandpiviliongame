@@ -9638,6 +9638,76 @@ for (const d of SEED_LIBRARY) {
 }
 
 /* ================================================================
+   WHAT GREW, AND WHEN — data/growth.js (2026-09-26). The living tree
+   grows from this, so every promise the tree makes is held here first.
+   ================================================================ */
+{
+  const G = await import('../src/game/data/growth.js');
+  const gSrc = readFileSync(new URL('../src/game/data/growth.js', import.meta.url), 'utf8');
+  const imports = [...gSrc.matchAll(/^import .* from '([^']+)'/gm)].map(m => m[1]);
+  if (imports.some(i => !/^\.\/(records|note-versions)\.js$/.test(i))) {
+    fail('data/growth.js imports ' + imports.join(', ') + '. It must stay pure — records.js and note-versions.js '
+       + 'only — or npm test cannot run the tree\'s own promises.');
+  }
+  const save = {
+    read: { 'tao-te-ching': '2026-09-20', 'no-date': true },
+    notes: [
+      { id: 'n1', title: 'On the Tao', body: 'The way that can be spoken is not the way.', created: '2026-09-24' },
+      { id: 'n2', title: 'Untitled note', body: '', created: '2026-09-24' },
+      { id: 'n3', title: 'Lesson plan', body: '✨ Drafted by your local AI from the lesson.', created: '2026-09-24' },
+      { id: 'n4', title: 'Undated but real', body: 'Something I actually wrote down here.', created: '' },
+      { id: 'n5', title: 'By a model', body: 'Plain text but marked.', created: '2026-09-24', by: { who: 'ai' } },
+    ],
+    courses: [
+      { id: 7, title: 'Walking one', branch: 'science.physics.electricity', begun: '2026-09-10', steps: [{ done: true }, { done: false }] },
+      { id: 8, title: 'Walked one', branch: 'trunk.standing', begun: '2026-09-01', steps: [{ done: true }] },
+      { id: 9, title: 'Set down', archived: true, begun: '2026-08-01', steps: [{ done: false }] },
+    ],
+    courseWork: { 7: { 0: [{ at: '2026-09-25', after: 'got it' }] } },
+    commons: { published: [{ id: 'p1', title: 'Given', created: '2026-09-22' }],
+               received: [{ id: 'p2', title: 'Taken in', created: '2026-09-22' }] },
+    activityLog: [{ ts: '2026-09-26T10:00:00Z' }, { ts: '2026-09-20T10:00:00Z' }],
+  };
+  const g = G.growthOf(save, {});
+  const titles = g.map(x => x.title);
+  if (g.some(x => !/^\d{4}-\d{2}-\d{2}$/.test(x.when))) {
+    fail('growth: an item has no real date — ' + JSON.stringify(g.find(x => !/^\d{4}-\d{2}-\d{2}$/.test(x.when))) + '. '
+       + 'Undated is skipped, never dated today, or "new this week" lies.');
+  }
+  if (titles.includes('Undated but real')) fail('growth: an undated note grew a leaf, dated some other day than it was written');
+  if (titles.some(t => /Lesson plan|By a model/.test(t))) {
+    fail('growth: a note a MODEL drafted grew a leaf on the visitor\'s tree. Rule 9: a model\'s words are never '
+       + 'read back as the visitor\'s own — isAiNote() is the one definition.');
+  }
+  if (titles.includes('Untitled note')) fail('growth: an empty untitled note grew a leaf. Opening a page is not making something.');
+  if (titles.some(t => /Taken in/.test(t))) fail('growth: a packet somebody else made grew on YOUR tree');
+  if (titles.includes('Set down')) fail('growth: an archived, unfinished course grew. Set down is not grown.');
+  if (g.some(x => /Pavilion|module split/.test(x.title) && x.id.startsWith('r:milestone'))) fail('growth: the Pavilion\'s own milestones grew on the visitor\'s tree');
+  const kinds = Object.fromEntries(g.map(x => [x.title, x.grows]));
+  const want = { 'Walking one': 'blossom', 'Walked one': 'fruit', 'Published: Given': 'gift', 'On the Tao': 'leaf' };
+  for (const [t, k] of Object.entries(want)) if (kinds[t] !== k) fail(`growth: "${t}" grew as ${kinds[t]}, not ${k}`);
+  const work = g.find(x => x.id.startsWith('r:work:'));
+  if (!work || work.place !== 'science.physics.electricity') {
+    fail('growth: a module you worked did not grow on its course\'s branch (' + (work && work.place) + ')');
+  }
+  /* Every leaf opens what it is. The doors are window exports, or the leaf
+     is a button that does nothing. */
+  const ovW = noComments(readFileSync(new URL('../src/game/ui/overlays.js', import.meta.url), 'utf8'));
+  const wn = new Set(ovW.slice(ovW.lastIndexOf('Object.assign(window')).match(/[A-Za-z_$][\w$]*/g) || []);
+  const fns = new Set([...gSrc.matchAll(/fn:'([A-Za-z_$][\w$]*)'/g)].map(m => m[1]));
+  if (fns.size < 6) fail('growth guard: found ' + fns.size + ' door functions in growth.js — the scrape is reading nothing');
+  for (const f of fns) if (!wn.has(f)) fail(`growth: a leaf opens ${f}(), which is not a window export — a leaf that does nothing`);
+  if (g.some(x => !(x.doors || []).length)) fail('growth: an item carries no door. Nothing on the tree may be a dead end.');
+  /* Away is yes or no. A number would be a tally of absence. */
+  const back = G.cameBack(save, '2026-09-26');
+  if (back !== true || typeof back !== 'boolean') fail('growth: cameBack() is not a plain yes after six days away — got ' + JSON.stringify(back));
+  if (G.cameBack({ activityLog: [{ ts: '2026-09-25T10:00:00Z' }] }, '2026-09-26') !== false) fail('growth: yesterday counted as coming back');
+  if (!G.isFresh({ when: '2026-09-20' }, '2026-09-26') || G.isFresh({ when: '2026-09-19' }, '2026-09-26')) {
+    fail('growth: isFresh() does not mean "the last seven days, today included"');
+  }
+}
+
+/* ================================================================
    THE VERDICT IS LAST. A check written below the report can never fail:
    it runs, it appends to `failures`, and nothing reads `failures` again.
 
