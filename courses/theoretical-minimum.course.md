@@ -12,6 +12,7 @@ prerequisites:
   - "Access to a strong chat model (Claude, ChatGPT, Grok, etc.) for the drafting portions if desired"
 category: "Study"
 track: "Meta-Skill / Course Design"
+branch: "trunk.learning"
 level: 301
 ---
 

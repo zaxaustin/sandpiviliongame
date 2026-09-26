@@ -63,7 +63,7 @@ export const COURSE_EXT = '.course.md';
 const KNOWN = ['title', 'summary', 'track', 'level', 'reading', 'author',
                'drafted-with', 'license', 'source',
                'purpose', 'audience', 'outcome', 'prerequisites', 'category',
-               'baseline', 'duration'];
+               'baseline', 'duration', 'branch'];
 
 /* Frontmatter keys whose value is a block list rather than a scalar.
 
@@ -315,6 +315,10 @@ export function parseCourse(text, opts) {
   /* How long this takes — the ONE part of a syllabus that cannot be derived
      from the modules, so it is the one part the frontmatter has to carry. */
   if (meta.duration) lesson.duration = clean(meta.duration);
+  /* Where it hangs on the course tree (data/course-tree.js). Carried
+     verbatim: an id this tree does not know is kept, not dropped, and
+     placeOf() hangs it on "Your own" until the tree grows that branch. */
+  if (meta.branch) lesson.branch = clean(meta.branch);
   for (const k of LIST_KEYS) {
     if (Array.isArray(meta[k]) && meta[k].length) lesson[k] = meta[k].slice();
     else if (meta[k]) lesson[k] = [clean(meta[k])];
@@ -406,6 +410,7 @@ export function courseFromLesson(lesson, opts) {
   if (L.track) c.track = L.track;
   if (L.level) c.level = L.level;
   if (L.duration) c.duration = L.duration;
+  if (L.branch) c.branch = L.branch;
   if (L.by) c.by = L.by;
   if (L.license) c.license = L.license;
   if (L.source) c.source = L.source;
@@ -439,6 +444,7 @@ export function lessonFromCourse(course) {
   if ((c.baseline || []).length) L.baseline = c.baseline.slice();
   if (c.category) L.category = c.category;
   if (c.duration) L.duration = c.duration;
+  if (c.branch) L.branch = c.branch;
   if (c.license) L.license = c.license;
   if (c.source) L.source = c.source;
   if (c.book) L.book = c.book;

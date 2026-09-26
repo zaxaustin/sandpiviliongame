@@ -9357,6 +9357,136 @@ for (const d of SEED_LIBRARY) {
 }
 
 /* ================================================================
+   THE COURSE TREE (2026-09-26) — data/course-tree.js.
+
+   "Courses should be like a tree... a trunk where there's fundamental
+    courses that everybody needs, and then branches that specialize."
+
+   Four things this holds, each broken on purpose when written:
+     1 · the tree is a tree — unique ids, every parent real, no cycles
+     2 · nothing on it can be locked — the 2026-08-02 rule, older than it
+     3 · every shipped course names a place the tree actually has, and a
+         course that names none (or a wrong one) hangs on "Your own"
+     4 · `branch:` survives every hop a course makes: parse → the Board's
+         record → back → Markdown → parse. The three-round-trip check over
+         courses/ holds emit→parse; this holds the Board hop it skips.
+   ================================================================ */
+{
+  const CT = await import('../src/game/data/course-tree.js');
+  const CFT = await import('../src/game/data/course-format.js');
+
+  /* --- 1 · a tree --- */
+  const ids = CT.ALL_NODES.map(n => n.id);
+  const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+  if (dupes.length) fail('course-tree: node id(s) used twice: ' + [...new Set(dupes)].join(', ')
+                        + '. placeOf() finds the first and the second is unreachable.');
+  if (!CT.TRUNK.length) fail('course-tree: the trunk is empty, and a tree with no trunk is a list of fields.');
+  if (!CT.TOP_BRANCHES.length) fail('course-tree: nothing grows out of the trunk — no branch has `parent: null`.');
+  const branchIds = new Set(CT.BRANCHES.map(b => b.id));
+  for (const b of CT.BRANCHES) {
+    if (b.parent !== null && !branchIds.has(b.parent)) {
+      fail(`course-tree: "${b.id}" forks from "${b.parent}", which is not a branch. It would be drawn `
+         + 'floating, attached to nothing.');
+    }
+    /* A cycle never reaches parent:null. pathTo() stops at 12 so it cannot
+       hang; a path that does not END at a top branch is the cycle. */
+    const path = CT.pathTo(b.id);
+    if (!path.length || path[0].parent !== null) {
+      fail(`course-tree: "${b.id}" never reaches the trunk walking up its parents — a cycle, or a `
+         + 'broken parent. The renderer would never place it.');
+    }
+  }
+  for (const n of CT.ALL_NODES) {
+    if (!n.label || !n.icon) fail(`course-tree: node "${n.id}" has no ${n.label ? 'icon' : 'label'}.`);
+  }
+  if (branchIds.has(CT.OWN.id) || CT.TRUNK.some(t => t.id === CT.OWN.id)) {
+    fail('course-tree: "Your own" is inside the table it is meant to catch the overflow of.');
+  }
+
+  /* --- 2 · ★ NOTHING IS LOCKED. Talent trees lock their nodes. This one
+     never does: "the gate is on the claim, not on the learning... Nothing is
+     ever withheld" (plans/COURSE-PROGRESSION-PLAN.md, settled 2026-08-02).
+     The states are pinned by name — a fourth state is a design change and
+     should have to come through here to be made. --- */
+  const stateKeys = Object.keys(CT.STATES).sort().join(',');
+  if (stateKeys !== 'could,walked,walking') {
+    fail('course-tree: the course states are [' + stateKeys + '], not could / walking / walked. '
+       + (/lock/i.test(stateKeys) ? 'A LOCKED STATE is exactly what the 2026-08-02 rule refuses: nothing '
+          + 'on the tree may be withheld, only shown as coming after. ' : '')
+       + 'If this is deliberate, it is a change to the rule, not to the tree.');
+  }
+  const samples = [undefined, {}, { pinned: true }, { pinned: true, steps: [] },
+                   { pinned: true, steps: [{ done: true }, { done: false }] },
+                   { pinned: true, steps: [{ done: true }] }, { locked: true }, { prerequisites: ['x'] }];
+  const got = samples.map(c => CT.courseState(c));
+  if (got.some(s => !CT.STATES[s])) {
+    fail('course-tree: courseState() returned a state the tree has no drawing for: ' + JSON.stringify(got));
+  }
+  if (got.join(',') !== 'could,could,walking,walking,walking,walked,could,could') {
+    fail('course-tree: courseState() read these wrong: ' + JSON.stringify(got) + '. A course with '
+       + 'prerequisites, or one somebody marked locked, is still one you COULD walk.');
+  }
+  const ctSrc = readFileSync(new URL('../src/game/data/course-tree.js', import.meta.url), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+    /* and strings: the notice must SAY "nothing here is locked", which is
+       the opposite of a lock and is checked for separately below */
+    .replace(/'(?:[^'\\\n]|\\.)*'/g, "''");
+  if (/\block(ed)?\b/i.test(ctSrc)) {
+    fail('course-tree.js: the word "lock" appears in its CODE (comments and strings stripped). Nothing on the tree '
+       + 'is locked; a course may only be shown as coming after another.');
+  }
+  if (!/Nothing here is locked/.test(CT.TREE_NOTICE)) {
+    fail('course-tree: TREE_NOTICE no longer tells the person nothing is locked. A tree that looks like '
+       + 'a game\'s talent tree will be READ as one, and the only correction is saying so where they look.');
+  }
+
+  /* --- 3 · every shipped course hangs somewhere real --- */
+  const cdir = new URL('../courses/', import.meta.url);
+  const shipped = readdirSync(cdir).filter(f => f.endsWith('.course.md'));
+  for (const f of shipped) {
+    const r = CFT.parseCourse(readFileSync(new URL(f, cdir), 'utf8'), { user: 'user 1' });
+    if (!r.ok) continue;                     /* the import guard above says so */
+    const b = r.lesson.branch;
+    if (!b) {
+      fail(`courses/${f} names no \`branch:\`. It would hang on "Your own", which is where a PERSON'S `
+         + 'unplaced course goes — a course the Pavilion ships should know where it belongs.');
+    } else if (!CT.nodeById(b)) {
+      fail(`courses/${f} says \`branch: ${b}\`, and the tree has no such place. It would silently hang `
+         + 'on "Your own". Add the branch to data/course-tree.js or fix the id.');
+    }
+  }
+  if (CT.placeOf({}) !== CT.OWN.id || CT.placeOf({ branch: 'science.alchemy' }) !== CT.OWN.id
+      || CT.placeOf(null) !== CT.OWN.id) {
+    fail('course-tree: a course with no branch, or one the tree does not know, does not land on "Your '
+       + 'own". Every course a person writes or receives must be somewhere on the tree.');
+  }
+  if (CT.placeOf({ branch: ' science.physics ' }) !== 'science.physics') {
+    fail('course-tree: placeOf() does not trim, so a hand-typed `branch:  science.physics` falls off.');
+  }
+
+  /* --- 4 · the Board hop --- */
+  const md = '---\ntitle: A course\nbranch: "science.chemistry"\n---\n\n## One\n\nBody.\n\n## Two\n\nBody.\n';
+  const p1 = CFT.parseCourse(md, { user: 'user 1' });
+  const rec = p1.ok ? CFT.courseFromLesson(p1.lesson, { today: '2026-09-26' }) : null;
+  const back = rec ? CFT.lessonFromCourse(rec) : null;
+  const p2 = back ? CFT.parseCourse(CFT.emitCourse(back), { user: 'user 1' }) : null;
+  const hops = [p1.ok && p1.lesson.branch, rec && rec.branch, back && back.branch, p2 && p2.ok && p2.lesson.branch];
+  const lostAt = ['parseCourse', 'courseFromLesson', 'lessonFromCourse', 'emitCourse → parseCourse']
+    [hops.findIndex(h => h !== 'science.chemistry')];
+  if (lostAt) {
+    fail('course-format: `branch:` was lost at ' + lostAt + ' (' + JSON.stringify(hops) + '). A course '
+       + 'received on another machine would arrive on "Your own" instead of where its author put it.');
+  }
+  /* An unknown branch is KEPT, not cleaned away. The tree it was written for
+     may simply be newer than this one. */
+  const p3 = CFT.parseCourse(md.replace('science.chemistry', 'science.alchemy'), { user: 'user 1' });
+  if (!p3.ok || p3.lesson.branch !== 'science.alchemy') {
+    fail('course-format: an unknown `branch:` was dropped at parse. Keep it — placeOf() decides where '
+       + 'it hangs HERE, and the next machine\'s tree may know it.');
+  }
+}
+
+/* ================================================================
    THE VERDICT IS LAST. A check written below the report can never fail:
    it runs, it appends to `failures`, and nothing reads `failures` again.
 

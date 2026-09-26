@@ -16,6 +16,7 @@ baseline:
   - "No formal training in ethics, economics, or careers advice. What is here is one person's practice and the texts it leans on"
 category: "Personal"
 track: "The Eightfold Path"
+branch: "trunk.standing"
 level: 101
 ---
 

@@ -12,6 +12,7 @@ prerequisites:
   - "Pen, paper, and access to a browser for free simulation tools"
 category: "Skill"
 track: "Electrical Engineering / Practical Physics"
+branch: "science.physics.electricity"
 level: 201
 ---
 
