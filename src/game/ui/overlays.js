@@ -76,7 +76,7 @@ import { initCourseBoard, openCourses, renderCourses, openCourse, openCourseModu
          newCourseForm, newCourseAIForm, createCourse, draftCourseWithAI,
          draftTrainingPlanFromChat, archiveCourse, toggleArchivedView,
          setCourseSearch, clearCourseSearch, setCourseCategory, setCourseCat, setCourseDue,
-         setCourseMap, mapOpenCourse, linkModuleBook, courseToTasks, checklistFor,
+         setCourseTab, selectTreeNode, previewStarter, linkModuleBook, courseToTasks, checklistFor,
          openReceiveCourse, receiveStep, receiveCourseFile, previewReceivedCourse,
          confirmReceivedCourse, loadStarterCourse, findReadingForIdea, copyReadingPrompt,
          copyDraftingPrompt, showDraftingPrompt,
@@ -10442,7 +10442,7 @@ export function takePacket(id){
     + (p.reason?`\n  Why they passed it on: ${p.reason}`:'');
   if(p.kind==='course'){
     addCourse({ id:Date.now(), title:p.title, why:(p.why||p.summary||'')+credit, category:'personal',
-      due:null, steps:(p.steps||[]).map(t=>({title:t,practice:'',url:'',done:false})), begun:todayKey(), archived:false });
+      due:null, steps:(p.steps||[]).map(t=>({title:t,practice:'',url:'',done:false})), begun:todayKey(), archived:false, ...(p.branch?{branch:String(p.branch)}:{}) });
   } else if(p.kind==='paper'){
     if(!data.hall) data.hall={investigations:[],experiments:[],dissections:[]};
     if(!data.hall.dissections) data.hall.dissections=[];
@@ -10544,7 +10544,7 @@ function doPublish(kind, id, reason){
   let p=null, source=null;
   if(kind==='course'){
     const c=(data.courses||[]).find(x=>String(x.id)===String(id)); if(!c) return;
-    p={ id:newPacketId(), kind:'course', title:c.title, why:c.why||'', steps:(c.steps||[]).map(s=>s.title||s.text||''), summary:c.why||'' };
+    p={ id:newPacketId(), kind:'course', title:c.title, why:c.why||'', steps:(c.steps||[]).map(s=>s.title||s.text||''), summary:c.why||'', ...(c.branch?{branch:c.branch}:{}) };
   } else if(kind==='paper'){
     const d=(data.hall&&data.hall.dissections||[]).find(x=>x.id===id)
       ||(data.hall&&data.hall.investigations||[]).find(x=>x.id===id);
@@ -14561,7 +14561,7 @@ Object.assign(window, {
   notice,
   installKokoro, removeKokoro, setTTSEngine, setKokoroVoice, refreshKokoro, benchKokoro,
   copyDraftingPrompt, showDraftingPrompt, loadStarterCourse, openCourseStandard,
-  findReadingForIdea, copyReadingPrompt, setCourseMap, mapOpenCourse, linkModuleBook,
+  findReadingForIdea, copyReadingPrompt, setCourseTab, selectTreeNode, previewStarter, linkModuleBook,
   toggleCourseIntro,
   newCourseAIForm, draftCourseWithAI, setCourseDue, setCourseCat, draftTrainingPlanFromChat,
   setCourseSearch, clearCourseSearch, setCourseCategory, toggleArchivedView, archiveCourse,

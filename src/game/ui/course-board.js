@@ -60,7 +60,10 @@ import { currentUser } from '../data/note-versions.js';
 import { WORK_CHARTER } from '../data/charter.js';
 import { AI, isAIActive, chatOptsFor } from '../ai/provider.js';
 import { speak, stopSpeaking, isSpeaking, isPaused, ttsAvailable } from '../tts.js';
-import { renderTreeGraph } from './tree-graph.js';
+import { renderCourseTree } from './course-tree.js';
+import { placeOf, courseState } from '../data/course-tree.js';
+import { COMMONS_PACKETS } from '../data/commons-packets.js';
+import { scenes } from '../scenes.js';
 /* The desk where a module's practice is actually done. The Board offers the
    door; the desk owns the work — and both read the SAME checklistFor() below,
    because the two surfaces showing different numbers for one module is drift
@@ -250,76 +253,109 @@ function courseGuidanceBlock(where){
 }
 
 /* ================================================================
-   THE BOARD AS A MAP. The steward, 2026-08-14:
+   THE BOARD OPENS ON A TREE (2026-09-26), and the map it replaces.
 
-     "having an interface for the courses that doesn't have them all
-      just in a list but is also a bit spread out and let you explore
-      things in branches like a tree"
+   The 2026-08-14 map (TRACK → COURSE → MODULE, laid out by renderTreeGraph)
+   answered "explore things in branches like a tree" with the only structure
+   the courses had then: a free-text track each. Two things were wrong with it,
+   and neither could be fixed inside it:
+     · it drew PINNED courses only, behind `shown.length>1`, so on a fresh save
+       there was nothing to draw. The person a tree is for could never see it.
+     · a track is the author's own label, so three courses made three one-card
+       columns. There was no notion of fundamentals, and so no trunk.
 
-   ⚠ AND THE BRANCHES ARE NOT PREREQUISITES, which is the honest part.
-   renderTreeGraph() matches a node's `needs` against other node TITLES,
-   and on both real courses the `prerequisites:` entries are prose —
-   "Willingness to work from a blank page", "A genuine personal question
-   or project". Those match no course title, so a prerequisite graph
-   would be one column: a list, rotated ninety degrees.
+   The tree (data/course-tree.js) is a shared shape that exists before the
+   courses do, and ui/course-tree.js draws it. This file decides only what
+   hangs on it — derived on every render, and nothing here writes to the save.
 
-   So the tree is built from structure the data actually has —
-   TRACK → COURSE → MODULE — and a course-to-course edge is drawn only
-   where a prerequisite genuinely names another course on the board,
-   which will be rare until somebody writes one. Better to say that than
-   to ship a skill tree with no links in it.
-
-   Modules appear only for the course you have opened. Nine courses
-   drawing eighty cards would be the wall of text this pass removed,
-   rebuilt in SVG.
+   TWO TREES FROM ONE SKELETON. See the header of ui/course-tree.js.
    ================================================================ */
-function courseMapNodes(list, openId){
-  const nodes=[]; const seen=new Set();
-  const trackOf=c=>String(c.track||courseCatLabel(c.category||'personal')||'Yours').trim();
-  for(const c of list){
-    const t=trackOf(c);
-    if(!seen.has(t.toLowerCase())){
-      seen.add(t.toLowerCase());
-      nodes.push({ kind:'track', title:t, needs:[] });
-    }
+const STARTER_PARSED = {};
+function starterLesson(sc){
+  if(!(sc.id in STARTER_PARSED)){
+    const r=parseCourse(sc.text,{user:'the Pavilion'});
+    STARTER_PARSED[sc.id]=r.ok?r.lesson:null;
   }
-  for(const c of list){
-    /* A prerequisite that names another course on this board becomes a real
-       edge; everything else is prose and is left alone. */
-    const byTitle=new Set(list.map(x=>String(x.title||'').toLowerCase()));
-    const realNeeds=(c.prerequisites||[]).filter(p=>byTitle.has(String(p||'').toLowerCase()));
-    nodes.push({ kind:'course', id:c.id, title:c.title||'A course', course:c,
-                 needs: realNeeds.length?realNeeds:[trackOf(c)] });
-    if(openId===c.id){
-      (c.steps||[]).forEach((s,i)=>{
-        if(!s.body) return;
-        nodes.push({ kind:'module', id:c.id, i, title:s.title||('Module '+(i+1)),
-                     done:!!s.done, needs:[c.title||'A course'] });
-      });
-    }
+  return STARTER_PARSED[sc.id];
+}
+const titleKey = t => String(t||'').trim().toLowerCase();
+/* A course pinned before `branch:` existed carries none. If it is a starter by
+   title it takes the starter's place — the title match data/course-tree.js
+   already owns up to — and otherwise it hangs on "Your own". */
+function placeOfCourse(c){
+  if(c.branch) return placeOf(c);
+  const sc=STARTER_COURSES.find(x=>{ const L=starterLesson(x); return L && titleKey(L.title)===titleKey(c.title); });
+  return placeOf(sc?starterLesson(sc):c);
+}
+const stateOfCourse = c => courseState({ pinned:true, steps:c.steps });
+/* YOUR TREE: what you are walking, or have walked. An archived course stays
+   on it if you walked it: the archive is where finished paths collect, and a
+   finished one is exactly what your tree is for. */
+export function myTreeFruit(){
+  return data.courses
+    .filter(c=>!c.archived || stateOfCourse(c)==='walked')
+    .map(c=>({ place:placeOfCourse(c), title:c.title, state:stateOfCourse(c), go:`openCourse(${Number(c.id)})`,
+               from: courseStanding(c).full ? '' : 'your checklist' }));
+}
+/* THE COMMONS: every course that has reached this machine — what the Pavilion
+   ships and every course packet received or handed on. One entry per title.
+   A course you have pinned shows how far YOU are along it: the one place the
+   two trees touch. */
+export function commonsTreeFruit(){
+  const pinned={}; for(const c of data.courses) pinned[titleKey(c.title)]=c;
+  const st = t => pinned[titleKey(t)] ? stateOfCourse(pinned[titleKey(t)]) : 'could';
+  const seen=new Set(); const out=[];
+  for(const sc of STARTER_COURSES){
+    const L=starterLesson(sc); if(!L) continue;
+    seen.add(titleKey(L.title));
+    out.push({ place:placeOf(L), title:L.title, state:st(L.title), go:`previewStarter('${sc.id}')`,
+               from:'ships with the Pavilion' });
   }
-  return nodes;
+  const g=data.commons||{};
+  for(const p of [...COMMONS_PACKETS, ...(g.received||[]), ...(g.published||[])]){
+    if(!p || p.kind!=='course' || seen.has(titleKey(p.title))) continue;
+    seen.add(titleKey(p.title));
+    out.push({ place:placeOf(p), title:p.title, state:st(p.title),
+               go:`openCommonsTable();openPacket('${String(p.id).replace(/[^\w-]/g,'')}')`,
+               from:(g.published||[]).some(x=>x.id===p.id) ? 'you handed it on' : 'by '+(p.by||'unknown') });
+  }
+  return out;
 }
-function renderCourseMap(list, openId){
-  if(!list.length) return '';
-  const nodes=courseMapNodes(list, openId);
-  return renderTreeGraph(nodes, {
-    needsOf: n => n.needs || [],
-    onClickAttr: n => n.kind==='track' ? ''
-      : n.kind==='course' ? ` onclick="mapOpenCourse(${n.id})" style="cursor:pointer"`
-      : ` onclick="openCourse(${n.id});openCourseModule(${n.id},${n.i})" style="cursor:pointer"`,
-    cardHTML: n => {
-      if(n.kind==='track') return `<div class="t" style="color:#a8926c">${esc(n.title)}</div>
-        <div class="s" style="opacity:.6">track</div>`;
-      if(n.kind==='module') return `<div class="s">${n.done?'✓':'○'} ${esc(String(n.title).slice(0,54))}</div>`;
-      const st=courseStanding(n.course);
-      const done=(n.course.steps||[]).filter(s=>s.done).length;
-      return `<div class="t" style="font-size:12.5px">${esc(String(n.title).slice(0,52))}</div>
-        <div class="s" style="margin-top:3px">${done} of ${(n.course.steps||[]).length}
-          ${st.full?'modules':'steps'}${openId===n.course.id?' · open':''}</div>`;
-    },
-  });
+/* Doors that are not courses but belong on the trunk: the walk is how this
+   place works, and the Learning Tree's setup lessons are its first steps.
+   Putting that curriculum ON this tree is the named next step — until then,
+   a door, so the two trees are at least one press apart and say so. */
+const TREE_EXTRAS = {
+  'trunk.start': [
+    { icon:'🚶', title:'A walk through the Pavilion', go:'openTutorial()', hint:'Five stages, from your first book to your first course' },
+    { icon:'🛠', title:'Setting up — the Learning Tree', go:'openLearningTree()', hint:'Get a local AI running, add your first book' },
+  ],
+};
+/* The roots are the Keep's own eight stones, derived — the same rule
+   openFold() keeps, so a root can never name a fold that is not there. */
+function treeFolds(){
+  return ((scenes.keep&&scenes.keep.signs)||[]).filter(x=>x&&x.fold)
+    .map(x=>({ id:x.fold, name:String(x.name||x.fold).replace(/^\d+\s*·\s*/,'').replace(/\s*\(.*\)\s*$/,'')
+                 .toLowerCase().replace(/(^|\s)\S/g,ch=>ch.toUpperCase()) }));
 }
+function centreTree(){
+  const wrap=document.querySelector('#coursePanel .treeWrap');
+  if(!wrap || wrap.dataset.centred || wrap.scrollWidth<=wrap.clientWidth) return;
+  wrap.scrollLeft=(wrap.scrollWidth-wrap.clientWidth)/2; wrap.dataset.centred='1';
+}
+const COURSE_TABS = [['mine','🌳 Your tree'], ['commons','🌍 The commons'], ['list','☰ The list']];
+/* Where the Board opens: on YOUR tree once you have anything on it, and on the
+   commons before that — a fresh save's own tree is a trunk and nothing else,
+   which is honest but is not where somebody new should land. Pressing a tab
+   overrides it for the session. */
+function courseTab(){
+  if(state.courseTab) return state.courseTab;
+  return data.courses.some(c=>!c.archived) ? 'mine' : 'commons';
+}
+const TREE_META = {
+  mine: 'Your own tree — what you have actually walked. It grows only where you have been; the faint branches are the rest of the shape, waiting for you.',
+  commons: 'The commons — the whole shape of what people learn, and every course that has reached you. People grow this one together. A bare branch is waiting for somebody\'s first course.',
+};
 
 const standingBadge = c => {
   const st = courseStanding(c);
@@ -535,6 +571,34 @@ function moduleRoom(s, c, i){
 export function renderCourses(){
   const el=document.getElementById('coursePanel');
   const v=state.courseView;
+  el.classList.remove('treeWide');
+  const tab=courseTab();
+  const tabsHTML=`<div class="courseTabs">${COURSE_TABS.map(([k,l])=>
+    `<button class="btn ${tab===k?'':'ghost'}" onclick="setCourseTab('${k}')">${l}</button>`).join('')}</div>`;
+  if(v.mode==='list' && tab!=='list' && !state.courseShowArchived){
+    const archivedN=data.courses.filter(c=>c.archived).length;
+    el.classList.add('treeWide');
+    el.innerHTML = `
+      <button class="xbtn" onclick="closeUI()">Esc ✕</button>
+      <h2>The Course Board ${visBadge('private')}<button class="btn ghost" style="font-size:11px;padding:2px 8px;margin-left:6px" onclick="openCommonsTable()" title="Share one at the Commons Table, in the Cafe">🤝 share one</button></h2>
+      ${tabsHTML}
+      <div class="meta" style="margin-top:6px">${esc(TREE_META[tab])}</div>
+      ${renderCourseTree({ view:tab, fruit: tab==='mine' ? myTreeFruit() : commonsTreeFruit(),
+                           extras:TREE_EXTRAS, folds:treeFolds(), selected:state.courseTreeSel||'' })}
+      ${courseGuidanceBlock('compact')}
+      <div class="row" style="margin-top:10px">
+        <button class="btn" onclick="newCourseForm()">+ Pin a simple checklist</button>
+        ${isAIActive()?'<button class="btn ghost" onclick="newCourseAIForm()">✨ Draft with AI</button>':''}
+        ${archivedN?`<button class="btn ghost" onclick="setCourseTab('list');toggleArchivedView()">🗄 Archived (${archivedN})</button>`:''}
+      </div>`;
+    /* On a screen narrower than the drawing, the wrapper scrolls sideways —
+       and it opens on the TRUNK, not on the left edge of the crown, because
+       the trunk is where a person starts. */
+    /* Next frame: openCourses() renders BEFORE it shows the overlay, and a
+       hidden wrapper has no width to centre in (seen at 400px, 2026-09-26). */
+    if(typeof requestAnimationFrame==='function') requestAnimationFrame(centreTree); else centreTree();
+    return;
+  }
   if(v.mode==='list'){
     const q=(state.courseSearch||'').trim().toLowerCase();
     const cat=state.courseCat||'all';
@@ -587,7 +651,8 @@ export function renderCourses(){
     el.innerHTML = `
       <button class="xbtn" onclick="closeUI()">Esc ✕</button>
       <h2>The Course Board${showArch?' · Archived':''} ${visBadge('private')}<button class="btn ghost" style="font-size:11px;padding:2px 8px;margin-left:6px" onclick="openCommonsTable()" title="Share one at the Commons Table, in the Cafe">🤝 share one</button></h2>
-      <div class="meta">Paths you set for yourself. The board confers nothing — the walking is the credential.</div>
+      ${showArch?'':tabsHTML}
+      <div class="meta">Every course you have pinned, as a list. The board hands out nothing — the work you do inside a course is the credential.</div>
       ${data.courses.length>4 ? `<input type="text" id="courseSearch" placeholder="Search your courses…"
         value="${esc(state.courseSearch||'')}" oninput="setCourseSearch(this.value)" style="margin-top:12px">` : ''}
       ${q ? `<div class="meta" style="margin:8px 0 0">Matching "${esc(state.courseSearch)}".
@@ -604,24 +669,12 @@ export function renderCourses(){
             who has not found out a real course can live here, so hiding it
             once the board fills would hide it from whoever most needs it. */''}
       ${showArch?'':courseGuidanceBlock(shown.length?'compact':'cards')}
-      ${/* LIST OR MAP. The list stays and stays the default — nothing is taken
-            away, and a list is the right tool for "which one am I walking".
-            The map answers a different question: how these relate. */''}
-      ${shown.length>1?`<div class="row" style="margin:10px 0 4px;gap:6px">
-        <button class="btn ${state.courseMap?'ghost':''}" style="font-size:11.5px;padding:5px 12px"
-          onclick="setCourseMap(false)">☰ List</button>
-        <button class="btn ${state.courseMap?'':'ghost'}" style="font-size:11.5px;padding:5px 12px"
-          onclick="setCourseMap(true)">🌿 Map</button>
-      </div>`:''}
-      ${(state.courseMap && shown.length>1)
-        ? renderCourseMap(shown, state.courseMapOpen)
-        : (shown.map(card).join('') || (emptyMsg?`<p>${emptyMsg}</p>`:''))}
+      ${shown.map(card).join('') || (emptyMsg?`<p>${emptyMsg}</p>`:'')}
       <div class="row" style="margin-top:16px">
         ${showArch
           ? `<button class="btn ghost" onclick="toggleArchivedView()">← Back to active courses</button>`
           : `<button class="btn" onclick="newCourseForm()">+ Pin a simple checklist</button>
              ${isAIActive()?'<button class="btn ghost" onclick="newCourseAIForm()">✨ Draft with AI</button>':''}
-             <button class="btn ghost" onclick="openLearningTree()">🌳 Learning Tree</button>
              ${archived.length?`<button class="btn ghost" onclick="toggleArchivedView()">🗄 Archived (${archived.length})</button>`:''}`}
       </div>`;
     if(q){ const inp=document.getElementById('courseSearch'); if(inp){ inp.focus(); inp.setSelectionRange(state.courseSearch.length, state.courseSearch.length); } }
@@ -1411,17 +1464,23 @@ export function linkModuleBook(id,i,slug){
   logActivity('Linked "'+(c.steps[i].reading||'a reading')+'" to a book on the shelf.');
   blip(659,.06,'sine',.03); renderCourses();
 }
-/* Session-only: which view the board is in, and which course the map has
-   expanded. Neither is worth saving — a view is where you are looking, not
-   something you own. */
-export function setCourseMap(on){ state.courseMap=!!on; renderCourses(); }
-/* On the map, a course card EXPANDS rather than navigating away. Seeing a
-   course's modules in place is the whole point of a map; jumping straight
-   into the detail view would make it a slower list. A second press opens it. */
-export function mapOpenCourse(id){
-  if(state.courseMapOpen===id) return openCourse(id);
-  state.courseMapOpen=id; renderCourses();
+/* Session-only: which tab, and which part of the tree is open. Neither is
+   worth saving — a view is where you are looking, not something you own. */
+export function setCourseTab(t){
+  state.courseTab = COURSE_TABS.some(([k])=>k===t) ? t : 'commons';
+  if(state.courseTab!=='list') state.courseShowArchived=false;
+  renderCourses();
 }
+/* Pressing a branch opens what hangs on it beside the trunk, and brings that
+   into view — a press, so moving the view is the answer to it. */
+export function selectTreeNode(id){
+  state.courseTreeSel = id || '';
+  renderCourses();
+  if(id){ const d=document.getElementById('treeDetail'); if(d&&d.scrollIntoView) d.scrollIntoView({block:'nearest'}); }
+}
+/* A starter on the commons opens as a PREVIEW. Nothing is pinned until the
+   person presses "Pin it" — the same single press as a course they drafted. */
+export function previewStarter(id){ openReceiveCourse(''); loadStarterCourse(id); }
 
 /* ----- READ IT TO ME. The same src/game/tts.js the Reader drives — no new
    audio code, and one audio seam so the pocket, the pause and the voice

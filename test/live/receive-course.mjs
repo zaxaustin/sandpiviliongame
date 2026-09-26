@@ -113,7 +113,10 @@ ok('★ "Bring a course in" is a real pressable door on the board',
      .some(b => b.offsetParent !== null && /Bring a course in/i.test(b.textContent))));
 
 console.log('\n1 · The board, before anything arrives\n');
-await p.evaluate(() => window.openCourses());
+/* THE BOARD OPENS ON THE TREE since 2026-09-26 (test/live/course-tree.mjs).
+   This suite is about the list and the rooms behind it, so it presses
+   "☰ The list" after opening the Board — the press a person makes. */
+await p.evaluate(() => (window.openCourses(), window.setCourseTab('list')));
 await wait(400);
 const before = await p.evaluate(() => {
   const el = document.getElementById('coursePanel');
@@ -262,7 +265,7 @@ await p.screenshot({ path: 'test/live/_receive-board.png' });
 console.log('  → test/live/_receive-board.png  (the two modes side by side)');
 
 console.log('\n5 · The on-ramp — the Board explains itself, and the prompt gets built\n');
-await p.evaluate(() => window.openCourses());
+await p.evaluate(() => (window.openCourses(), window.setCourseTab('list')));
 await wait(400);
 const guide = await p.evaluate(() => {
   const g = document.getElementById('courseGuide');
@@ -287,7 +290,7 @@ const cardsGuide = await p.evaluate(() => {
 ok('the book table is named as a door, on the cards', /book table/.test(cardsGuide));
 ok('each card carries one short sentence, not a paragraph',
    cardsGuide.length < 320, cardsGuide.length + ' chars across all three');
-await p.evaluate(() => window.openCourses());
+await p.evaluate(() => (window.openCourses(), window.setCourseTab('list')));
 await wait(350);
 
 ok('the standard note opens', await clickText('high-standard" means', 'button'));

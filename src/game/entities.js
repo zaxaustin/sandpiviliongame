@@ -151,10 +151,11 @@ export const state = {
   // Session-only, like every other *View: where you are looking is not
   // something the save has any business remembering.
   missionView:null,
-  // Board view: list (default) or the branching map, and which course the map
-  // has expanded. Session-only — a view is where you are looking, not
-  // something you own, and it should not follow you to another machine.
-  courseMap:false, courseMapOpen:null,
+  // Board view: which tab (your tree / the commons / the list — null means
+  // "decide from the save", see courseTab() in ui/course-board.js) and which
+  // part of the tree is open. Session-only — a view is where you are looking,
+  // not something you own, and it should not follow you to another machine.
+  courseTab:null, courseTreeSel:'',
   archiveView:{mode:'list',slug:null},
   /* WHICH book the phone is showing, if you walked off with one. Genuinely a
      session question — "is the reader minimised" has no meaning after you

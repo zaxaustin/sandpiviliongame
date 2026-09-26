@@ -9016,33 +9016,127 @@ for (const d of SEED_LIBRARY) {
   }
   const lt = readFileSync(new URL('../src/game/ui/lesson-tree.js', import.meta.url), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, ' ');
+  /* ONE CALLER NOW, and that is the design rather than drift: the Board's map
+     was retired 2026-09-26 for the course tree, which is a different layout
+     (a fixed hierarchy grown up from a trunk, not a dependency graph by
+     depth). The Learning Tree still draws its curriculum with this one. */
+  if (!/from '\.\/tree-graph\.js'/.test(lt)) {
+    fail('ui/lesson-tree.js does not import from ui/tree-graph.js — its only caller has stopped sharing the '
+       + 'renderer, which is the moment a second copy appears');
+  }
   for (const [who, src] of [['ui/lesson-tree.js', lt], ['ui/overlays.js', ovP]]) {
-    if (!/from '\.\/tree-graph\.js'/.test(src)) {
-      fail(`${who} does not import from ui/tree-graph.js — one of the two callers has stopped sharing the `
-         + 'renderer, which is the moment a second copy appears');
-    }
     if (/function graphDepths\(/.test(src)) {
       fail(`${who} has grown its own graphDepths(). There is one layout and it lives in ui/tree-graph.js.`);
     }
   }
-  /* THE MAP IS DERIVED. A layout index or a track list in the save would be a
-     second source of truth for something the courses already say. */
-  const mapFn = /function courseMapNodes\([\s\S]*?\n}/.exec(ovP);
-  if (!mapFn) fail('overlays.js: courseMapNodes() not found — the Board has lost its map');
-  else {
-    if (/persist\(\)/.test(mapFn[0])) fail('courseMapNodes() writes to the save; the map is derived from the courses');
-    if (!/kind:'track'/.test(mapFn[0]) || !/kind:'module'/.test(mapFn[0])) {
-      fail('the course map no longer branches track -> course -> module. A PREREQUISITE graph would draw '
-         + 'almost no edges — both real courses list prose prerequisites, which match no course title, so it '
-         + 'would be a list rotated ninety degrees.');
-    }
-    if (!/openId===c\.id/.test(mapFn[0])) {
-      fail('the map draws modules for every course rather than only the opened one. Nine courses would draw '
-         + 'eighty cards — the wall of text this pass removed, rebuilt in SVG.');
+
+  /* ================================================================
+     7d · ★ THE BOARD OPENS ON THE TREE (2026-09-26).
+
+     "The front of the course board should definitely be the tree." And
+     the scar it answers: the map it replaces rendered only behind
+     `shown.length>1`, so the person a tree is for — somebody with nothing
+     pinned — could never see it.
+     ================================================================ */
+  const cbSrc = noComments(readFileSync(new URL('../src/game/ui/course-board.js', import.meta.url), 'utf8'));
+  const tabFn = /function courseTab\(\)\{[\s\S]*?\n\}/.exec(cbSrc);
+  if (!tabFn) fail('course-board.js: courseTab() not found — nothing decides which tree the Board opens on');
+  else if (/'list'/.test(tabFn[0])) {
+    fail('course-board.js: courseTab() can default to the list. The front of the Board is the tree; the list '
+       + 'is the tab behind it, for anyone who presses it.');
+  }
+  if (!/v\.mode==='list' && tab!=='list'[\s\S]{0,1500}renderCourseTree\(/.test(cbSrc)) {
+    fail('course-board.js: renderCourses() no longer draws the tree for the Board\'s front view.');
+  }
+  /* ONE TREE VIEW, NOT TWO — the blind look on 2026-09-26 found "the Tree
+     and the Board each claim to be the map". */
+  if (/renderTreeGraph|courseMapNodes|state\.courseMap\b/.test(cbSrc)) {
+    fail('course-board.js still carries the retired track map beside the tree. Two maps of one board is the '
+       + 'confusion the tree was built to end.');
+  }
+  for (const fn of ['myTreeFruit', 'commonsTreeFruit']) {
+    const body = new RegExp('function ' + fn + '\\(\\)\\{[\\s\\S]*?\\n\\}').exec(cbSrc);
+    if (!body) { fail(`course-board.js: ${fn}() not found`); continue; }
+    if (/persist\(\)|data\.\w+\s*=[^=]|\.push\(|\.unshift\(|\.splice\(/.test(body[0].replace(/out\.push\(/g, ''))) {
+      fail(`course-board.js: ${fn}() writes something. What hangs on the tree is derived from the courses on `
+         + 'every render; a tree kept in the save is a second copy of them.');
     }
   }
-  if (!/renderCourseMap\(shown, state\.courseMapOpen\)/.test(ovP)) {
-    fail('the Board never calls renderCourseMap() — the Map tab would show the list');
+  /* A PRESS ON A COURSE MUST GO SOMEWHERE. The fruit carry their handlers as
+     `go:` strings, which the inline-handler guard above cannot see. */
+  const winBlock = noComments(readFileSync(new URL('../src/game/ui/overlays.js', import.meta.url), 'utf8'));
+  const winNames = new Set((winBlock.slice(winBlock.lastIndexOf('Object.assign(window')).match(/[A-Za-z_$][\w$]*/g)) || []);
+  const goNames = [...cbSrc.matchAll(/\bgo:\s*[`']([A-Za-z_$][\w$]*)\(/g), ...cbSrc.matchAll(/\bgo:\s*`[^`]*?;([A-Za-z_$][\w$]*)\(/g)].map(m => m[1]);
+  if (goNames.length < 4) fail('course-tree guard: found ' + goNames.length + ' `go:` handlers in course-board.js — the scrape is reading nothing');
+  for (const n of new Set(goNames)) {
+    if (!winNames.has(n)) fail(`course-board.js: a tree press calls ${n}(), which is not a window export. That `
+                             + 'course on the tree would be a button that does nothing.');
+  }
+
+  /* THE DRAWING, rendered in node — no DOM, which is why ui/course-tree.js
+     takes everything as arguments. */
+  const CTU = await import('../src/game/ui/course-tree.js');
+  const CTD = await import('../src/game/data/course-tree.js');
+  const folds = [{ id: 'view', name: 'Right View' }, { id: 'livelihood', name: 'Right Livelihood' }];
+  const nodesIn = html => new Set([...html.matchAll(/data-node="([^"]+)"/g)].map(m => m[1]));
+  /* zero courses — the old map's scar */
+  const empty = CTU.renderCourseTree({ view: 'commons', fruit: [], folds, extras: {} });
+  const missing = [...CTD.TRUNK, ...CTD.BRANCHES].map(n => n.id).filter(id => !nodesIn(empty).has(id));
+  if (missing.length) {
+    fail('the course tree, drawn with NOTHING on it, leaves out: ' + missing.join(', ') + '. The shape must '
+       + 'exist before the courses do — a fresh save is exactly who it is for.');
+  }
+  const buds = (empty.match(/class="treeNode d\d bud/g) || []).length;
+  if (buds !== CTD.BRANCHES.length) {
+    fail(`the empty commons tree draws ${buds} buds for ${CTD.BRANCHES.length} branches. A bare branch is drawn `
+       + 'as a bud that says nothing is written there yet — not hidden.');
+  }
+  const mineEmpty = CTU.renderCourseTree({ view: 'mine', fruit: [], folds, extras: {} });
+  if ((mineEmpty.match(/class="treeNode d\d ghost/g) || []).length !== CTD.BRANCHES.length) {
+    fail('your own tree, empty, does not draw every branch faintly. The shape of what is out there is never '
+       + 'hidden, even from somebody who has walked none of it.');
+  }
+  if (!/data-node="own"/.test(mineEmpty)) fail('your own tree has no "Your own" limb — unplaced checklists would have nowhere to hang');
+  /* every state, and a course on an unknown branch */
+  const fruit = [
+    { place: 'science.physics.electricity', title: 'Qxa', state: 'could', go: 'x()' },
+    { place: 'trunk.learning', title: 'Qxb', state: 'walking', go: 'x()' },
+    { place: 'arts.music', title: 'Qxc', state: 'walked', go: 'x()' },
+    { place: CTD.placeOf({ branch: 'science.alchemy' }), title: 'Qxd — unplaced', state: 'walking', go: 'x()' },
+  ];
+  const full = CTU.renderCourseTree({ view: 'mine', fruit, folds, extras: {}, selected: 'science' });
+  /* On the trunk and in the open branch a course is a button with its title;
+     on a closed branch it is a count on the orb and its title in the tooltip.
+     Either counts as drawn. Nowhere does not. */
+  for (const t of ['Qxa', 'Qxb', 'Qxc', 'Qxd']) {
+    if (!new RegExp('<span class="tt">' + t).test(full) && !new RegExp('title="[^"]*' + t).test(full)) {
+      fail(`the course tree drew course "${t}" nowhere. Every course a person has must be on the tree.`);
+    }
+  }
+  if (!/class="treeNode d1 st-could[^"]*"[^>]*data-node="science"/.test(full)) {
+    fail('a field with a course somewhere up its branches is not drawn as bearing fruit. The state has to climb '
+       + 'down to the field, or Science looks bare while Electricity holds a course.');
+  }
+  if (/\block(ed)?\b/i.test((full + empty + mineEmpty).split(CTD.TREE_NOTICE).join(''))) {
+    fail('the rendered course tree contains the word "lock". Nothing on it is locked.');
+  }
+  const ctuCode = readFileSync(new URL('../src/game/ui/course-tree.js', import.meta.url), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  if (/\block(ed)?\b|disabled/i.test(ctuCode)) {
+    fail('ui/course-tree.js: its code mentions a lock or a disabled node. Every node is a button and every '
+       + 'course opens.');
+  }
+  /* The roots show no state, like the fold rail in the Keep. */
+  const rootRow = /<div class="rootRow">([\s\S]*?)<\/div>/.exec(full);
+  if (!rootRow || (rootRow[1].match(/openFold\(/g) || []).length !== folds.length) {
+    fail('the tree\'s roots do not draw one door per fold handed to it');
+  } else if (/[✓✔●◐]|st-|done/.test(rootRow[1])) {
+    fail('the tree\'s roots show a state. Marking the folds would make the Path an eight-item checklist — '
+       + 'the fold rail refuses it and so does the tree.');
+  }
+  if (!/scenes\.keep&&scenes\.keep\.signs/.test(cbSrc)) {
+    fail('course-board.js: the roots are not derived from the Keep\'s stones. A second list of eight folds '
+       + 'drifts the first time a sign is renamed.');
   }
 
   /* --- 8b · ★ ONE PROMPT, NOT TWO. PROTOCOLS.md Protocol 4 carries the same

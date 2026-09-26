@@ -62,8 +62,22 @@ export const TRUNK = [
 
    `parent: null` means the branch grows straight out of the trunk. Anything
    else names the branch it forks from. Keep them shallow: three levels is a
-   field, a discipline and a subject, and a fourth is usually a module. */
+   field, a discipline and a subject, and a fourth is usually a module.
+
+   THE ORDER IS THE DRAWING, left to right. Science sits in the middle because
+   it is the fullest limb — first in the list, it made the whole crown lean off
+   the left edge of the panel (seen 2026-09-26). Mathematics sits beside it. */
 export const BRANCHES = [
+  { id: 'letters',                     parent: null,              icon: '✍', label: 'Letters',
+    blurb: 'Reading closely, writing clearly, and other people\'s languages.' },
+  { id: 'letters.writing',             parent: 'letters',         icon: '🖋', label: 'Writing' },
+  { id: 'letters.languages',           parent: 'letters',         icon: '🗣', label: 'Languages' },
+
+  { id: 'arts',                        parent: null,              icon: '🎨', label: 'The arts',
+    blurb: 'Making things that are worth looking at and listening to.' },
+  { id: 'arts.drawing',                parent: 'arts',            icon: '✏', label: 'Drawing' },
+  { id: 'arts.music',                  parent: 'arts',            icon: '🎵', label: 'Music' },
+
   { id: 'science',                     parent: null,              icon: '🔬', label: 'Science',
     blurb: 'How the world actually works, tested rather than assumed.' },
   { id: 'science.physics',             parent: 'science',         icon: '⚛', label: 'Physics' },
@@ -78,16 +92,6 @@ export const BRANCHES = [
     blurb: 'Machines that follow instructions, and how to write the instructions.' },
   { id: 'tech.coding',                 parent: 'tech',            icon: '⌨', label: 'Coding' },
   { id: 'tech.security',               parent: 'tech',            icon: '🔐', label: 'Security' },
-
-  { id: 'letters',                     parent: null,              icon: '✍', label: 'Letters',
-    blurb: 'Reading closely, writing clearly, and other people\'s languages.' },
-  { id: 'letters.writing',             parent: 'letters',         icon: '🖋', label: 'Writing' },
-  { id: 'letters.languages',           parent: 'letters',         icon: '🗣', label: 'Languages' },
-
-  { id: 'arts',                        parent: null,              icon: '🎨', label: 'The arts',
-    blurb: 'Making things that are worth looking at and listening to.' },
-  { id: 'arts.drawing',                parent: 'arts',            icon: '✏', label: 'Drawing' },
-  { id: 'arts.music',                  parent: 'arts',            icon: '🎵', label: 'Music' },
 
   { id: 'hand',                        parent: null,              icon: '🔨', label: 'The hand',
     blurb: 'Making, mending and feeding — the crafts a household runs on.' },

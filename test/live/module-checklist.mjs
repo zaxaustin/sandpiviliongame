@@ -104,7 +104,10 @@ const checklist = () => p.evaluate(() => {
 });
 
 console.log('\n1 · Pin the real course, and the open module says what is left\n');
-await p.evaluate(() => window.openCourses());
+/* THE BOARD OPENS ON THE TREE since 2026-09-26 (test/live/course-tree.mjs).
+   This suite is about the list and the rooms behind it, so it presses
+   "☰ The list" after opening the Board — the press a person makes. */
+await p.evaluate(() => (window.openCourses(), window.setCourseTab('list')));
 await wait(400);
 await clickText('Bring a course in');
 await p.evaluate(md => { document.getElementById('rcText').value = md; }, COURSE_MD);
@@ -211,7 +214,7 @@ await p.screenshot({ path: 'test/live/_ck-2-desk.png' });
    to {mode:'list'} every time. So walking back to the Board means walking back
    in, card and all; the first version stopped at the list and read an empty
    checklist as a disagreement between the two rooms. */
-await p.evaluate(() => window.openCourses());
+await p.evaluate(() => (window.openCourses(), window.setCourseTab('list')));
 await wait(500);
 await clickText('Junior Electrical Engineer', '.card');
 await wait(600);
@@ -251,7 +254,7 @@ await wait(1200);
    forgot, and is really a suite that never started the game. */
 await p.click('#startBtn');
 await wait(1500);
-await p.evaluate(() => window.openCourses());
+await p.evaluate(() => (window.openCourses(), window.setCourseTab('list')));
 await wait(500);
 await clickText('Junior Electrical Engineer', '.card');
 await wait(700);

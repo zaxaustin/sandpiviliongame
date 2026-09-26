@@ -106,7 +106,10 @@ const roomBlocks = () => p.evaluate(() => {
 });
 
 console.log('\n1 · Pin the real course, and open Module 1\n');
-await p.evaluate(() => window.openCourses());
+/* THE BOARD OPENS ON THE TREE since 2026-09-26 (test/live/course-tree.mjs).
+   This suite is about the list and the rooms behind it, so it presses
+   "☰ The list" after opening the Board — the press a person makes. */
+await p.evaluate(() => (window.openCourses(), window.setCourseTab('list')));
 await wait(400);
 await clickText('Bring a course in');
 await p.evaluate(md => { document.getElementById('rcText').value = md; }, COURSE_MD);
@@ -219,7 +222,7 @@ const seb = await p.evaluate(() => {
 ok('there is a course for him to know about', !!seb && seb.steps === 9);
 
 console.log('\n8 · ★ A thin checklist course is untouched — no rail, no headings\n');
-await p.evaluate(() => window.openCourses());
+await p.evaluate(() => (window.openCourses(), window.setCourseTab('list')));
 await wait(400);
 await clickText('Pin a new course') || await p.evaluate(() => window.newCourseForm());
 await wait(400);
@@ -285,7 +288,7 @@ change. The ones that do not were about the kettle, not about boiling.
 
 **Practice:** Repeat with half the water. Mark every note that turned out wrong.
 `;
-await p.evaluate(() => window.openCourses());
+await p.evaluate(() => (window.openCourses(), window.setCourseTab('list')));
 await wait(400);
 await clickText('Bring a course in');
 await p.evaluate(md => { document.getElementById('rcText').value = md; }, MINE_MD);
