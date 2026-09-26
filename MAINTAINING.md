@@ -202,9 +202,11 @@ data/seed.js → data/store.js → scenes.js → entities.js → ui/overlays.js 
   said "~10,000 lines, and that is fine" — both understated it by ~3,000. It
   then said 15,834 until 2026-09-04. See `plans/OVERLAYS-SPLIT-PLAN.md`.)*
 - **Already out of it:** `ui/missions.js` (the Mission Board and its workspace,
-  born outside from the first line), `ui/course-board.js` (1,446 — the whole Board: the
-  list, the map, receive, the drafting prompts, the starter shelf, the module
-  room and every verb), `ui/residents.js` (1,238 — `CHAT_AGENTS`, every
+  born outside from the first line), `ui/course-board.js` (1,876 — the whole Board: the
+  tree tabs and what hangs on them, the list, receive, the drafting prompts,
+  the starter shelf, the module room and every verb), `ui/course-tree.js`
+  (244 — **draws** the course tree and nothing else: no `data`, no `state`,
+  rendered in `npm test` with no DOM; its shape is `data/course-tree.js`), `ui/residents.js` (1,238 — `CHAT_AGENTS`, every
   `systemPrompt()`, and `pathwayBlock()` with the whole grounding chain), `ui/learning-desk.js` (1,217), `ui/lesson-tree.js` (1,063), `ui/study-table.js` (747),
   `ui/daily-tasks.js` (334 — **born outside**, the shape to copy), `ui/dom.js`
   (27 — `esc`/`jsq`).
@@ -561,6 +563,65 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 >    that missions exist to be the far end of it.
 > 4. **`MANUAL.md` describes missions now** and still says nothing about
 >    quests — the handbook does not document rooms that are not built.
+
+> ## 🌳 THE COURSE BOARD OPENS ON A TREE — 2026-09-26
+>
+> Full account in [`archive/dev-log-2026-09-26.txt`](archive/dev-log-2026-09-26.txt).
+> Local commits on `main`, **unpushed** (GitHub 2FA). `npm test` green;
+> `course-tree`, `course-room`, `module-checklist`, `teacher`, `preflight`
+> live suites green.
+>
+> *"Courses should be like a tree... a trunk where there's fundamental courses
+> that everybody needs, and then branches that specialize."* And, mid-build:
+> *"a personal tree and a communal tree... people work together to develop the
+> communal tree and work independently to develop their own."*
+>
+> **`data/course-tree.js` — the shape, and the one file meant for the
+> steward's hand.** A trunk of three (*Start here · Learning to learn ·
+> Standing on your own*), six fields that fork, *Your own* for anything
+> unplaced. **It exists before the courses do**: a bare branch is a bud.
+> A course names its place with one frontmatter line, **`branch:`**, carried
+> through parse → the Board → Markdown → a packet. An unknown id is kept, and
+> hangs on *Your own*. **Nothing is locked** — three states, pinned by name.
+>
+> **`ui/course-tree.js` — one skeleton, two trees.** 🌳 *Your tree* (only what
+> you walked; everything else faint) · 🌍 *The commons* (every course that has
+> reached you, buds on the rest) · ☰ *The list* (the old Board, unchanged). A
+> fresh save opens on the commons. The eight folds are the roots, derived from
+> the Keep, with no state. The 2026-08-14 track map is **retired**: it rendered
+> only with 2+ courses pinned, so the person a tree is for never saw it.
+>
+> **★ Two blind looks.** Before: *"On a fresh board I would not know where to
+> start."* After, unprompted: *"Roots... Trunk, which 'everybody needs'...
+> Three views of it."* What the second could not read was fixed on the tree.
+>
+> **The menu shows each learning room once** (🌳 Board, 🛠 Learning Tree,
+> 🚶 the walk, 🧭 Paths), guarded. ⚠ The guard found **Your Notes, Steward
+> Review and The Lab listed twice** too — held in `STATED_TWICE` for the
+> steward to decide.
+>
+> ### Found and NOT fixed — each its own job
+> - **A published course packet carries only titles** (`publishFrom('course')`):
+>   no module bodies, no intention, no standard. A full course handed on
+>   arrives as a checklist. `branch` travels now; the rest does not. Zero
+>   packets have ever moved, which is why it has never bitten.
+> - **`receive-course.mjs` fails six checks — on this work AND on `0e1681d`
+>   before it**, built and run to be sure. Not the tree's.
+> - **The Primer and the Threshold import wrong** as written (19 modules;
+>   `recommendedDuration` and `category: Threshold` dropped). Originals kept
+>   in `plans/`.
+>
+> ### Next, in order
+> 1. **The steward walks the tree and edits `data/course-tree.js`.** A first
+>    shape, not a settled one.
+> 2. **One tree, not a tree and a room.** The Learning Tree's Coding /
+>    Electronics / Security onto their branches — the second blind look found
+>    a Coding bud on one screen and Coding 101 on the next.
+> 3. **The coursework**: the Primer and the Threshold in the format, on
+>    *Standing on your own*; `branch:` in the drafting prompt.
+> 4. **The Day and Sebastian**, as asked on the 26th: a picked-up course is the
+>    quest, the idle offer is the Primer, a capped day block.
+> 5. A packet that carries the course; receive-course's six; the stated three.
 
 > ## ✅ 0.1.0-beta.7.1 IS CUT AND VERIFIED — 2026-08-19
 >

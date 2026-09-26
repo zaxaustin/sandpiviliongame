@@ -1,0 +1,268 @@
+================================================================
+DEV LOG — 2026-09-26
+The Course Board opens on a tree: a trunk, fields, buds, and two
+trees from one skeleton — yours, and the commons
+================================================================
+
+Continues 2026-09-05. The session opened with two course documents from
+the steward (the Principal Primer and the Threshold rite) and a request to
+wire them into the Day and Sebastian. It turned, twice, before any of that
+was built — and the turn is the point of the day.
+
+
+----------------------------------------------------------------
+0 · WHAT HE SAID
+----------------------------------------------------------------
+
+On the two documents: "Save them as originals but take what you can from
+them and use your own language if you need to." Done first, verbatim, in
+plans/PRINCIPAL-PRIMER-COURSE.md and plans/RITE-OF-PASSAGE-SELF-
+SUFFICIENCY-COURSE.md (commit 0e1681d). ⚠ Both import WRONG as they stand
+— the Threshold parses to 19 modules because its trailing `#` sections
+fall into the last module, and `recommendedDuration` and `category:
+Threshold` are silently dropped. Writing them to the format is the
+coursework step, still ahead.
+
+Then the redirect, which is the design:
+
+  "Courses should be like a tree. There should be a trunk where there's
+   fundamental courses that everybody needs to learn and then branches
+   that specialize into different fields like math science chemistry
+   writing drawing music etcetera and they can branch further and further
+   from there. I want the visuals to look like a tree as well or
+   something like a talent progression. We can deal with the actual
+   coursework itself as long as we have a solid foundation in place to
+   put them. Let's work on the front end first."
+
+  "It would be good to have a traditional way of looking at courses and
+   progression that's outside of the visual of the tree alone — that's
+   what the course board should be. But the front of the course board
+   should definitely be the tree."
+
+And, mid-build, the idea that gave it two faces:
+
+  "There is a personal tree and a communal tree. The communal tree has all
+   the courses, all the knowledge and all of humanity's gifts... your
+   personal tree is your own current understanding and your own personal
+   skills. People work together to develop the communal tree and work
+   independently to develop their own tree."
+
+GitHub is out of reach today (2FA), so everything below is local commits
+on main, unpushed.
+
+
+----------------------------------------------------------------
+1 · THE BASELINE, AND A BLIND LOOK AT IT
+----------------------------------------------------------------
+
+Measured on 40bafb4 before touching anything: ten doors about learning on
+one menu screen, three of them copies — the Course Board twice, the
+Learning Tree under two names ("Lesson plans"), 🧭 for both Paths and the
+walk, 📋 for four different things.
+
+★ AND HE HAD ASKED FOR A TREE BEFORE. 2026-08-14: "explore things in
+branches like a tree." A map mode was built and still existed — laid out
+left to right by prerequisite depth, grouped by free-text `track`, a toggle
+behind the list, and it rendered only behind `shown.length>1`. It drew
+pinned courses only. On a fresh save there was nothing to draw, so THE
+PERSON A TREE IS FOR COULD NEVER SEE IT. The map toggle was not even
+offered.
+
+An agent was handed only five screenshots and a neutral brief. What it
+said, in its own words:
+
+  "On a fresh board I would not know where to start."
+  "The Tree and the Board each claim to be the map without showing how
+   they link."
+  "Too many places that sound like learning" — it counted at least seven.
+  "The text says 'Start at a 101 and climb — each course unlocks the
+   next'. But I see no locks."
+  "'The board confers nothing — the walking is the credential' ... I don't
+   know what 'walking' a course means."
+  "This is the first, small tree — here to be poked at, so tell me what's
+   missing" reads "like a developer note left in the app."
+
+Every one of those was a real defect. Each is addressed below or named as
+still open.
+
+
+----------------------------------------------------------------
+2 · THE SHAPE — data/course-tree.js (commit 244280d)
+----------------------------------------------------------------
+
+A fixed table, like RANKS and PLACES: a trunk of three (Start here,
+Learning to learn, Standing on your own), six fields with their forks,
+and "Your own" for anything unplaced. ★ IT EXISTS BEFORE THE COURSES DO.
+A bare branch is drawn as a bud — "Nothing written here yet — not hidden,
+not earned, simply not written", the sentence the empty mission rungs
+already carry.
+
+A course names its place with one frontmatter line, `branch:`, carried
+through parseCourse, the Board's record and back out to Markdown. An id
+the tree does not know is KEPT, not cleaned away: the next machine's tree
+may know it, and placeOf() hangs it on "Your own" here. `track:` is left
+exactly as it was — the author's label, not a position on a shared map.
+
+★ NOTHING IS LOCKED, and the rule is older than the tree: the gate is on
+the claim, never on the learning (COURSE-PROGRESSION-PLAN, settled
+2026-08-02). Talent trees lock their nodes; this one never does. Three
+states — could walk / walking / walked — pinned by name in npm test,
+because a fourth would be a change to the rule, not to the tree.
+
+13 sabotage cases, 13 caught. The first version of the no-lock scrape
+tripped on the notice's own sentence, "Nothing here is locked" — strings
+are stripped now, and the notice is required to say it by a separate
+check.
+
+
+----------------------------------------------------------------
+3 · THE DRAWING, AND THE BOARD OPENING ON IT (commit b8b60bb)
+----------------------------------------------------------------
+
+ui/course-tree.js: a crown laid out from the table (leaves take slots, a
+parent sits over its children), SVG for the wood and HTML for the buttons
+so text stays text; a trunk of three plaques in ordinary flow, because
+positioning variable-height plaques absolutely is how a long title
+overlaps the next one; and the eight folds as roots — derived from the
+Keep's stones, and showing no state, like the fold rail.
+
+★ ONE SKELETON, TWO TREES:
+  🌳 Your tree    only what you walked or are walking; every other branch
+                  drawn faintly, so the shape is never hidden from you
+  🌍 The commons  every course that has reached you — the starters and any
+                  course packet — and a bud on every bare branch
+  ☰ The list      the traditional board, unchanged behind them
+
+A fresh save opens on the commons (its own tree is a trunk and nothing
+else); a save with anything pinned opens on yours.
+
+⚠ THE SKELETON STANDS FOR ALL OF IT; THE FRUIT IS ONLY WHAT IS REAL. The
+steward's "all of humanity's gifts" is the fields. What hangs on them is
+what has actually come your way — the collective tree in lesson-tree.js
+said it first, "never 'everything', because there is no everything", and
+it is kept. With no sharing server, the commons is honestly this machine's
+share of it until packets move between people. Zero have.
+
+⚠ FOUND WHILE WIRING IT: A PUBLISHED COURSE PACKET CARRIES ONLY TITLES.
+publishFrom('course') writes the title, the why and the module TITLES —
+no bodies, no intention, no standard, and (until today) no branch. So a
+full course handed on arrives as a checklist. `branch` travels now and
+taking a packet keeps it; the lost bodies are a separate and bigger fix,
+named rather than folded in. It has never bitten, because no packet has
+ever moved.
+
+Looking caught, in order: the ○ for a bud and a could-walk course were the
+same glyph; the Science limb ran through the Mathematics label; the crown
+leaned off the left edge because Science was first in the table (the
+table order IS the drawing — Science is in the middle now, with
+Mathematics beside it); "put branch: … in its frontmatter" was author
+jargon on a player's screen; and at 400px the tree opened on its left
+edge. ⚠ That last one survived the first fix: centring ran while the
+overlay was still hidden, when the wrapper has no width. It waits a frame
+now.
+
+The unimported-identifier scanner flagged `w` — a `const` inside an arrow
+body it does not model. A false positive, and the fix was to write the
+code plainly rather than teach the scanner an exception.
+
+13 sabotage cases, 13 caught. New live suite test/live/course-tree.mjs —
+broken on purpose by making a starter press pin directly, which it caught
+three ways. The three suites that test the list (receive-course,
+course-room, module-checklist) press "☰ The list" first now, the press a
+person makes.
+
+⚠ receive-course.mjs FAILS SIX CHECKS on this commit AND ON THE ONE BEFORE
+IT (built and run to be sure): one module open not all, bold labels, the
+starter cards in the Receive panel, and the pin chain after them. Not this
+change. Left for its own fix, and recorded here so nobody reads it as the
+tree's.
+
+
+----------------------------------------------------------------
+4 · ONE DOOR PER ROOM (commit abbc0cb)
+----------------------------------------------------------------
+
+"Lesson plans" and "The Course Board" were hand-listed in Your day before
+PLACES existed; The Study derives both. Gone. The Board is 🌳, the
+Learning Tree 🛠, the walk 🚶, and 🧭 stays with Paths.
+
+The Learning Tree said "each course unlocks the next" — false since
+2026-08-02, when every lesson began to open. It says what is true now
+(every lesson opens; only the tick waits), drops the developer's note, and
+its tabs stop calling themselves "Your tree", which is the Board's word.
+
+★ THE NEW GUARD FOUND THREE MORE ON ITS FIRST RUN: Your Notes, Steward
+Review and The Lab are each on the menu twice. The Lab's Your-day copy
+carries a live "· N waiting" the derived one lacks. They are in a STATED
+list in npm test for the steward to decide, not cut inside a change about
+courses — and the list fails if an entry stops being true.
+
+
+----------------------------------------------------------------
+5 · THE SECOND BLIND LOOK
+----------------------------------------------------------------
+
+Seven screenshots, the same neutral brief as the first, told only that
+screens 1-4 were somebody new and 5-7 the same person later.
+
+★ IT READ THE STRUCTURE UNPROMPTED, which the first could not do at all:
+
+  "Roots: the eight 'Right …' folds ('none of them is ever finished').
+   Trunk, which 'everybody needs': Start here → Learning to learn →
+   Standing on your own, reading bottom to top. Six fields, which fork
+   into sub-fields. Electricity sits above Physics. Three views of it:
+   'Your tree' (what you've walked), 'The commons' (everything), 'The
+   list' (what you've pinned)."
+
+And it read the progress correctly off the pictures alone: Right
+Livelihood finished, Junior EE one module in and lighting Science →
+Physics → Electricity, the Theoretical Minimum pinned and untouched.
+
+What it could NOT read, all fixed in 47cb416:
+  · "Start here" is the third box down — "the tree grows upward from the
+    roots, but people read downward." The plaque now says "new here?
+    begin at the root".
+  · "1" on Science, Physics and Electricity: "I can't tell whether that
+    is one course counted three times." The number sits only where a
+    course hangs now.
+  · the dashed circle meant a bud on one tab and faint on the other
+  · "Yours" beside the title on the commons tab
+  · "walking" on a course at 0 of 6 → "walking, on module 1 of 6"
+  · "For authors: a course grows here when its file says branch:
+    arts.music" — author jargon, gone from the player's screen
+  · "Right Concentration" wrapped alone; the selected ring crowded its
+    label
+
+What it found that is NOT the tree, recorded rather than fixed:
+  · ★ "Coding contradicts itself. The Coding branch on the Course Board is
+    a dashed bud, yet the Learning Tree has 'Coding 101'." Same for
+    Electronics 101-301 beside Junior EE. This is the named next step —
+    one tree, not a tree and a room — and the signpost now says so.
+  · Your Notes and The Lab on the menu twice (the stated three).
+  · Today / Today's Tasks / Still Open; five different "boards"; Paths,
+    the Academy, the Learning Desk — still not tellable apart.
+  · The Learning Tree shows developer text to a newcomer:
+    "plans/UNIVERSAL-REMOTE-PROJECT.md", "six steps in this codebase".
+  · the list's descriptions end in "…" with no way to expand them
+  · the HUD's two zeros, the section headers and the faint nodes are
+    all hard to read; small grey monospace on brown throughout
+  · the menu's hint says "E interacts and fishes", the bar says
+    "E interact · M meditate"
+  · a badge for opening the menu, sitting on the menu's own title
+
+
+----------------------------------------------------------------
+NEXT
+----------------------------------------------------------------
+
+  · the steward walks the tree, and edits data/course-tree.js — the one
+    file meant for his hand. A first shape, not a settled one.
+  · the Learning Tree's Coding / Electronics / Security onto their
+    branches, so there is one tree and not a tree and a room
+  · the Primer and the Threshold written to the format, onto the trunk
+    (Standing on your own), originals kept
+  · The Day and Sebastian, as asked on the 26th: a picked-up course is the
+    quest; the idle offer is the Primer; a capped day block
+  · a course packet that carries the course, not its titles
+  · receive-course.mjs's six older failures
+  · the three stated menu duplicates
