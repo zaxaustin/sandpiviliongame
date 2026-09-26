@@ -803,6 +803,11 @@ body.touchmode .touch { display:block; }
 .treeNode.st-walking .orb { border-color:var(--gold); background:radial-gradient(circle at 50% 50%, #5a4020 0 58%, var(--surface) 60%); box-shadow:0 0 12px rgba(224,164,60,.45); }
 .treeNode.st-walked .orb { border-color:var(--gold-bright); background:#7a5820; box-shadow:0 0 14px rgba(255,217,138,.5); }
 .treeNode.sel .orb { outline:3px solid var(--gold-bright); outline-offset:3px; }
+.treeNode.sel .lbl { margin-top:10px; }
+.treePlaque.entry { border-color:var(--gold); box-shadow:0 0 0 1px var(--gold-deep), 0 3px 0 rgba(0,0,0,.35); }
+.beginHere { display:inline-block; margin-left:6px; font-size:10.5px; font-weight:normal; color:var(--parchment);
+  background:var(--gold); border-radius:8px; padding:1px 7px; vertical-align:1px; }
+.faintDot { display:inline-block; width:10px; height:10px; border:1px solid var(--edge); border-radius:50%; opacity:.6; vertical-align:-1px; }
 .treeNode.st-could .lbl, .treeNode.st-walking .lbl, .treeNode.st-walked .lbl { color:var(--ink); font-weight:bold; }
 
 .treeBody { display:grid; grid-template-columns:270px 340px 270px; column-gap:20px; align-items:start; }
@@ -830,8 +835,7 @@ div.plaqueHead { cursor:default; }
 .fruitCol .treeFruit { display:grid; grid-template-columns:16px 1fr; column-gap:4px; border-radius:var(--r-sm); padding:6px 10px; }
 .fruitCol .treeFruit .st { grid-column:2; padding-left:0; }
 .budDot { display:inline-block; width:10px; height:10px; border:1px dashed var(--muted); border-radius:50%; vertical-align:-1px; }
-.authorNote { margin-top:6px; opacity:.7; font-size:11px !important; }
-.authorNote code { font-size:10.5px; }
+
 .treeFruit.st-walked { border-color:var(--gold); }
 .treeFruit.st-extra { border-style:dashed; }
 .legend div { margin-top:5px; color:var(--ink-soft); font-size:12px; }
@@ -840,7 +844,9 @@ div.plaqueHead { cursor:default; }
 .treeGround { height:3px; margin:0 24px; border-radius:2px; background:linear-gradient(90deg, transparent, #6b5638 12%, #6b5638 88%, transparent); }
 .treeRoots { text-align:center; padding-top:8px; }
 .rootsCap { color:var(--muted); font-size:11.5px; }
-.rootRow { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:8px; }
+/* Two rows of four, not seven and one: "Right Concentration" wrapped
+   alone onto a line of its own (seen 2026-09-26). */
+.rootRow { display:grid; grid-template-columns:repeat(4, minmax(0, 170px)); justify-content:center; gap:6px; margin-top:8px; }
 .treeRoot { font-family:inherit; font-size:11.5px; color:var(--muted-light); background:none; cursor:pointer;
   border:1px solid var(--edge); border-top:3px solid #4a3826; border-radius:0 0 10px 10px; padding:5px 10px; }
 .treeRoot:hover { color:var(--gold-bright); border-color:var(--gold); }

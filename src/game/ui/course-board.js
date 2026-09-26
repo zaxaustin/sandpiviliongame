@@ -288,6 +288,13 @@ function placeOfCourse(c){
   return placeOf(sc?starterLesson(sc):c);
 }
 const stateOfCourse = c => courseState({ pinned:true, steps:c.steps });
+/* Where you are on a course you are walking — the module, not a score.
+   "walking" alone read oddly on a course at 0 of 6 (second blind look). */
+function whereIn(c){
+  if(stateOfCourse(c)!=='walking') return '';
+  const steps=c.steps||[]; const i=steps.findIndex(s=>!s.done);
+  return i<0 ? '' : `on ${courseStanding(c).full?'module':'step'} ${i+1} of ${steps.length}`;
+}
 /* YOUR TREE: what you are walking, or have walked. An archived course stays
    on it if you walked it: the archive is where finished paths collect, and a
    finished one is exactly what your tree is for. */
@@ -295,7 +302,7 @@ export function myTreeFruit(){
   return data.courses
     .filter(c=>!c.archived || stateOfCourse(c)==='walked')
     .map(c=>({ place:placeOfCourse(c), title:c.title, state:stateOfCourse(c), go:`openCourse(${Number(c.id)})`,
-               from: courseStanding(c).full ? '' : 'your checklist' }));
+               where:whereIn(c), from: courseStanding(c).full ? '' : 'your checklist' }));
 }
 /* THE COMMONS: every course that has reached this machine — what the Pavilion
    ships and every course packet received or handed on. One entry per title.
@@ -304,18 +311,19 @@ export function myTreeFruit(){
 export function commonsTreeFruit(){
   const pinned={}; for(const c of data.courses) pinned[titleKey(c.title)]=c;
   const st = t => pinned[titleKey(t)] ? stateOfCourse(pinned[titleKey(t)]) : 'could';
+  const at = t => pinned[titleKey(t)] ? whereIn(pinned[titleKey(t)]) : '';
   const seen=new Set(); const out=[];
   for(const sc of STARTER_COURSES){
     const L=starterLesson(sc); if(!L) continue;
     seen.add(titleKey(L.title));
-    out.push({ place:placeOf(L), title:L.title, state:st(L.title), go:`previewStarter('${sc.id}')`,
+    out.push({ place:placeOf(L), title:L.title, state:st(L.title), where:at(L.title), go:`previewStarter('${sc.id}')`,
                from:'ships with the Pavilion' });
   }
   const g=data.commons||{};
   for(const p of [...COMMONS_PACKETS, ...(g.received||[]), ...(g.published||[])]){
     if(!p || p.kind!=='course' || seen.has(titleKey(p.title))) continue;
     seen.add(titleKey(p.title));
-    out.push({ place:placeOf(p), title:p.title, state:st(p.title),
+    out.push({ place:placeOf(p), title:p.title, state:st(p.title), where:at(p.title),
                go:`openCommonsTable();openPacket('${String(p.id).replace(/[^\w-]/g,'')}')`,
                from:(g.published||[]).some(x=>x.id===p.id) ? 'you handed it on' : 'by '+(p.by||'unknown') });
   }
@@ -580,7 +588,7 @@ export function renderCourses(){
     el.classList.add('treeWide');
     el.innerHTML = `
       <button class="xbtn" onclick="closeUI()">Esc ✕</button>
-      <h2>The Course Board ${visBadge('private')}<button class="btn ghost" style="font-size:11px;padding:2px 8px;margin-left:6px" onclick="openCommonsTable()" title="Share one at the Commons Table, in the Cafe">🤝 share one</button></h2>
+      <h2>The Course Board ${tab==='mine'?visBadge('private'):''}<button class="btn ghost" style="font-size:11px;padding:2px 8px;margin-left:6px" onclick="openCommonsTable()" title="Share one at the Commons Table, in the Cafe">🤝 share one</button></h2>
       ${tabsHTML}
       <div class="meta" style="margin-top:6px">${esc(TREE_META[tab])}</div>
       ${renderCourseTree({ view:tab, fruit: tab==='mine' ? myTreeFruit() : commonsTreeFruit(),

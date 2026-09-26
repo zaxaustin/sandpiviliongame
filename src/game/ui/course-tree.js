@@ -102,9 +102,9 @@ const shortTitle = t => String(t || 'A course').split(/\s+[—–]\s+|:\s+/)[0].
 
 function fruitButton(f, compact) {
   return `<button class="treeFruit st-${f.state}" onclick="${esc(f.go)}"
-      title="${esc(f.title)} — ${esc(STATES[f.state].label)}${f.from ? ' · ' + esc(f.from) : ''}">
+      title="${esc(f.title)} — ${esc(STATES[f.state].label)}${f.where ? ', ' + esc(f.where) : ''}${f.from ? ' · ' + esc(f.from) : ''}">
     <span class="mk">${MARK[f.state]}</span><span class="tt">${esc(compact ? shortTitle(f.title) : f.title)}</span>
-    ${compact ? '' : `<span class="st">${esc(STATES[f.state].label)}${f.from ? ' · ' + esc(f.from) : ''}</span>`}
+    ${compact ? '' : `<span class="st">${esc(STATES[f.state].label)}${f.where ? ', ' + esc(f.where) : ''}${f.from ? ' · ' + esc(f.from) : ''}</span>`}
   </button>`;
 }
 function extraButton(x) {
@@ -115,7 +115,8 @@ function extraButton(x) {
 /* ================================================================
    renderCourseTree(opts)
      view      'mine' | 'commons'
-     fruit     [{ place, title, state, go, from? }] — `place` is a node id
+     fruit     [{ place, title, state, go, from?, where? }] — `place` is a node id;
+               `where` says which module a walking course is on
      extras    { nodeId: [{ icon, title, go, hint }] } — doors that are not
                courses (the walk), shown on the trunk in both trees
      folds     [{ id, name }] — the roots, derived from the Keep by the caller
@@ -145,6 +146,10 @@ export function renderCourseTree(opts) {
   };
   TOP_BRANCHES.forEach(drawLimb);
 
+  /* The number on an orb counts the courses that hang ON it. The fields
+     below light up through their limbs and carry no number: the second
+     blind look (2026-09-26) could not tell "1" on Science, Physics and
+     Electricity from three courses. */
   const nodeBtn = b => {
     const p = pos[b.id];
     const here = under(b.id);
@@ -156,7 +161,7 @@ export function renderCourseTree(opts) {
       : (mine ? `${b.label}: nothing of yours here yet` : `${b.label}: ${BUD_NOTE}`);
     return `<button class="${cls}" data-node="${esc(b.id)}" style="left:${(p.x - 44).toFixed(1)}px;top:${p.y - 22}px"
         onclick="selectTreeNode('${jsq(b.id)}')" title="${esc(tip)}">
-      <span class="orb">${b.icon}${here.length ? `<span class="n">${here.length}</span>` : ''}</span>
+      <span class="orb">${b.icon}${on(b.id).length ? `<span class="n">${on(b.id).length}</span>` : ''}</span>
       <span class="lbl">${esc(b.label)}</span>
     </button>`;
   };
@@ -171,8 +176,11 @@ export function renderCourseTree(opts) {
   const plaque = t => {
     const here = on(t.id);
     const xs = extras[t.id] || [];
-    return `<div class="treePlaque ${sel === t.id ? 'sel' : ''}" data-node="${esc(t.id)}">
-      <button class="plaqueHead" onclick="selectTreeNode('${jsq(t.id)}')">${t.icon} ${esc(t.label)}</button>
+    /* The trunk is read downward and grows upward, so the first plaque a
+       person needs is the last one they reach. It says so. */
+    const entry = t.id === TRUNK[0].id;
+    return `<div class="treePlaque ${entry ? 'entry' : ''} ${sel === t.id ? 'sel' : ''}" data-node="${esc(t.id)}">
+      <button class="plaqueHead" onclick="selectTreeNode('${jsq(t.id)}')">${t.icon} ${esc(t.label)}${entry ? ' <span class="beginHere">new here? begin at the root</span>' : ''}</button>
       <div class="s">${esc(t.blurb)}</div>
       <div class="fruitRow">
         ${xs.map(extraButton).join('')}
@@ -217,7 +225,7 @@ function legendCard(mine, n) {
   return `<div class="plaqueHead">How to read it</div>
     <div class="legend">
       ${Object.keys(STATES).map(k => `<div><span class="mk st-${k}">${MARK[k]}</span> <b>${esc(STATES[k].label)}</b> — ${esc(STATES[k].note)}</div>`).join('')}
-      <div><span class="mk"><span class="budDot"></span></span> <b>${mine ? 'faint' : 'a bud'}</b> — ${mine ? 'a branch you have not walked yet' : 'nobody has written for it yet'}</div>
+      <div><span class="mk"><span class="${mine ? 'faintDot' : 'budDot'}"></span></span> <b>${mine ? 'faint' : 'a bud'}</b> — ${mine ? 'a branch you have not walked yet' : 'nobody has written for it yet'}</div>
     </div>
     <div class="s" style="margin-top:10px">${mine && !n
       ? 'Nothing of yours on it yet. Your tree grows where you walk — <button class="btn ghost mini" onclick="setCourseTab(\'commons\')">🌍 see the commons</button>'
@@ -238,7 +246,6 @@ function detailCard(id, h) {
         ? `<button class="btn ghost mini" onclick="setCourseTab('commons');selectTreeNode('${jsq(id)}')">🌍 What the commons has here</button>`
         : ''}`}
     ${n.id === OWN.id ? '' : `<div class="s" style="margin-top:10px">${here.length ? 'Know this well enough to teach it?' : 'Know this well enough to teach it? Be the first.'}
-      <div><button class="btn ghost mini" onclick="openReceiveCourse('draft')">✍ Write a course</button></div></div>
-      <div class="s authorNote">For authors: a course grows here when its file says <code>branch: ${esc(id)}</code>.</div>`}
+      <div><button class="btn ghost mini" onclick="openReceiveCourse('draft')">✍ Write a course</button></div></div>`}
     <div style="margin-top:8px"><button class="btn ghost mini" onclick="selectTreeNode('')">✕ close</button></div>`;
 }

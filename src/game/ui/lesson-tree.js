@@ -694,8 +694,9 @@ function renderLearningTree(){
     <div class="card" style="cursor:pointer;margin-top:12px;border-color:#c9a86a" onclick="openCourses()">
       <div class="t">🌳 The course tree is on the Course Board</div>
       <div class="s" style="margin-top:5px">Every course hangs there — the trunk everybody needs, the
-        fields that branch from it, <b>your own tree</b> and <b>the commons</b>. These lessons sit at its
-        root, under "Start here". → open it</div>
+        fields that branch from it, <b>your own tree</b> and <b>the commons</b>. The setting-up lessons here are its first step,
+        under "Start here". Coding, Electronics and Security are still only in this room; moving them
+        onto their branches is next. → open it</div>
     </div>
     <div class="card" style="cursor:default;margin-top:10px;border-color:#8fb4d9">
       <div class="t">🔒 Your own private sandbox</div>

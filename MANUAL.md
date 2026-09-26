@@ -749,10 +749,37 @@ your own standing instructions, so you can watch them take effect.
       without that press.
     - **sparks** (notes brought over from books/research, each with a
       done-checkbox), **rhythm blocks**, and **past days**.
-- **The Course Board** — the long paths: multi-step courses you pin,
-  categorize (Practice / Study / Skill / Work / Health / Personal), search,
-  and archive when finished. Quill and the Computer can draft one from a
-  conversation; you always review before pinning.
+- **🌳 The Course Board** — the long paths. **It opens on a tree.** The
+  trunk is what everybody needs (*Start here*, *Learning to learn*,
+  *Standing on your own*), the branches are the fields you grow into —
+  Science, Mathematics, Technology, Letters, the arts, the hand — and they
+  fork further (Science → Physics → Electricity). The eight folds of the Path
+  are its roots; each opens its own ladder. Three tabs:
+    - **🌳 Your tree** — only what you have walked or are walking. The
+      branches you have not touched are still drawn, faintly, so you can always
+      see the shape of what is out there. It opens here once you have pinned
+      anything.
+    - **🌍 The commons** — every course that has reached you: the ones the
+      Pavilion ships and any course someone handed you as a packet. A bare
+      branch is drawn as a **bud** — *nothing written here yet*, not hidden and
+      not earned. It opens here on a fresh start. People grow this tree
+      together; your own grows only where you walk.
+    - **☰ The list** — the traditional board: every course you have pinned,
+      searchable, by category, with the archive.
+
+  Press any branch to see what hangs on it. A course from the commons opens
+  as a **preview** — nothing is pinned until you press *Pin it to the board*.
+  **Nothing on the tree is locked, and nothing is counted**: ○ could walk,
+  ◐ walking, ● walked, and that is all it says. A course that names no branch
+  — a checklist you pinned, say — hangs on **🌱 Your own**, never nowhere.
+  *(For authors: a course names its place with one line in its file,
+  `branch: science.physics.electricity`. The branches are listed in
+  `src/game/data/course-tree.js`.)*
+
+  You can still categorize (Practice / Study / Skill / Work / Health /
+  Personal), search, and archive when finished, on the list. Quill and the
+  Computer can draft a course from a conversation; you always review before
+  pinning.
     - **A module opens as a room, not a wall of text.** Whatever its author
       labelled — *what this module is for*, the teaching itself, *go through
       this first*, the practice, the reflection, what you end up holding — each
@@ -816,10 +843,13 @@ your own standing instructions, so you can watch them take effect.
     - Your **simple checklists are untouched** and clearly labelled *personal
       tracking* — a list you keep for yourself is a fine thing to keep, and it
       is not being compared to anything.
-- **🌳 Lesson plans (the Learning Tree)** — the Pavilion's own guided
-  curriculum: start at a 101 and climb a tree of prerequisites (Getting
-  Started, and more as it grows). Open it fast from the **pause menu** (🌳
-  Lesson plans), or from the Course Board's Learning Tree link. To add your own
+- **🛠 The Learning Tree** — the Pavilion's own guided lessons: setting up
+  (Getting Started), then Coding, Electronics and Security, each lesson
+  marked with what it *comes after*. Every lesson opens; only the tick waits
+  for the one before it. Open it from the **pause menu** (The Study → 🛠 The
+  Learning Tree), or from the Course Board's trunk (*Start here → Setting
+  up*). Moving these lessons onto the Course Board's tree is the next step;
+  for now they live only in this room. To add your own
   path alongside it, have **Sebastian, Quill, or the Computer draft a course**
   from a conversation and pin it to the Course Board — you review it first.
     - **Take a lesson with you.** Open any lesson and use **📓 Save to my Notes**
@@ -1302,11 +1332,12 @@ notes, a real course — and the fact that someone else can hold it.
   shipped** undoes any of them. **⤓ Export my corrections** writes them out as a
   file.
 
-**Write your own lessons.** The Learning Tree (Course Board → 🌳) ships with a
+**Write your own lessons.** The Learning Tree (🛠, in The Study) ships with a
 few, and **✎ Write a lesson** adds yours beside them — a title, what it's for,
 the steps one per line, and, if you like, **prerequisites**: tick a lesson that
-must be finished first and yours stays locked until it is. That's a real
-progression — a 101 that opens a 201 — which is the thing you need if you're
+comes first and yours shows *comes after* it. Nothing is ever withheld — anyone
+can open and read it — but its tick waits until the one before is done. That's a real
+progression — a 101 that leads to a 201 — which is the thing you need if you're
 teaching someone else and not just yourself. The Tutor studies your lessons
 exactly as it studies the built-in ones.
 
