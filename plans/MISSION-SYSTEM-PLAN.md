@@ -1,5 +1,11 @@
 # Mission System Plan — The Sand Pavilion
 
+> **BUILT (core), 2026-09-04** — `data/missions.js` (F→S, four seed missions,
+> the gate on the CLAIM), `ui/missions.js`, the Mission Board in the Keep. Kept
+> in `plans/` rather than `done/` because it is still the reference for what the
+> ranks MEAN — three `npm test` guards cite it. Thin: content for E–S.
+> *(Status line added in the 2026-09-26 sweep — see [`INDEX.md`](INDEX.md).)*
+
 **Status:** Draft for implementation
 **Date:** 2026-08-07 (ranks ordered easiest → hardest: F → E → D → C → B → A → S)
 **Author:** the steward

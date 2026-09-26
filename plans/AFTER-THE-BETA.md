@@ -1,5 +1,9 @@
 # After the beta — the testing to do now, and the work waiting behind it
 
+> **Partly overtaken.** Missions, which this lists as unbuilt, were built
+> 2026-09-04. The person-owned half — a tester walking it cold, a clean install,
+> the Mac, auto-update, sign-in — is still open. *(Status line added in the 2026-09-26 sweep — see [`INDEX.md`](INDEX.md).)*
+
 **Written 2026-08-13, the day `0.1.0-beta.6` was cut**, at the steward's
 instruction: *"let's make sure that we are prepared to handle the work that we
 need to do after this beta as well as the testing we need to do now."*

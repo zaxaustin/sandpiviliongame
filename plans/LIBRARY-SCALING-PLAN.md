@@ -1,5 +1,11 @@
 # Library Scaling Plan
 
+> **SUPERSEDED.** Its Supabase catalogue is gone (deleted 2026-08-02). The
+> storage picture now lives in `done/EMBEDDED-BACKEND-PLAN.md` and
+> `SELF-HOSTED-STACK-PLAN.md`, and CLAUDE.md's "The database, and what it may
+> gate". Kept for the history other docs link to.
+> *(Status line added in the 2026-09-26 sweep — see [`INDEX.md`](INDEX.md).)*
+
 > **STATUS (2026-07-11) — the storage picture now has three honest layers,
 > reconciled here so they stop reading as contradictions:**
 > 1. **Certified library, dev machine (today):** catalog → Supabase, full

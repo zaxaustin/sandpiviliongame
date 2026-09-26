@@ -12,9 +12,9 @@ run. This one derives its order from a table `npm test` already checks.
 
 | | |
 |---|---|
-| `overlays.js` | **14,555 lines** (was 15,834 when this table was written; the Course Board came out 2026-09-04) |
+| `overlays.js` | **14,679 lines** on 2026-09-26 (14,555 on 09-04; 15,834 when this table was written) |
 | of which | **74% code** · 22% comment · ~2,000 lines carrying HTML markup |
-| already out | `ui/course-board.js` **1,446** · `ui/residents.js` **1,238** · `ui/learning-desk.js` **1,217** · `ui/lesson-tree.js` **1,063** · `ui/study-table.js` **747** · `ui/daily-tasks.js` **334** · `ui/dom.js` **27** |
+| already out | `ui/course-board.js` **1,446** · `ui/residents.js` **1,238** · `ui/learning-desk.js` **1,217** · `ui/lesson-tree.js` **1,063** · `ui/study-table.js` **747** · `ui/daily-tasks.js` **334** · `ui/dom.js` **27** · and born outside: `ui/missions.js`, `ui/course-tree.js` **244** (2026-09-26) |
 
 **What the Course Board cut taught, 2026-09-04 — read this before the next
 one.** The move itself was clean: 1,420 contiguous lines, one `initCourseBoard()`

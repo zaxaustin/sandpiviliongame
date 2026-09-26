@@ -1,7 +1,10 @@
 # Rich Course Import & Authoring Pathway
 ## From Thin Task List to High-Standard Living Courses
 
-**Status:** Phase A in progress 2026-08-14
+**Status:** Phases A, B, B¼ and B½ BUILT (the receiver, module rooms,
+requirements, intention and baseline) — the checkboxes below were never ticked.
+Not built: C, and D — ⚠ a published course packet still carries **titles
+only**. *(Status line added in the 2026-09-26 sweep — see [`INDEX.md`](INDEX.md).)*
 **Date:** 2026-08-13
 **Author:** Steward + Grok
 **Depends on / Extends:**

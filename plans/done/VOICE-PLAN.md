@@ -1,5 +1,9 @@
 # Better voices — open-source TTS, and whether it's worth it
 
+> **BUILT — Kokoro ships.** `src/game/tts-kokoro.js` + `electron/kokoro.cjs`,
+> on the CPU in the main process; the system voices stay as the fallback.
+> *(Status line added in the 2026-09-26 sweep — see [`../INDEX.md`](../INDEX.md).)*
+
 Written **2026-07-27**, asked directly: *"the text to speech is good — are there
 any open source models of voice we can add?"*
 

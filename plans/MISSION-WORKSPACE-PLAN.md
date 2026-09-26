@@ -1,5 +1,9 @@
 # Mission Workspace Plan — "GitHub for Quests & Research"
 
+> **PARTIAL.** Build steps 1–4 are in `ui/missions.js`. Not built: hosting public
+> work, bequest hooks, reuse for Science papers, export as a packet.
+> *(Status line added in the 2026-09-26 sweep — see [`INDEX.md`](INDEX.md).)*
+
 **Status:** Draft for implementation
 **Date:** 2026-08-07
 **Author:** the steward

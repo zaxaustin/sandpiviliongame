@@ -1,7 +1,9 @@
 # Course authoring — drafting outside, walking inside
 
-**Status: step 1 BUILT 2026-08-10. The protocol and the drop-a-file path are
-written down here and not started.**
+**Status: steps 1–3 BUILT** (step 1 2026-08-10; `PROTOCOL_STEPS` shown to the
+person and the `.course.md` drop opening the receiver since). **Step 4 — one
+course shape for the Board and the Learning Tree — is open**, and is now the
+"one tree, not a tree and a room" step of the 2026-09-26 course tree. *(Status line added in the 2026-09-26 sweep — see [`INDEX.md`](INDEX.md).)*
 
 Filed in the repo because the version this came from was not. The steward and
 Grok wrote `COURSE-AUTHORING-EXTERNAL-DRAFT-AND-IMPORT-PLAN.md` in an artifact

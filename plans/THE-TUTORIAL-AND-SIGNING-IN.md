@@ -1,6 +1,8 @@
 # The tutorial, the backpack's ceiling, and signing in
 
-**Status:** Design, agreed 2026-08-07. Not built — queued behind "notes solid".
+**Status:** Design, agreed 2026-08-07. **§1 (the backpack's ceiling) and §2
+(the tutorial) BUILT** — the walk shipped 2026-08-09. **§3, signing in, is not**:
+`currentUser()` is still "user 1". *(Status line added in the 2026-09-26 sweep — see [`INDEX.md`](INDEX.md).)*
 **Sits with:** `plans/done/THE-BACKPACK-AND-THE-TUTORIAL.md` (the carry model)
 
 Three decisions from the steward, written down while they are exact. Two of

@@ -53,7 +53,7 @@ in `roles.js`.
 reminder pings, the due badge, Still Open, task migration across days, The Log,
 and **Paths** (ideas you pick up and walk — deliberately no due dates).
 
-**The Writing Desk is the editor pane** (2026-08-03, `plans/WRITING-DESK-PLAN.md`
+**The Writing Desk is the editor pane** (2026-08-03, `plans/done/WRITING-DESK-PLAN.md`
 steps 1–4). Four things sit on one surface: **the pocketed book** you walked
 over with (`state.pocketSlug` + `data.readingPos` → `deskBook()`; the old
 `state.readerPocket` was retired 2026-08-07 and the page it held is now saved),
@@ -2387,7 +2387,7 @@ is ABSENT without it, never DEGRADED*, because two code paths means the one
 you test is not the one that runs.
 
 **The Writing Desk was rebuilt on 2026-08-03 (fifth session)** — all four
-steps of `plans/WRITING-DESK-PLAN.md`. It was a day planner with one AI panel
+steps of `plans/done/WRITING-DESK-PLAN.md`. It was a day planner with one AI panel
 hardcoded to the Steward while your notes, your book and a drafting lesson
 lived in three other rooms. It now carries the pocketed book (write a note on
 it without leaving), a resident picker derived from `roles.js` with one thread

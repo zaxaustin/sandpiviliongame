@@ -1,5 +1,9 @@
 # The Web Vessel — the Pavilion as a ship you sail through the internet
 
+> **SUPERSEDED** by [`CAPTURE-PATHWAYS-PLAN.md`](CAPTURE-PATHWAYS-PLAN.md), as
+> the note below already said in part.
+> *(Status line added in the 2026-09-26 sweep — see [`INDEX.md`](INDEX.md).)*
+
 > **Superseded in part, 2026-07-28.** The goal below is right; the architecture
 > is sharper in [`CAPTURE-PATHWAYS-PLAN.md`](CAPTURE-PATHWAYS-PLAN.md), which
 > settles the key question this plan left open — *extraction is deterministic
