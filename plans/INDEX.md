@@ -65,7 +65,7 @@ sweep.
 | INDEPENDENT-COURSE-GRADUATION | partial | `readyChecks`, stage 5, `missionGate` · the "walk one with your notes" route | SELF·RET |
 | LIBRARY-GROWTH | partial | licensed source connectors · the Caravan works; Supabase step dead; Wikisource etc. open | LIB |
 | LIBRARY-SCALING | superseded | by `done/EMBEDDED-BACKEND` and SELF-HOSTED-STACK | INFRA |
-| LIVING-TREE-AND-DISCUSSION | partial | your tree and the commons tree built 09-26 · a contribution rule, a place to talk | COM |
+| LIVING-TREE-AND-DISCUSSION | partial | your tree and the commons tree built 09-26, **painted and growing from your work 09-29** (the Greenhouse opened) · a contribution rule, a place to talk | COM·RET |
 | LIVING-VILLAGE | not started | memory that matures, a visible village | AI |
 | MAKING-AND-THE-OPEN-HARDWARE-COMMONS | partial | Lab, Bench, datasheets · town square, marketplace | SELF·COM |
 | MISSION-SYSTEM | built (core) | F→S ranks, the gate on the claim · kept as the ranks' reference; E–S content thin | RET |

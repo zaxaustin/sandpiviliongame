@@ -1,0 +1,210 @@
+================================================================
+DEV LOG — 2026-09-26 → 2026-09-29
+A living tree: your growth, painted — and a place to come back to
+================================================================
+
+Continues archive/dev-log-2026-09-26.txt, the day the course tree went
+in. Interrupted once by a session limit and picked back up on the 29th;
+nothing was lost between them. Everything is local commits on main,
+unpushed (GitHub 2FA).
+
+
+----------------------------------------------------------------
+0 · WHAT HE SAID
+----------------------------------------------------------------
+
+  "Very good, this was a big improvement. I still don't see any real
+   visuals of an actual tree. It is cleaned up a lot and I really
+   appreciate that. My real problem is being able to retain people and
+   also have a good workflow and a good momentum. What I feel like is
+   really missing is that vibe of self-sustainability, being able to
+   accumulate knowledge for humanity and society, and other motivating
+   factors that would get people to work on this. What do you think,
+   what should we work on next, and where do we stand with all the plans
+   that we have?"
+
+Two read-only surveys ran first, one over all 68 open plans and one over
+what brings a person back and what flows between people. They agreed:
+
+  THE PAVILION IS GOOD AT "WHAT DO I DO TODAY" AND NOTHING SHOWS GROWTH
+  AS GROWTH. Nothing greets you when you come back — the one signal on
+  arrival said "‼ overdue". The Records Hall is a flat list. The
+  Greenhouse has said "something that visibly grows over real calendar
+  time... Not open yet" since July. And nothing ever travels back to
+  someone who shares: a course packet carries titles only, and no packet
+  has ever moved between two people.
+
+Offered four slices; he chose the living tree.
+
+
+----------------------------------------------------------------
+1 · WHERE THE PLANS STAND (550bf3a)
+----------------------------------------------------------------
+
+plans/INDEX.md: every open plan, one line — status, what is left, what
+it serves. ~32 partial, ~12 not started, ~19 reference, 2 superseded.
+VOICE-PLAN and the 2026-08-03 WRITING-DESK-PLAN moved to done/ (the July
+plan of the same name renamed by date first, so neither link broke).
+Seven headers that said less than the code now say what is built.
+
+The five that matter most for people coming back and contributing are
+at the foot of that file. The short version: a day and a far end exist,
+and almost nothing in between — the quest surface, the sit, a welcome
+armful of books, a commons that actually moves.
+
+
+----------------------------------------------------------------
+2 · WHAT GREW, AND WHEN — data/growth.js (0a819ae)
+----------------------------------------------------------------
+
+The tree grows FROM this, and it is derived on every call — its backbone
+is gatherRecords(), the Pavilion's single walk of work done, plus the
+two things that index leaves out on purpose (notes, courses in
+progress). A leaf per book read, note written, day finished, module
+tried; a blossom per course walking, fruit per course walked, gold per
+thing handed on.
+
+★ A NOTE A MODEL DRAFTED GROWS NOTHING. isAiNote() is the one
+definition; rule 9 is the reason. Undated is skipped, never dated
+today. Packets other people made, and the Pavilion's own milestones, are
+not your growth. cameBack() answers yes or no and nothing else — a
+Pavilion that says HOW LONG you were gone is keeping a tally.
+
+Nine sabotage cases, nine caught; one of them by a crash (importing
+entities.js into a pure module blows up node), which is loud enough.
+
+
+----------------------------------------------------------------
+3 · A REAL TREE (da7b3a1)
+----------------------------------------------------------------
+
+ui/tree-canvas.js paints under the course tree's buttons: a quarter-size
+canvas scaled up in whole pixels, from the SAME palette as the Grounds
+(PAL and seasonPalette moved, unchanged, into palette.js — a tree in a
+panel that is a different green from the trees outside the window is a
+thing only looking catches).
+
+  trunk with bark · limbs thick where you grew, bare grey twigs where
+  not · foliage where your work is, a big crown over the trunk for the
+  work with no branch · blossom, fruit, gold · grass · roots down to the
+  eight folds, unmarked
+
+Leaves are placed by a hash of what they are, so the tree is the same
+each time. Hover names a leaf and its day; pressing opens it through the
+door growth.js gave it. No number is ever painted on it. The seasons
+follow the calendar and THE LEAVES DO NOT FALL IN WINTER.
+
+WHAT LOOKING CAUGHT, in order, and no guard could have:
+  · the first crown was a flat orange disc sitting ON the field labels —
+    moved up between the fields and the disciplines, made the tree's
+    real canopy, given a lit rim and leaf flecks
+  · the roots ran through the fold caption; the caption went under them
+  · the grass was a dashed line that read as a ruler
+  · on the commons every bud was painted UNDER its badge — invisible.
+    They sit above it now, where a person can see them
+  · the first "week of use" picture was autumn-orange, because September
+    is autumn in season.js — correct, and a live-suite check that
+    counted GREEN pixels failed for it. The check compares against the
+    bare tree now, which is true in every season
+
+The unimported-identifier scanner flagged two helpers (a const inside an
+arrow body, its known blind spot); they are plain functions instead.
+Six sabotage cases, six caught.
+
+
+----------------------------------------------------------------
+4 · THE GREENHOUSE OPENS; COMING BACK IS QUIET (74b8ed2)
+----------------------------------------------------------------
+
+The Greenhouse's promise is kept rather than a room built beside it: E
+there opens your tree, it is a place on the menu, the Unfinished Floor's
+sign says it is open, and its sapling in the world leafs out as you grow
+(three leaves, one more per doubling, seven at most, recomputed every
+few seconds rather than every frame).
+
+  🌱 on the HUD when something grew this week — no number; one press
+  ☀ Today after 3+ days away: "Welcome back. Your tree kept everything
+     you grew." — never how long
+  the HUD's "‼ overdue" → "past its date", ☀ Today's own words
+
+⚠ ONE GUARD WAS BORN HALF-DEAD. The check that the welcome line never
+counts days stopped reading at "Welcome back" — the sabotage wrote the
+day-count AFTER it and passed. Widened to the whole line; caught.
+
+Two strays found while looking: ☀ Today's "🌳 The tree" still opened the
+Learning Tree, and the Learning Desk's door to it still wore 🌳. 🌳 is
+your tree now; both fixed (822ba3c).
+
+New live suite test/live/living-tree.mjs, broken on purpose by hiding
+the pill: caught. Eight existing live suites green.
+
+
+----------------------------------------------------------------
+5 · THE THIRD BLIND LOOK
+----------------------------------------------------------------
+
+Six screenshots, told only that screen 1 was somebody new and 2-6 the
+same person weeks later.
+
+★ IT SAW THE TREE, AND IT SAW THE GROWTH, UNPROMPTED:
+
+  "It's a pixel-art tree... In screen 1 the whole tree is grey and
+   faint, like a ghost outline."
+  "Yes, growth is obvious at a glance: grey skeleton, then a lit branch
+   with leaves. The specific growth is readable: Science → Physics →
+   Electricity, one course done, one under way, 4 books."
+  "No points, levels or ranking anywhere. The tree reads as a picture,
+   not a score."
+  "Going from a faint skeleton to a leafy branch is quietly rewarding."
+  "The seasonal colour change feels alive rather than evaluative."
+
+That is the question the slice was built to answer, answered by someone
+who was told nothing.
+
+What it could NOT read, all fixed in 822ba3c:
+  · the big crown "sits over the faint Chemistry, Biology and
+    Mathematics, not over the lit Science/Physics limb. A newcomer would
+    probably guess they've done something in Chemistry" — it is labelled
+    now, beside itself: "the crown — what you read, wrote and finished"
+  · the "1" on Electricity "reads like a notification or count" — no
+    number on any orb now. Third time a number on this tree was misread;
+    the lesson is not to have one
+  · mine and the commons "look very alike... the same canopy on both
+    blurs 'mine' versus 'everyone's'" — the commons wears only the
+    fundamentals' fruit
+  · "Nothing of yours here yet." three times on a new tree, read as mild
+    pressure — "Room to grow here."
+  · the faint labels, "barely readable" — brighter
+  · "nothing on screen says" the Greenhouse is the tree — its label does
+
+What it found that is not the tree, recorded rather than fixed:
+  · ☀ Today: "written 32 days ago and not opened since... '32 days' can
+    feel like a neglect timer", and "A list of everything outstanding is
+    a guilt inventory" "names guilt while trying to avoid it. It reads a
+    bit preachy." Both fair. The first is the same tally-of-absence the
+    welcome line refuses; worth the same fix.
+  · "Draft a high-standard one" hints you will be judged; "Bring a
+    course in" and "Pin a simple checklist" do not say from where or to
+    where
+  · "Right Livelihood" is both a root and a course, "with no
+    explanation of the link"
+  · a small orange box clipped at the top-centre of every screen, and
+    the big "E" circle that does not say what it does
+  · the world's station labels are tiny; "THE LIFT" overlaps its door
+
+
+----------------------------------------------------------------
+NEXT
+----------------------------------------------------------------
+
+  · the steward looks at his own tree, on his own save
+  · A COMMONS THAT MOVES — a course packet that carries the course, a
+    thank-you receipt the giver can see, and ONE real hand-off to one of
+    the four people. The gold on the tree has almost nothing to be yet.
+  · the self-sufficiency path: the Primer and the Threshold on the trunk;
+    The Day and Sebastian's day block
+  · the welcome packet, and a visible quest path
+  · ☀ Today's "written 32 days ago" — the tally the welcome line refuses
+  · still open from the 26th: the Learning Tree onto the course tree,
+    receive-course.mjs's six older failures, the three stated menu
+    duplicates

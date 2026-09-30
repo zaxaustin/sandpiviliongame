@@ -206,7 +206,9 @@ data/seed.js → data/store.js → scenes.js → entities.js → ui/overlays.js 
   tree tabs and what hangs on them, the list, receive, the drafting prompts,
   the starter shelf, the module room and every verb), `ui/course-tree.js`
   (244 — **draws** the course tree and nothing else: no `data`, no `state`,
-  rendered in `npm test` with no DOM; its shape is `data/course-tree.js`), `ui/residents.js` (1,238 — `CHAT_AGENTS`, every
+  rendered in `npm test` with no DOM; its shape is `data/course-tree.js`),
+  `ui/tree-canvas.js` (**paints** the living tree under it in pixels, from
+  `palette.js` and `data/growth.js`; reads no `data` or `state` itself), `ui/residents.js` (1,238 — `CHAT_AGENTS`, every
   `systemPrompt()`, and `pathwayBlock()` with the whole grounding chain), `ui/learning-desk.js` (1,217), `ui/lesson-tree.js` (1,063), `ui/study-table.js` (747),
   `ui/daily-tasks.js` (334 — **born outside**, the shape to copy), `ui/dom.js`
   (27 — `esc`/`jsq`).
@@ -622,6 +624,48 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > 4. **The Day and Sebastian**, as asked on the 26th: a picked-up course is the
 >    quest, the idle offer is the Primer, a capped day block.
 > 5. A packet that carries the course; receive-course's six; the stated three.
+
+> ## 🌱 A LIVING TREE — YOUR GROWTH, PAINTED — 2026-09-26 → 09-29
+>
+> Full account in [`archive/dev-log-2026-09-29.txt`](archive/dev-log-2026-09-29.txt).
+> Local commits on `main`, **unpushed**. `npm test` green; `living-tree`,
+> `course-tree` and eight more live suites green.
+>
+> *"I still don't see any real visuals of an actual tree... My real problem is
+> being able to retain people... a good momentum... being able to accumulate
+> knowledge."* Two surveys agreed on why: **nothing showed growth as growth**,
+> and nothing greeted a person coming back.
+>
+> - **[`plans/INDEX.md`](plans/INDEX.md)** — every open plan, one line each.
+>   The answer to "where do we stand with the plans", in the repo.
+> - **`data/growth.js`** — what grew and when, derived on every call from
+>   `gatherRecords()` + your notes + your courses. **A note a model drafted
+>   grows nothing.** Undated is skipped. Nothing is subtracted for time away.
+> - **`ui/tree-canvas.js`** — a real pixel-art tree under the course tree's
+>   buttons, painted from **`palette.js`** (moved out of `render.js`, so the
+>   tree and the Grounds are the same greens). Limbs thick where you grew and
+>   bare twigs where not, leaves, blossom, fruit, gold, seasons — **the leaves
+>   never fall** — and **no number anywhere on it**. Press a leaf to open it.
+> - **The Greenhouse opens** — it is your tree, and its sapling in the world
+>   leafs out as you grow.
+> - **A quiet return:** 🌱 on the HUD when something grew this week; ☀ Today
+>   says *"Welcome back"* after three days away and never how long; the HUD's
+>   "‼ overdue" is "past its date".
+>
+> **★ The third blind look:** *"growth is obvious at a glance"*, *"reads as a
+> picture, not a score"*, *"quietly rewarding"*. What it could not read was
+> fixed on the tree.
+>
+> ### Next, in order
+> 1. **The steward looks at his own tree** on his own save.
+> 2. **A commons that moves** — a course packet that carries the course, a
+>    thank-you receipt the giver sees, and **one real hand-off**. The gold on
+>    the tree has almost nothing to be yet.
+> 3. **The self-sufficiency path** — the Primer and the Threshold on the trunk;
+>    The Day and Sebastian's day block.
+> 4. The welcome packet and a visible quest path.
+> 5. Still open: the Learning Tree onto the course tree; ☀ Today's
+>    "written 32 days ago"; receive-course.mjs's six; the stated menu three.
 
 > ## ✅ 0.1.0-beta.7.1 IS CUT AND VERIFIED — 2026-08-19
 >

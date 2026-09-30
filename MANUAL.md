@@ -755,10 +755,23 @@ your own standing instructions, so you can watch them take effect.
   Science, Mathematics, Technology, Letters, the arts, the hand — and they
   fork further (Science → Physics → Electricity). The eight folds of the Path
   are its roots; each opens its own ladder. Three tabs:
-    - **🌳 Your tree** — only what you have walked or are walking. The
-      branches you have not touched are still drawn, faintly, so you can always
-      see the shape of what is out there. It opens here once you have pinned
-      anything.
+    - **🌳 Your tree** — a real tree, painted in the Pavilion's own pixels,
+      that **grows from what you actually do here**. A book you read, a note
+      you write, a day's work finished and a module you try each grow a
+      **leaf** — on that course's branch if it belongs to one, in the crown over
+      the trunk if not. A course you are walking **blossoms**; one you walked
+      all the way bears **fruit**; something you handed on to somebody else
+      shows as **gold**. The branches you have not touched are bare twigs, so
+      you can always see the shape of what is out there. It opens here once
+      you have pinned anything.
+        - **Hover a leaf** to see what it is and the day it grew; **press it**
+          to open it.
+        - **It follows the real seasons** — the same greens as the trees on the
+          Grounds, autumn orange, snow in winter — and **the leaves never fall**.
+          Time away takes nothing off it.
+        - **There are no numbers on it**, no level and no score. It is a picture
+          of what you made, and nobody else's is compared to it.
+        - A note a model drafted grows nothing until it is yours.
     - **🌍 The commons** — every course that has reached you: the ones the
       Pavilion ships and any course someone handed you as a packet. A bare
       branch is drawn as a **bud** — *nothing written here yet*, not hidden and
@@ -766,6 +779,13 @@ your own standing instructions, so you can watch them take effect.
       together; your own grows only where you walk.
     - **☰ The list** — the traditional board: every course you have pinned,
       searchable, by category, with the archive.
+
+  **🌱 The Greenhouse** (the Workshop's Unfinished Floor, or the pause menu)
+  opens your tree too — its sapling in the world leafs out as you grow. When
+  something has grown this week a small **🌱** sits on the bar at the top; press
+  it to see your tree. Nothing pops up by itself. And if you have been away a
+  few days, **☀ Today** opens with *"Welcome back. Your tree kept everything you
+  grew."* — it never says how long you were gone.
 
   Press any branch to see what hangs on it. A course from the commons opens
   as a **preview** — nothing is pinned until you press *Pin it to the board*.
