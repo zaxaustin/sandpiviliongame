@@ -11,6 +11,7 @@ import { recommendModel, pullCommand, CLOUD_MODEL } from '../data/machine-advice
 import { preSortShelves, unsortedWorkOrder } from '../data/shelf-rules.js';
 import { theDayItems, theDayLine, forgottenNotes, FORGOTTEN_AFTER_DAYS, notesToday, notesTodayLine } from '../data/the-day.js';
 import { gatherRecords, recordSummary, RECORD_LOOK } from '../data/records.js';
+import { cameBack } from '../data/growth.js';
 import { backendTrouble } from '../data/backend-trouble.js';
 import { readingIn, readingLabel, lessonToMarkdown, lessonToHTML, lessonFileName } from '../data/lesson-doc.js';
 import { esc, jsq, mdLite, courseProse, checklistHTML, NOTE_SELECT_STYLE, atTitleScreen } from './dom.js';
@@ -76,14 +77,14 @@ import { initCourseBoard, openCourses, renderCourses, openCourse, openCourseModu
          newCourseForm, newCourseAIForm, createCourse, draftCourseWithAI,
          draftTrainingPlanFromChat, archiveCourse, toggleArchivedView,
          setCourseSearch, clearCourseSearch, setCourseCategory, setCourseCat, setCourseDue,
-         setCourseTab, selectTreeNode, previewStarter, linkModuleBook, courseToTasks, checklistFor,
+         setCourseTab, selectTreeNode, previewStarter, openGreenhouse, linkModuleBook, courseToTasks, checklistFor,
          openReceiveCourse, receiveStep, receiveCourseFile, previewReceivedCourse,
          confirmReceivedCourse, loadStarterCourse, findReadingForIdea, copyReadingPrompt,
          copyDraftingPrompt, showDraftingPrompt,
          saveCourseArtifact,
          COURSE_CAT_IDS, shelfMatches, syllabusOwned } from './course-board.js';
 /* main.js opens rooms through this file, never through the panel modules. */
-export { openCourses };
+export { openCourses, openGreenhouse };
 /* THE MISSION BOARD — its own module from the first line, the ui/daily-tasks.js
    shape. The rules and the four seeds are pure in data/missions.js; this file
    keeps only the import, one initMissions() call and the export block. */
@@ -7690,6 +7691,15 @@ function renderTheDay(){
     + '<h2>☀ Today</h2>'
     + '<div class="meta">What is actually waiting for you — worked out just now from what is already '
     + 'saved here. Nothing ran in the background, and no AI was involved.</div>'
+    /* ★ COMING BACK (2026-09-26). After three days or more with nothing done
+       here, one line — and it does not say how long, because a Pavilion that
+       counts your absence is keeping a tally of it. It says what is true: the
+       tree kept everything. The door is a press; nothing opened by itself. */
+    + (cameBack(data, todayKey())
+        ? '<div class="card" style="cursor:pointer;border-color:#7fa36b" onclick="openGreenhouse()">'
+          + '<div class="t">🌱 Welcome back.</div>'
+          + '<div class="s" style="margin-top:4px">Your tree kept everything you grew. → see it</div></div>'
+        : '')
     + items.map(function(it){
         var act = it.arg!==undefined
           ? it.fn+'(\''+esc(String(it.arg)).replace(/'/g,'')+'\')'
@@ -14557,7 +14567,7 @@ Object.assign(window, {
   notice,
   installKokoro, removeKokoro, setTTSEngine, setKokoroVoice, refreshKokoro, benchKokoro,
   copyDraftingPrompt, showDraftingPrompt, loadStarterCourse, openCourseStandard,
-  findReadingForIdea, copyReadingPrompt, setCourseTab, selectTreeNode, previewStarter, linkModuleBook,
+  findReadingForIdea, copyReadingPrompt, setCourseTab, selectTreeNode, previewStarter, openGreenhouse, linkModuleBook,
   toggleCourseIntro,
   newCourseAIForm, draftCourseWithAI, setCourseDue, setCourseCat, draftTrainingPlanFromChat,
   setCourseSearch, clearCourseSearch, setCourseCategory, toggleArchivedView, archiveCourse,

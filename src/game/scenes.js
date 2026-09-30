@@ -508,7 +508,7 @@ function buildWorkshopFloor3(){
     name:'The Workshop — the Unfinished Floor', outdoor:false, tiles:t, w:W, h:H, buildings:[],
     warps:[{x:2,y:7,to:'workshopfloor2',sx:7,sy:1}],
     signs:[{x:2,y:1,name:'ROUGH TIMBER SIGN',
-      text:"THE UNFINISHED FLOOR\nFraming and good intentions, same as the sign outside\nalways said — just a real floor now instead of a line.\nFive rooms. THE LAB is open — that's the workbench,\nthe research gathering-place, and where a build gets\nlogged. The other four aren't. Face one and press E.\nThe LIFT by the west wall goes straight back down."}],
+      text:"THE UNFINISHED FLOOR\nFraming and good intentions, same as the sign outside\nalways said — just a real floor now instead of a line.\nFive rooms. THE LAB is open — that's the workbench,\nthe research gathering-place, and where a build gets\nlogged. THE GREENHOUSE is open — your tree, grown\nfrom what you have made. The other three aren't.\nFace one and press E. The LIFT by the west wall goes straight back down."}],
     stations:[
       {x:5,y:2,kind:'ledger',name:'THE LEDGER'},
       // Opened 2026-08-02. Was THE MAKER'S BENCH, whose placeholder promised

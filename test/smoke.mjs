@@ -9748,6 +9748,46 @@ for (const d of SEED_LIBRARY) {
 }
 
 /* ================================================================
+   THE GREENHOUSE OPENS, AND A QUIET RETURN (2026-09-26).
+   ================================================================ */
+{
+  const rd = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const { PLACES, NOT_A_PLACE } = await import('../src/game/data/places.js');
+  if (!PLACES.greenhouse || PLACES.greenhouse.door !== 'openGreenhouse' || NOT_A_PLACE.greenhouse) {
+    fail('the Greenhouse is not a real place any more. It promised "something that visibly grows over real calendar '
+       + 'time" in July and is now your tree — a door on the menu and E in the world.');
+  }
+  const mainJs = noComments(rd('src/game/main.js'));
+  if (!/st\.kind==='greenhouse'\) openGreenhouse\(\)/.test(mainJs)) {
+    fail('main.js: pressing E at the Greenhouse no longer opens your tree');
+  }
+  /* The HUD greets a person on arrival. It said "‼ overdue". */
+  const hud = /export function setHud\(\)\{[\s\S]*?\n\}/.exec(mainJs);
+  if (!hud) fail('main.js: setHud() not found — the HUD checks are reading nothing');
+  else {
+    if (/overdue['"`]|‼/.test(hud[0])) fail('the HUD says "overdue" again. ☀ Today says "past its date"; the HUD is the first thing a returning person reads.');
+    if (/growthPill[\s\S]*?\.(textContent|innerHTML)\s*=/.test(hud[0])) {
+      fail('the 🌱 pill has had text written into it. It is a sign that something grew, never a count of how much.');
+    }
+    if (!/isFresh\(/.test(hud[0])) fail('the 🌱 pill no longer follows fresh growth (isFresh) — it would show when nothing grew');
+  }
+  const html = rd('index.html');
+  if (!/id="growthPill"[^>]*onclick="openGreenhouse\(\)"/.test(html)) fail('index.html: the 🌱 pill does not open your tree');
+  /* Welcome back, never "you were away N days". */
+  const ov = noComments(rd('src/game/ui/overlays.js'));
+  const wb = /cameBack\(data, todayKey\(\)\)[\s\S]{0,700}?see it/.exec(ov);
+  if (!wb || !/Welcome back/.test(wb[0]) || !/openGreenhouse\(\)/.test(wb[0])) fail('☀ Today no longer says welcome back after an absence, with a door to your tree');
+  else if (/\$\{|\bdays?\b|\d+ ?days/.test(wb[0].replace(/cameBack\(data, todayKey\(\)\)/, ''))) {
+    fail('☀ Today\'s welcome-back line says how long you were gone. A Pavilion that counts your absence keeps a tally of it.');
+  }
+  /* The world's sapling reads growth every few seconds, never every frame. */
+  const rnd = rd('src/game/render.js');
+  const gl = /function greenhouseLeaves\(\)\{[\s\S]*?\n\}/.exec(rnd);
+  if (!gl || !/now-_ghAt>\d{3,}/.test(gl[0])) fail('render.js: the Greenhouse sapling walks the save on every frame — the draw loop doing the Records Hall\'s job');
+  if (gl && !/Math\.min\(\d+,/.test(gl[0])) fail('render.js: the Greenhouse sapling has no ceiling on its leaves — a pot is a pot');
+}
+
+/* ================================================================
    THE VERDICT IS LAST. A check written below the report can never fail:
    it runs, it appends to `failures`, and nothing reads `failures` again.
 

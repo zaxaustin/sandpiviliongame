@@ -1509,6 +1509,9 @@ export function selectTreeNode(id){
   renderCourses();
   if(id){ const d=document.getElementById('treeDetail'); if(d&&d.scrollIntoView) d.scrollIntoView({block:'nearest'}); }
 }
+/* THE GREENHOUSE is a door onto YOUR tree — the same tree as the Board's
+   first tab, not a second one. One tree, two ways in. */
+export function openGreenhouse(){ state.courseTab='mine'; state.courseTreeSel=''; openCourses(); }
 /* A starter on the commons opens as a PREVIEW. Nothing is pinned until the
    person presses "Pin it" — the same single press as a course they drafted. */
 export function previewStarter(id){ openReceiveCourse(''); loadStarterCourse(id); }

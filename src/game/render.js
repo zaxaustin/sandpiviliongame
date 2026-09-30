@@ -1,6 +1,23 @@
 import { state, scene, facingTile, npcAt, signAt, stationAt, tileAt, plantings, plantingAt, plantStage, canPlantAt, requirementMet } from './entities.js';
 import { currentSeason, isNight } from './season.js';
 import { PAL, seasonPalette } from './palette.js';
+import { data } from './entities.js';
+import { growthOf } from './data/growth.js';
+
+/* How many leaves the Greenhouse sapling shows: three to begin with, one
+   more for roughly each doubling of what you have grown, at most seven.
+   Recomputed every few seconds, never per frame — a walk of the save sixty
+   times a second would be the draw loop doing the Records Hall's job. */
+let _ghAt=0, _ghLeaves=3;
+function greenhouseLeaves(){
+  const now=Date.now();
+  if(now-_ghAt>4000){
+    _ghAt=now;
+    let n=0; try{ n=growthOf(data,{}).length; }catch(e){ n=0; }
+    _ghLeaves=Math.min(7, 3+Math.floor(Math.log2(1+n)));
+  }
+  return _ghLeaves;
+}
 
 /* ---------- canvas ---------- */
 export const canvas=document.getElementById('game');
@@ -730,10 +747,17 @@ function drawStation(st,ox,oy){
     ctx.fillStyle='#8a4a3a'; ctx.fillRect(x+S*.24,y+S*.56,S*.52,S*.08); // pot rim
     ctx.strokeStyle='#5d9c66'; ctx.lineWidth=Math.max(1,S*.035);
     ctx.beginPath(); ctx.moveTo(x+S*.5,y+S*.56); ctx.quadraticCurveTo(x+S*.42,y+S*.36,x+S*.5,y+S*.2); ctx.stroke(); // stem
-    ctx.fillStyle='#7fa36b';
-    [[-.14,-.1,1],[ .1,-.06,-1],[0,-.24,1]].forEach(([dx,dy,dir])=>{
-      ctx.beginPath(); ctx.ellipse(x+S*(.5+dx),y+S*(.4+dy),S*.09,S*.045,dir*.6,0,7); ctx.fill();
-    }); // a few small leaves, not a full plant — young on purpose
+    /* THE SAPLING IS YOUR TREE, in the world (2026-09-26). Three leaves on a
+       new save; more as data/growth.js has more to show — capped, because a
+       pot is a pot, and never fewer for time away. The full tree is one press
+       away (E), on the Board's first tab. */
+    ctx.fillStyle=SPAL.canopy==='#7c8c87'?'#8fa89a':'#7fa36b';
+    const leaves=greenhouseLeaves();
+    for(let i=0;i<leaves;i++){
+      const side=i%2?1:-1, up=Math.floor(i/2);
+      const dx=i===0?0:side*(.1+.02*up), dy=i===0?-.24:(-.02-.07*up);
+      ctx.beginPath(); ctx.ellipse(x+S*(.5+dx),y+S*(.42+dy),S*.09,S*.045,(i===0?1:side)*.6,0,7); ctx.fill();
+    }
   } else if(st.kind==='roundtable'){ // The Round Table — an actual round table, seen from above, distinct from the Cafe's square ones
     ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x+S*.5,y+S*.72,S*.4,S*.14,0,0,7); ctx.fill();
     ctx.fillStyle='#8a6438'; ctx.beginPath(); ctx.ellipse(x+S*.5,y+S*.5,S*.42,S*.3,0,0,7); ctx.fill();

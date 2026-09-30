@@ -127,6 +127,12 @@ export const PLACES = {
 
   lab: { icon: '🔬', label: 'The Lab', door: 'openLab',
     scene: 'workshopfloor3', station: 'makersbench' },
+  /* OPENED 2026-09-26. Its placeholder had promised since July "something
+     that visibly grows over real calendar time, not game-time" — which is
+     exactly what your tree is, so the promise is kept rather than a new
+     room built beside it (the Lab's precedent, two stations along). */
+  greenhouse: { icon: '🌱', label: 'The Greenhouse — your tree', door: 'openGreenhouse',
+    scene: 'workshopfloor3', station: 'greenhouse' },
   hall: { icon: '🧪', label: 'The Science & Research Hall', door: 'openScienceHall',
     scene: 'workshopfloor3', station: null,
     note: 'the Lab’s larger room — the bench, the experiments and the investigations' },
@@ -170,7 +176,6 @@ export const SCENE_ORDER = [
 export const NOT_A_PLACE = {
   lift: 'a way between floors, not a floor — it only means anything from inside the Workshop',
   ledger: 'framing, not open yet — a menu door onto "not open yet" is a dead end with a button on it',
-  greenhouse: 'framing, not open yet',
   roundtable: 'framing, not open yet',
   mailroom: 'framing, not open yet',
 };

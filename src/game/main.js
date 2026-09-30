@@ -7,7 +7,8 @@ import {
   blocked, facingTile, opposite, MOVE_TIME, dueSoon, todayKey,
   startFishing, fishingAction, updateFishing, updateNPCs, logActivity, awardBadge,
 } from './entities.js';
-import { openDialog, openChatDialog, advanceDialog, closeDialog, closeUI, openPlanner, openLearningDesk, openCourses, openArchive, openResearchDesk, openComputer, openRequests, openNoticeBoard, openResidentsBoard, openHearth, openGrantDesk, openCoffee, openReviewQueue, openRecordsHall, openCalendar, openShelf, shelfTraditionFor, openConnections, openMenu, refreshAIStatus, refreshLibraryStorageStatus, openWelcome, sweepReminders, sweepMessages, openFoldReflection, openMissions, openInheritanceHall, openPlantHere, openPlanting, openCommonsTable, openMyLibrary, openAlexandria, openLearningTree, openLab, openLift, openBookIntake, openNotesLog, initGlobalDrop, refreshBackendStatus, carryMigrate, loadDemoShelf, demoShelfLoaded } from './ui/overlays.js';
+import { openDialog, openChatDialog, advanceDialog, closeDialog, closeUI, openPlanner, openLearningDesk, openCourses, openArchive, openResearchDesk, openComputer, openRequests, openNoticeBoard, openResidentsBoard, openHearth, openGrantDesk, openCoffee, openReviewQueue, openRecordsHall, openCalendar, openShelf, shelfTraditionFor, openConnections, openMenu, refreshAIStatus, refreshLibraryStorageStatus, openWelcome, sweepReminders, sweepMessages, openFoldReflection, openMissions, openInheritanceHall, openPlantHere, openPlanting, openCommonsTable, openMyLibrary, openAlexandria, openLearningTree, openLab, openGreenhouse, openLift, openBookIntake, openNotesLog, initGlobalDrop, refreshBackendStatus, carryMigrate, loadDemoShelf, demoShelfLoaded } from './ui/overlays.js';
+import { growthOf, isFresh } from './data/growth.js';
 import { atTitleScreen } from './ui/dom.js';
 import { render } from './render.js';
 import { isAIActive } from './ai/provider.js';
@@ -191,8 +192,20 @@ export function setHud(){
   // things you chose to give a due date, never a popup or an alarm
   const soon=dueSoon(7), badge=document.getElementById('upcomingBadge');
   const overdue=soon.filter(i=>i.due<todayKey()).length;
-  badge.textContent = soon.length ? '⏰ '+soon.length+(overdue?' (‼ '+overdue+' overdue)':'') : '';
+  /* "past its date", not "‼ overdue" — the words ☀ Today already uses. The
+     rest of the Pavilion says set down, not late; the HUD was the one place
+     still shouting at a person on arrival. */
+  badge.textContent = soon.length ? '⏰ '+soon.length+(overdue?' · '+overdue+' past its date':'') : '';
   badge.style.display = soon.length ? 'inline' : 'none';
+  /* 🌱 — your tree grew this week. No number, no popup: it is there when
+     something grew and gone when nothing did, and one press opens the tree
+     (the "passive, glanceable" rule for anything that calls attention). */
+  const pill=document.getElementById('growthPill');
+  if(pill){
+    let fresh=false;
+    try{ const today=todayKey(); fresh=growthOf(data,{}).some(g=>isFresh(g, today)); }catch(e){ fresh=false; }
+    pill.style.display = fresh ? 'inline' : 'none';
+  }
 }
 
 /* ================================================================
@@ -280,7 +293,10 @@ function onAction(){
     // Bench and the research gathering-view became, so the promise got kept rather
     // than a second room built beside it. See openLab().
     else if(st.kind==='makersbench') openLab();
-    else if(st.kind==='greenhouse') openDialog('THE GREENHOUSE',["Something that visibly grows over real calendar time, not\ngame-time — the same patience the four postures and the\nDaoist shelf already teach, made literal. Not open yet."]);
+    // OPEN, 2026-09-26. It promised "something that visibly grows over real
+    // calendar time, not game-time" — and your tree is that, grown from what
+    // you made. The promise kept rather than a room built beside it.
+    else if(st.kind==='greenhouse') openGreenhouse();
     else if(st.kind==='roundtable') openDialog('THE ROUND TABLE',["A real co-study room for the hope of a free place to pursue\nhigher education together. The Five Animals practice track is\nthe obvious first real occupant. Not open yet."]);
     else if(st.kind==='mailroom') openDialog('THE MAILROOM',["A home for the Waypoints feature — external links, which\nalready exist in the pause menu with nowhere in the world\nthat's actually about them. Not open yet."]);
     return;
