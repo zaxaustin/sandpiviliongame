@@ -74,6 +74,7 @@ sweep.
 | ONE-STEP-AT-A-TIME | partial | stand-up, evening close, rail · `where` on steps, the Tutor waiting | RET |
 | OPEN-COMMONS | not started | feeds, filtering, download safety, web search | COM |
 | OVERLAYS-SPLIT | partial | five cuts done · 14,679 lines against a 2,500 target | INFRA |
+| THE-PAVILION-ONLINE | not started (sketch 2026-09-30) | the website and the Inner Pavilion online; why nobody has a reason to join yet, and the order that gives them one · §4 | COM·RET |
 | PAVILION-ACADEMY | partial | phase 1 tutor · quizzes, voice in, a streak, the Round Table | KNOW·AI |
 | PHONE-APPS | not started | phone apps unlocked by visiting places | RET |
 | PHONE-PLAN | partial | the pocket card and messages · an in-world device | AI |
