@@ -61,6 +61,8 @@ import { WORK_CHARTER } from '../data/charter.js';
 import { AI, isAIActive, chatOptsFor } from '../ai/provider.js';
 import { speak, stopSpeaking, isSpeaking, isPaused, ttsAvailable } from '../tts.js';
 import { renderCourseTree } from './course-tree.js';
+import { paintTree } from './tree-canvas.js';
+import { growthOf, isFresh } from '../data/growth.js';
 import { placeOf, courseState } from '../data/course-tree.js';
 import { COMMONS_PACKETS } from '../data/commons-packets.js';
 import { scenes } from '../scenes.js';
@@ -346,6 +348,24 @@ function treeFolds(){
     .map(x=>({ id:x.fold, name:String(x.name||x.fold).replace(/^\d+\s*·\s*/,'').replace(/\s*\(.*\)\s*$/,'')
                  .toLowerCase().replace(/(^|\s)\S/g,ch=>ch.toUpperCase()) }));
 }
+/* What the painter hangs on the wood. YOUR tree grows from what you made
+   (data/growth.js); the commons from the courses that have reached you. */
+function treeItems(tab){
+  if(tab==='mine'){
+    const today=todayKey();
+    return growthOf(data, { courseBranch:placeOfCourse, bookTitle:s=>{ const d=Store.getDoc(s); return d&&d.title; } })
+      .map(g=>({ ...g, fresh:isFresh(g, today) }));
+  }
+  return commonsTreeFruit().map(f=>({ id:'cm:'+f.title, place:f.place, title:f.title,
+    grows: f.state==='could' ? 'could' : f.state==='walking' ? 'blossom' : 'fruit' }));
+}
+/* The painter measures the page, and a panel still hidden behind
+   showOv() has no size yet — so it waits for a frame that has one. */
+function paintWhenShown(host, opts, tries){
+  if(!host || !host.isConnected) return;
+  if(!host.offsetHeight && (tries||0)<30){ requestAnimationFrame(()=>paintWhenShown(host, opts, (tries||0)+1)); return; }
+  paintTree(host, opts);
+}
 function centreTree(){
   const wrap=document.querySelector('#coursePanel .treeWrap');
   if(!wrap || wrap.dataset.centred || wrap.scrollWidth<=wrap.clientWidth) return;
@@ -604,7 +624,10 @@ export function renderCourses(){
        the trunk is where a person starts. */
     /* Next frame: openCourses() renders BEFORE it shows the overlay, and a
        hidden wrapper has no width to centre in (seen at 400px, 2026-09-26). */
-    if(typeof requestAnimationFrame==='function') requestAnimationFrame(centreTree); else centreTree();
+    if(typeof requestAnimationFrame==='function'){
+      requestAnimationFrame(centreTree);
+      paintWhenShown(el.querySelector('.treeInner'), { view:tab, items:treeItems(tab) }, 0);
+    } else centreTree();
     return;
   }
   if(v.mode==='list'){

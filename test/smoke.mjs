@@ -9708,6 +9708,46 @@ for (const d of SEED_LIBRARY) {
 }
 
 /* ================================================================
+   THE PAINTED TREE (2026-09-26) — ui/tree-canvas.js and palette.js.
+   "I still don't see any real visuals of an actual tree."
+   ================================================================ */
+{
+  const rd = f => readFileSync(new URL('../src/game/' + f, import.meta.url), 'utf8');
+  const rnd = rd('render.js'), tc = rd('ui/tree-canvas.js'), pal = rd('palette.js');
+  /* ONE PALETTE. The tree in the panel and the trees on the Grounds are the
+     same greens, or only looking would catch that they had drifted. */
+  for (const [who, src] of [['render.js', rnd], ['ui/tree-canvas.js', tc]]) {
+    if (!/import \{[^}]*\bseasonPalette\b[^}]*\} from '\.{1,2}\/(\.\.\/)?palette\.js'/.test(src)) {
+      fail(`${who} does not take seasonPalette from palette.js — the tree and the world would be painted from two tables`);
+    }
+  }
+  if (/const PAL\s*=|function seasonPalette\(/.test(rnd)) fail('render.js defines its own palette again beside palette.js');
+  const canopyHex = [...pal.matchAll(/canopyD?:'(#[0-9a-f]{6})'/gi)].map(m => m[1].toLowerCase());
+  if (canopyHex.length < 4) fail('palette guard: read ' + canopyHex.length + ' canopy colours from palette.js — the scrape is reading nothing');
+  const dup = canopyHex.filter(h => tc.toLowerCase().includes(h));
+  if (dup.length) fail('ui/tree-canvas.js hard-codes the canopy colour(s) ' + dup.join(', ') + ' instead of reading the season');
+  /* THE PAINTER READS NOTHING. It is handed the growth; a painter that
+     reached for the save would be a second walk of it. */
+  const tcImports = [...tc.matchAll(/^import .* from '([^']+)'/gm)].map(m => m[1]);
+  const allowed = ['../palette.js', '../season.js', './course-tree.js', '../data/course-tree.js'];
+  const extra = tcImports.filter(i => !allowed.includes(i));
+  if (extra.length) fail('ui/tree-canvas.js imports ' + extra.join(', ') + '. It paints what it is handed and reads no data or state.');
+  /* NO NUMBERS ON THE TREE. Growth is drawn, never totalled. */
+  const tcCode = tc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  if (/fillText|strokeText/.test(tcCode)) fail('ui/tree-canvas.js writes text onto the tree. The words live in the HTML; a number painted on a tree is a score.');
+  if (/\block(ed)?\b/i.test(tcCode.replace(/'(?:[^'\\\n]|\\.)*'/g, "''"))) fail('ui/tree-canvas.js mentions a lock. Nothing on the tree is locked.');
+  /* BOTH TREES ARE PAINTED, from what grew. */
+  const cbp = noComments(rd('ui/course-board.js'));
+  if (!/paintWhenShown\(el\.querySelector\('\.treeInner'\),\s*\{\s*view:tab,\s*items:treeItems\(tab\)/.test(cbp)) {
+    fail('course-board.js no longer paints the tree for the tab being shown');
+  }
+  if (!/growthOf\(data,/.test(cbp)) fail('course-board.js: your tree is not painted from data/growth.js');
+  /* A LEAF IS A DOOR, and only through the doors growth.js gave it. */
+  if (!/function openDoor\(d\)\{[\s\S]*?window\[d\.fn\]/.test(tc)) fail('ui/tree-canvas.js: a pressed leaf no longer opens through its door');
+  if (/eval\(|new Function/.test(tcCode)) fail('ui/tree-canvas.js evaluates code to open a leaf. Doors are named window exports, nothing else.');
+}
+
+/* ================================================================
    THE VERDICT IS LAST. A check written below the report can never fail:
    it runs, it appends to `failures`, and nothing reads `failures` again.
 

@@ -45,8 +45,9 @@
 
    HOW IT IS BUILT, because the parts fail differently:
      crown   absolute positions in a fixed-width box, computed from the table
-             (leaves take slots, a parent sits over its children). SVG draws
-             the wood, HTML draws the buttons, so text stays text.
+             (leaves take slots, a parent sits over its children). The WOOD is
+             painted by ui/tree-canvas.js underneath, in pixels, from the same
+             crownLayout(); this draws the buttons, so text stays text.
      trunk   ordinary flow — three plaques whose height follows their content.
              Positioning those absolutely is how a long title overlaps the
              next plaque.
@@ -63,7 +64,6 @@ import { TRUNK, BRANCHES, TOP_BRANCHES, OWN, nodeById, childrenOf, pathTo,
 export const TREE_W = 920;          /* the crown's box; the wrapper scrolls on a phone */
 const CROWN_H = 330;
 const DEPTH_Y = { 1: 262, 2: 158, 3: 58 };
-const TRUNK_X = TREE_W / 2;
 
 /* ---- the crown's layout, derived from the table, never typed in ----- */
 function leavesUnder(id) {
@@ -132,20 +132,6 @@ export function renderCourseTree(opts) {
   const under = id => fruit.filter(f => f.place === id || pathTo(f.place).some(n => n.id === id));
   const pos = crownLayout();
 
-  /* ---- crown: wood first, then the buttons on top of it ---- */
-  const wood = [];
-  const drawLimb = (b) => {
-    const p = pos[b.id];
-    const from = b.parent ? pos[b.parent] : { x: TRUNK_X + (p.x - TRUNK_X) * 0.07, y: CROWN_H };
-    const depth = pathTo(b.id).length;
-    const alive = under(b.id).length > 0;
-    const midY = (from.y + p.y) / 2;
-    wood.push(`<path d="M${from.x.toFixed(1)},${from.y} C${from.x.toFixed(1)},${midY} ${p.x.toFixed(1)},${midY + 18} ${p.x.toFixed(1)},${p.y}"
-      class="limb d${depth} ${alive ? 'alive' : ''}" />`);
-    childrenOf(b.id).forEach(drawLimb);
-  };
-  TOP_BRANCHES.forEach(drawLimb);
-
   /* The number on an orb counts the courses that hang ON it. The fields
      below light up through their limbs and carry no number: the second
      blind look (2026-09-26) could not tell "1" on Science, Physics and
@@ -167,7 +153,6 @@ export function renderCourseTree(opts) {
   };
 
   const crown = `<div class="treeCrown" style="width:${TREE_W}px;height:${CROWN_H}px">
-    <svg width="${TREE_W}" height="${CROWN_H}" viewBox="0 0 ${TREE_W} ${CROWN_H}" aria-hidden="true">${wood.join('')}</svg>
     ${BRANCHES.map(nodeBtn).join('')}
   </div>`;
 
@@ -202,8 +187,8 @@ export function renderCourseTree(opts) {
   const detail = sel ? detailCard(sel, { on, under, mine }) : legendCard(mine, fruit.length);
 
   const roots = (o.folds || []).length ? `<div class="treeRoots">
-      <div class="s rootsCap">☸ The eight folds — the roots under all of it. Each opens its own ladder, and none of them is ever finished.</div>
       <div class="rootRow">${o.folds.map(f => `<button class="treeRoot" onclick="openFold('${jsq(f.id)}')">${esc(f.name)}</button>`).join('')}</div>
+      <div class="s rootsCap">☸ The eight folds — the roots under all of it. Each opens its own ladder, and none of them is ever finished.</div>
     </div>` : '';
 
   return `<div class="treeWrap" data-view="${mine ? 'mine' : 'commons'}">
@@ -225,7 +210,9 @@ function legendCard(mine, n) {
   return `<div class="plaqueHead">How to read it</div>
     <div class="legend">
       ${Object.keys(STATES).map(k => `<div><span class="mk st-${k}">${MARK[k]}</span> <b>${esc(STATES[k].label)}</b> — ${esc(STATES[k].note)}</div>`).join('')}
-      <div><span class="mk"><span class="${mine ? 'faintDot' : 'budDot'}"></span></span> <b>${mine ? 'faint' : 'a bud'}</b> — ${mine ? 'a branch you have not walked yet' : 'nobody has written for it yet'}</div>
+      ${mine ? `<div><span class="mk">🍃</span> <b>leaves</b> — what you read, wrote and worked on. Press one to open it</div>
+      <div><span class="mk">✦</span> <b>gold</b> — something you handed on to somebody else</div>` : ''}
+      <div><span class="mk"><span class="${mine ? 'faintDot' : 'budDot'}"></span></span> <b>${mine ? 'bare twigs' : 'a bud'}</b> — ${mine ? 'a branch you have not walked yet' : 'nobody has written for it yet'}</div>
     </div>
     <div class="s" style="margin-top:10px">${mine && !n
       ? 'Nothing of yours on it yet. Your tree grows where you walk — <button class="btn ghost mini" onclick="setCourseTab(\'commons\')">🌍 see the commons</button>'

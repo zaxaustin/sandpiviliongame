@@ -774,18 +774,18 @@ body.touchmode .touch { display:block; }
 #coursePanel.treeWide { width:min(1000px, 100%); }
 .treeWrap { overflow-x:auto; margin:6px -6px 0; padding:0 6px 4px; }
 .treeInner { margin:0 auto; position:relative; }
-.treeCrown { position:relative; }
-.treeCrown svg { position:absolute; left:0; top:0; overflow:visible; }
-.treeCrown .limb { fill:none; stroke:#4a3826; stroke-linecap:round; }
-.treeCrown .limb.alive { stroke:#a07636; }
-.treeCrown .limb.d1 { stroke-width:12; }
-.treeCrown .limb.d2 { stroke-width:7; }
-.treeCrown .limb.d3 { stroke-width:4; }
-.treeWrap[data-view=mine] .treeCrown .limb:not(.alive) { stroke:#3a2e20; stroke-dasharray:2 7; stroke-width:3; }
+.treeCrown { position:relative; pointer-events:none; }
+.treeCrown .treeNode { pointer-events:auto; }
+/* THE PAINTED TREE (ui/tree-canvas.js) sits under everything, at a quarter
+   resolution, scaled up in whole pixels. The HTML above it keeps the words. */
+.treeCanvas { position:absolute; left:0; top:0; image-rendering:pixelated; image-rendering:crisp-edges; }
+.treeInner > :not(.treeCanvas) { position:relative; }
+.treeBody { pointer-events:none; }
+.treeBody > * { pointer-events:auto; }
 .treeNode { position:absolute; width:88px; background:none; border:none; padding:0; cursor:pointer;
   display:flex; flex-direction:column; align-items:center; font-family:inherit; color:var(--ink); }
-.treeNode .orb { position:relative; width:44px; height:44px; border-radius:50%; display:flex;
-  align-items:center; justify-content:center; font-size:20px; background:var(--surface);
+.treeNode .orb { position:relative; width:40px; height:40px; border-radius:50%; display:flex;
+  align-items:center; justify-content:center; font-size:18px; background:rgba(34,26,18,.62);
   border:2px solid var(--edge); box-shadow:0 2px 0 rgba(0,0,0,.4); transition:border-color .15s, transform .15s; }
 .treeNode .orb .n { position:absolute; top:-6px; right:-8px; min-width:18px; height:18px; border-radius:9px;
   background:var(--gold); color:var(--parchment); font-size:10.5px; font-weight:bold; line-height:18px; padding:0 4px; }
@@ -811,9 +811,7 @@ body.touchmode .touch { display:block; }
 .treeNode.st-could .lbl, .treeNode.st-walking .lbl, .treeNode.st-walked .lbl { color:var(--ink); font-weight:bold; }
 
 .treeBody { display:grid; grid-template-columns:270px 340px 270px; column-gap:20px; align-items:start; }
-.treeTrunk { position:relative; padding:4px 0 18px;
-  background:linear-gradient(90deg, transparent calc(50% - 44px), #4a3826 calc(50% - 44px), #6e5032 50%,
-    #4a3826 calc(50% + 44px), transparent calc(50% + 44px)); }
+.treeTrunk { position:relative; padding:4px 0 18px; }
 .treePlaque, .treeSide { position:relative; background:var(--surface); border:2px solid var(--edge);
   border-radius:var(--r-md); padding:10px 12px; }
 .treePlaque { margin-bottom:16px; border-color:var(--gold-deep); box-shadow:0 3px 0 rgba(0,0,0,.35); }
@@ -843,10 +841,11 @@ div.plaqueHead { cursor:default; }
 .btn.mini { font-size:11px; padding:3px 9px; margin-top:4px; }
 .treeGround { height:3px; margin:0 24px; border-radius:2px; background:linear-gradient(90deg, transparent, #6b5638 12%, #6b5638 88%, transparent); }
 .treeRoots { text-align:center; padding-top:8px; }
-.rootsCap { color:var(--muted); font-size:11.5px; }
+.rootsCap { color:var(--muted); font-size:11.5px; margin-top:8px; }
 /* Two rows of four, not seven and one: "Right Concentration" wrapped
    alone onto a line of its own (seen 2026-09-26). */
-.rootRow { display:grid; grid-template-columns:repeat(4, minmax(0, 170px)); justify-content:center; gap:6px; margin-top:8px; }
+.rootRow { display:grid; grid-template-columns:repeat(4, minmax(0, 170px)); justify-content:center; gap:6px; margin-top:26px; }
+.treeRoot { background:rgba(34,26,18,.8); }
 .treeRoot { font-family:inherit; font-size:11.5px; color:var(--muted-light); background:none; cursor:pointer;
   border:1px solid var(--edge); border-top:3px solid #4a3826; border-radius:0 0 10px 10px; padding:5px 10px; }
 .treeRoot:hover { color:var(--gold-bright); border-color:var(--gold); }
