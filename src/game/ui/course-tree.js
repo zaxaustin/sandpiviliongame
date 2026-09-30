@@ -132,10 +132,11 @@ export function renderCourseTree(opts) {
   const under = id => fruit.filter(f => f.place === id || pathTo(f.place).some(n => n.id === id));
   const pos = crownLayout();
 
-  /* The number on an orb counts the courses that hang ON it. The fields
-     below light up through their limbs and carry no number: the second
-     blind look (2026-09-26) could not tell "1" on Science, Physics and
-     Electricity from three courses. */
+  /* NO NUMBER ON AN ORB, since 2026-09-29. It had moved from every field
+     to only the branch a course hangs on (the second blind look could not
+     tell "1" on three orbs from three courses), and the third still read
+     the one left as "a notification or count". The painted fruit and
+     blossom show what hangs there; the tooltip names it. */
   const nodeBtn = b => {
     const p = pos[b.id];
     const here = under(b.id);
@@ -147,7 +148,7 @@ export function renderCourseTree(opts) {
       : (mine ? `${b.label}: nothing of yours here yet` : `${b.label}: ${BUD_NOTE}`);
     return `<button class="${cls}" data-node="${esc(b.id)}" style="left:${(p.x - 44).toFixed(1)}px;top:${p.y - 22}px"
         onclick="selectTreeNode('${jsq(b.id)}')" title="${esc(tip)}">
-      <span class="orb">${b.icon}${on(b.id).length ? `<span class="n">${on(b.id).length}</span>` : ''}</span>
+      <span class="orb">${b.icon}</span>
       <span class="lbl">${esc(b.label)}</span>
     </button>`;
   };
@@ -170,7 +171,7 @@ export function renderCourseTree(opts) {
       <div class="fruitRow">
         ${xs.map(extraButton).join('')}
         ${here.map(f => fruitButton(f, true)).join('')}
-        ${!here.length && !xs.length ? `<span class="s bare">${esc(mine ? 'Nothing of yours here yet.' : BUD_NOTE)}</span>` : ''}
+        ${!here.length && !xs.length ? `<span class="s bare">${esc(mine ? 'Room to grow here.' : BUD_NOTE)}</span>` : ''}
       </div>
     </div>`;
   };
@@ -215,7 +216,7 @@ function legendCard(mine, n) {
       <div><span class="mk"><span class="${mine ? 'faintDot' : 'budDot'}"></span></span> <b>${mine ? 'bare twigs' : 'a bud'}</b> — ${mine ? 'a branch you have not walked yet' : 'nobody has written for it yet'}</div>
     </div>
     <div class="s" style="margin-top:10px">${mine && !n
-      ? 'Nothing of yours on it yet. Your tree grows where you walk — <button class="btn ghost mini" onclick="setCourseTab(\'commons\')">🌍 see the commons</button>'
+      ? 'Your tree grows where you walk. To find somewhere to start: <button class="btn ghost mini" onclick="setCourseTab(\'commons\')">🌍 see the commons</button>'
       : 'Press any branch to see what hangs on it.'}</div>`;
 }
 
@@ -228,7 +229,7 @@ function detailCard(id, h) {
     ${n.blurb ? `<div class="s">${esc(n.blurb)}</div>` : ''}
     ${kids.length ? `<div class="s" style="margin-top:6px">Forks into ${kids.map(k => `<button class="btn ghost mini" onclick="selectTreeNode('${jsq(k.id)}')">${k.icon} ${esc(k.label)}</button>`).join(' ')}</div>` : ''}
     <div class="fruitCol">${here.map(f => fruitButton(f, false)).join('')}</div>
-    ${here.length ? '' : `<div class="s bare" style="margin-top:8px">${esc(h.mine ? 'Nothing of yours here yet.' : BUD_NOTE)}</div>
+    ${here.length ? '' : `<div class="s bare" style="margin-top:8px">${esc(h.mine ? 'Room to grow here.' : BUD_NOTE)}</div>
       ${h.mine
         ? `<button class="btn ghost mini" onclick="setCourseTab('commons');selectTreeNode('${jsq(id)}')">🌍 What the commons has here</button>`
         : ''}`}

@@ -216,7 +216,14 @@ export function paintTree(host, opts){
   const heart = items.filter(g => !nodeById(g.place) || String(g.place).startsWith('trunk.') || g.place === 'own' || g.place === 'crown');
   /* THE CROWN over the trunk, between the fields and the disciplines: the
      tree's main canopy. It is small on a new tree and grows with you. */
-  if(heart.length || !mine) clump('heart', TX, CROWN_BASE - 30, heart, mine ? 8 : 12, 30);
+  /* On the commons the heart is only the fundamentals' fruit on a little
+     foliage — your big canopy is yours, and the two trees read alike when
+     both wore it (third blind look, 2026-09-29). */
+  let crownR = null;
+  if(heart.length || !mine){
+    crownR = mine ? Math.min(30, 8 + 2.1 * Math.sqrt(heart.length)) : Math.min(8, 5 + 2.1 * Math.sqrt(heart.length));
+    clump('heart', TX, CROWN_BASE - 30, heart, mine ? 8 : 5, mine ? 30 : 8);
+  }
   for(const { b, p, alive } of drawn){
     const here = onBranch(b.id);
     if(here.length){
@@ -244,6 +251,17 @@ export function paintTree(host, opts){
     c.fillStyle = pal.grassA; c.fillRect(x, gy - 1, 1, 1);
     if(tuft() < 0.3){ c.fillStyle = tuft() < 0.5 ? pal.grassA : pal.grassB; c.fillRect(x, gy - 2, 1, 1); }
   }
+
+  /* Name the crown, in words, where it is — so it cannot be read as the
+     field it happens to hang over. */
+  let tag = host.querySelector('.crownTag');
+  /* Beside the canopy, in the gap between the two rows of fields — above
+     it, the label sat on the Physics badge (seen 2026-09-29). */
+  if(mine && heart.length && crownR !== null){
+    if(!tag){ tag = document.createElement('div'); tag.className = 'crownTag'; host.appendChild(tag); }
+    tag.textContent = '🍃 the crown — what you read, wrote and finished';
+    tag.style.left = ((TX + crownR + 3) * PX) + 'px'; tag.style.top = ((CROWN_BASE - 30) * PX - 10) + 'px';
+  } else if(tag) tag.remove();
 
   wirePointer(cv, mine ? leaves : []);
   return leaves;

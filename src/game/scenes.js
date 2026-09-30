@@ -516,7 +516,7 @@ function buildWorkshopFloor3(){
       // exactly what got built, so the promise was kept rather than a new room
       // added beside it. Sprite key unchanged; it was always a workbench.
       {x:10,y:2,kind:'makersbench',name:'THE LAB'},
-      {x:5,y:5,kind:'greenhouse',name:'THE GREENHOUSE'},
+      {x:5,y:5,kind:'greenhouse',name:'THE GREENHOUSE · YOUR TREE'},
       {x:10,y:5,kind:'roundtable',name:'THE ROUND TABLE'},
       {x:13,y:4,kind:'mailroom',name:'THE MAILROOM'},
       {x:2,y:5,kind:'lift',name:'THE LIFT'},

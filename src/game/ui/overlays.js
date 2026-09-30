@@ -7734,7 +7734,9 @@ function renderTheDay(){
     + '<button class="btn" onclick="openStandUp()">🤵 Walk it through with Sebastian</button>'
     + '<button class="btn ghost" onclick="openDailyTasks()">📋 Today\'s tasks</button>'
     + '<button class="btn ghost" onclick="openPlanner()">✍ The Writing Desk</button>'
-    + '<button class="btn ghost" onclick="openLearningTree()">🌳 The tree</button>'
+    /* "🌳 The tree" opened the Learning Tree until 2026-09-26, when 🌳 became
+       YOUR tree — so this door now goes where its name says. */
+    + '<button class="btn ghost" onclick="openGreenhouse()">🌳 Your tree</button>'
     + '<button class="btn ghost" onclick="openComputer()">🖥 The index</button>'
     + '</div>';
 }
@@ -9381,7 +9383,7 @@ function renderLab(){
 
     <div class="row" style="margin-top:18px;flex-wrap:wrap">
       <button class="btn ghost" onclick="openResearchDesk()">🗂 The Research Desk</button>
-      <button class="btn ghost" onclick="openLearningTree()">🌳 The Learning Tree</button>
+      <button class="btn ghost" onclick="openLearningTree()">🛠 The Learning Tree</button>
     </div>`;
 }
 function renderScienceHall(){

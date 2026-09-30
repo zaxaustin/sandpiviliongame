@@ -149,7 +149,7 @@ export function placeOf(course) {
    field kept only to be compared. The honest cost, said here: rename your
    copy and the original shows as "could" again beside it — which is true.  */
 export const STATES = {
-  could:   { label: 'could walk',  note: 'nothing is pinned until you press' },
+  could:   { label: 'could walk',  note: 'yours to start; nothing is pinned until you press' },
   walking: { label: 'walking',     note: 'opens on the module you are on' },
   walked:  { label: 'walked',      note: 'every module done' },
 };

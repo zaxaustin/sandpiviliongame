@@ -797,8 +797,13 @@ body.touchmode .touch { display:block; }
 .treeNode.bud .orb { border-style:dashed; border-color:#6b5638; }
 .treeNode.bud .orb, .treeNode.ghost .orb { font-size:17px; }
 .treeNode.bud .lbl { color:var(--muted); }
-.treeNode.ghost { opacity:.38; }
-.treeNode.ghost:hover { opacity:.8; }
+.treeNode.ghost { opacity:.6; }
+.treeNode.ghost:hover { opacity:.9; }
+/* What the big crown over the trunk IS — the third blind look read it as
+   belonging to Chemistry and Biology, which it hangs above. */
+.treeInner > .crownTag { position:absolute; z-index:2; pointer-events:none; white-space:nowrap;
+  font-size:11px; color:var(--ink); background:rgba(34,26,18,.85); border:1px solid var(--edge-warm);
+  border-radius:9px; padding:1px 8px; }
 .treeNode.st-could .orb { border-color:var(--gold); }
 .treeNode.st-walking .orb { border-color:var(--gold); background:radial-gradient(circle at 50% 50%, #5a4020 0 58%, var(--surface) 60%); box-shadow:0 0 12px rgba(224,164,60,.45); }
 .treeNode.st-walked .orb { border-color:var(--gold-bright); background:#7a5820; box-shadow:0 0 14px rgba(255,217,138,.5); }
