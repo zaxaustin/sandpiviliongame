@@ -115,13 +115,51 @@ export function tutorialGo(door){
     if(el) el.textContent = 'That door is not wired: '+door+'(). Worth reporting.';
     return;
   }
+  const scroll = walkScroll();
   if(X.closeUI) X.closeUI();
   window[door]();
+  /* Armed AFTER the door, so a door that closes something on its way in
+     cannot spend it; and only when a room is actually up, so a door that
+     opens nothing leaves no return lying around for some later ✕. */
+  walkReturn = state.ui ? { scroll } : null;
+}
+
+/* ---------- THE WAY BACK (2026-12-21) ----------
+   Found by mouse: Walk → "Bring a book in" → ✕ landed you in the open world,
+   and the walk you were on was three presses away (Esc, the menu, the walk).
+   A tour that drops you on the pavement after its first stop is not a tour.
+
+   So a room opened FROM a walk door remembers it, and the visitor's own
+   close (✕ or Esc, both closeUI) puts them back on the walk at the stage they
+   left, scrolled where they were. ONE return, spent by the first close: going
+   room-to-room inside that visit keeps it, and the next ✕ — on the walk
+   itself — is the open world as always. Opening a room any other way never
+   arms it, so those close exactly as before.
+
+   Rule 9: this moves the visitor, and it does so only on their ✕ press,
+   back to where they came from. Never on a timer. Session-only, like
+   pickedId above: where you came from is not part of your record. */
+let walkReturn = null;
+function walkScroll(){
+  const el = document.getElementById('tutorialOv');   // the .overlay scrolls, not the .panel
+  return el ? el.scrollTop : 0;
+}
+/* Spent by closeUI() in overlays.js — read once, then gone. */
+export function takeWalkReturn(){ const r = walkReturn; walkReturn = null; return r; }
+/* The pause menu is a deliberate step away; "▸ Resume" there means the world. */
+export function forgetWalkReturn(){ walkReturn = null; }
+export function returnToWalk(r){
+  openTutorial();
+  const el = document.getElementById('tutorialOv');
+  if(el && r && r.scroll) el.scrollTop = r.scroll;
+  const back = document.getElementById('tutBack');
+  if(back) back.style.display = '';
 }
 
 /* ---------- opening it ---------- */
 export function openTutorial(){
   state.ui = 'tutorial';
+  walkReturn = null;     // on the walk now: there is nothing to come back to
   if(X.hideAllOv) X.hideAllOv();
   renderTutorial();
   if(X.showOv) X.showOv('tutorialOv');
@@ -208,6 +246,7 @@ export function renderTutorial(){
     <div class="meta" style="margin-top:6px;padding:8px 11px;border-left:3px solid #c9a86a;background:#241c12;border-radius:0 7px 7px 0">${esc(WHERE_THE_WALK_GOES)}<button class="btn ghost" style="font-size:11px;padding:2px 8px;margin-left:6px" onclick="tutorialGo('openMissions')">🗺 The Mission Board</button></div>
     <div class="meta" style="margin-top:6px">${done} of ${STAGE_COUNT} done${
       now > STAGE_COUNT ? ' — all of it.' : ''}</div>
+    <div id="tutBack" class="meta" style="display:none;color:#7fa36b">↩ Back on the walk, where you left it. ✕ again for the open world.</div>
     <div id="tutMsg" class="meta" style="color:var(--danger-soft)"></div>
     ${body}
     ${now > STAGE_COUNT ? `<div class="card" style="cursor:default;margin-top:12px;border-color:#7fa36b">

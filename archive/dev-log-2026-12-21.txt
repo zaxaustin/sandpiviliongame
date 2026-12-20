@@ -416,9 +416,11 @@ sebastian-calendar, today-commands, sebastian-watch, calm-words,
 dogfood-walk, preflight, butler-bar, track-record.
 
 
-================================================================
+=========================================================
+
+
 THE MENU, STREAMLINED: 🚪 ALL ROOMS, AND ONE NAME PER PANEL
-(branch worktree-agent-afb3bf322b4b2ff10; plans/STREAMLINE-FINDINGS-2026-12-21.md)
+(branch menu-all-rooms; plans/STREAMLINE-FINDINGS-2026-12-21.md)
 ================================================================
 
 Single focus: make the pause menu shorter without merging or losing a door,
@@ -481,3 +483,63 @@ Green: npm test; panel-snapshots; every-room, dogfood-walk, preflight,
 butler-bar, first-week, track-record, missions, teacher, messages,
 storage-room, calm-words, library-shelves, empty-library (all on :4176).
 Zero page errors.
+=======
+
+==== S-SMALL · THREE SMALL FRICTIONS FROM THE SCOUT ====
+
+Branch small-frictions. From STREAMLINE-FINDINGS "Smaller, every session",
+three that a person meets every day and nobody would report.
+
+1. ☀ TODAY'S CALENDAR ROWS SAY WHEN, AND OPEN THEIR DAY.
+   "📌 Dentist" with no time, and the press opened Upcoming (everything
+   dated) instead of the day. data/the-day.js: an event due today carries
+   `time` ("14:30–15:30", the start alone, or nothing when it has none —
+   never invented) and opens calSelectDay(date). Its own field, not glued
+   to the title, so other readers of the items keep the plain title. A
+   course or grant due today has no day view and still opens Upcoming.
+   upcomingItems() passes the event's `end`. Cap of five, reason line:
+   untouched (the suite checks both).
+
+2. THE WALK BRINGS YOU BACK.
+   Walk -> "Bring a book in" -> ✕ was the open world. ui/tutorial.js arms a
+   one-shot return in tutorialGo() (AFTER the door, and only if a room is
+   actually up); closeUI() spends it. The visitor's own ✕/Esc lands on the
+   walk at the same stage and scroll, with "↩ Back on the walk, where you
+   left it. ✕ again for the open world."
+   THE HARD PART was presses shaped closeUI();openSomething() — the roster's
+   "talk to Sebastian" is one. Returning inside closeUI() would put the walk
+   over the chat. So the return runs as a microtask: at the end of the SAME
+   press, and only if nothing else took the screen (no panel, no chat, no
+   bar, not the title). Not a timer — rule 9 holds: it moves the visitor
+   only on their own ✕, back where they came from. Room to room inside the
+   visit keeps it (shelf -> a book -> Esc lands on the walk). openMenu()
+   forgets it: a menu over a room is a step away.
+   A FALSE TEST, CAUGHT: the first suite checked "☰ menu over a room, then
+   Resume, is the world" and failed. Looked: #menuBtn is UNDER the overlay
+   (z 5 vs 9), so the click hit the backdrop and the menu never opened; the
+   evaluate()-click on a hidden Resume was what closed the room. Not a path a
+   person can take by mouse, so the check went, not the code.
+
+3. FAVICON. index.html links build/icon.ico — the icon scripts/make-icon.mjs
+   already draws, ONE source; Vite hashes it into dist/assets, so the web
+   build and the packaged app (files: dist/**) both carry it.
+
+PROOF, by mouse, in test/live/dogfood-walk.mjs (§1 favicon, §8½ Today,
+§8¾ the walk — every walk door of the stage, by ✕ and by Esc), plus npm test
+for the-day.js. BROKEN ON PURPOSE, each rebuilt and watched fail by name:
+  event branch off   -> npm test x2; "a timed calendar row shows its start
+                        and end", "every calendar row today carries its
+                        time", "pressing the calendar row opens the
+                        CALENDAR, not Upcoming"
+  walk return off    -> every "→ ✕/Esc lands back on the walk", and "Esc from
+                        the BOOK still lands back on the walk"
+  <link> removed     -> "404 http://localhost:4177/favicon.ico", "the tab has
+                        the Pavilion's own icon"
+  chat guard dropped -> "the chat is up and the walk did NOT jump over it"
+PICTURES READ: Today at 1280x860 (09:00, 14:30–15:30 and an untimed entry;
+amber times, cap line intact); the day it opens on; the walk after ✕ from
+"📥 Bring a book in" on an EMPTY shelf (the scout's own path) with the ↩ line.
+Golden master re-recorded for the intended changes only: openTheDay (commit
+2) and openTutorial (the hidden #tutBack line, commit 3).
+Green: npm test, panel-snapshots, today-commands, dogfood-walk, every-room,
+preflight, sebastian-calendar, tutorial-stages, calm-words. Zero page errors.

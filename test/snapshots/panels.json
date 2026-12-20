@@ -6804,6 +6804,8 @@
     "</div>",
     "<div class=\"meta\" style=\"margin-top:6px\">0 of 5 done",
     "</div>",
+    "<div id=\"tutBack\" class=\"meta\" style=\"display:none;color:#7fa36b\">↩ Back on the walk, where you left it. ✕ again for the open world.",
+    "</div>",
     "<div id=\"tutMsg\" class=\"meta\" style=\"color:var(--danger-soft)\">",
     "</div>",
     "<div class=\"card\" style=\"cursor:default;border-color:#e0a43c\">",

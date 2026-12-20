@@ -30,7 +30,7 @@ Neither edited anything. Every claim below was **seen** in a screenshot,
 
 ## The menu: 58 buttons, not 29
 
-✅ *Done 2026-12-21 (branch `worktree-agent-afb3bf322b4b2ff10`).* The first
+✅ *Done 2026-12-21 (branch `menu-all-rooms`).* The first
 page is now **30 buttons plus Resume** (was 58): the nine room sections moved,
 unchanged, to a second page, **🚪 All rooms**, behind one full-width button
 under *Your day*. `placesSections()` is untouched and still the only source;
@@ -76,7 +76,7 @@ the first merge. That is ROADMAP step 3 and step 5.
 
 ## One panel, two names
 
-✅ *Done 2026-12-21 (branch `worktree-agent-afb3bf322b4b2ff10`). Labels only:
+✅ *Done 2026-12-21 (branch `menu-all-rooms`). Labels only:
 no function, id or save field renamed.* Each took the name `data/places.js`
 (or the panel's own title) already gave it:
 
@@ -103,10 +103,10 @@ Library starts empty") was left alone on purpose.
 ## Smaller, every session
 
 - The **badge toast covers panel titles**: seen in six or more shots and in today's track-record picture. This is Stage 1 item 4.
-- Calendar rows in ☀ Today have **no times**, and clicking one opens Upcoming rather than the calendar day.
+- ✅ *Fixed 2026-12-21 (branch `small-frictions`; `test/live/dogfood-walk.mjs` §8½).* ~~Calendar rows in ☀ Today have **no times**, and clicking one opens Upcoming rather than the calendar day.~~ A calendar row now reads *📌 14:30–15:30 Dentist* and opens that day in the calendar; other rows go where they went.
 - ✅ *Fixed 2026-12-21 (`Today.editEvent`; `sebastian-calendar.mjs` §9).* ~~Calendar blocks have no ✎ edit by mouse; the add form is below the fold at 800 px.~~ ✎ Edit in place with an Undo; ＋ Add beside the day's name.
-- **The walkthrough doesn't bring you back:** Walk → "Bring a book in" → ✕ lands you in the world.
-- `favicon.ico` 404s on every load.
+- ✅ *Fixed 2026-12-21 (branch `small-frictions`; `test/live/dogfood-walk.mjs` §8¾).* ~~**The walkthrough doesn't bring you back:** Walk → "Bring a book in" → ✕ lands you in the world.~~ A room opened from a walk door closes (✕ or Esc) back onto the walk, at the stage and scroll you left; a room opened any other way closes exactly as before.
+- ✅ *Fixed 2026-12-21 (branch `small-frictions`).* ~~`favicon.ico` 404s on every load.~~ index.html links `build/icon.ico` (the app icon); `dogfood-walk.mjs` fails on any 404 at load.
 
 ## What works, and must not break
 

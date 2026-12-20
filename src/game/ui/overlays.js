@@ -70,7 +70,8 @@ import { parseCourse, emitCourse, COURSE_EXT,
          courseFromLesson, lessonFromCourse, courseStanding,
          courseSyllabus, moduleParts, moduleChecklist } from '../data/course-format.js';
 import { initTutorial, openTutorial, tutorialStart, tutorialGo, tutorialPickLesson,
-         tutorialTickReady, tutorialSetOutcome, tutorialPublish, tutorialRecordGraduation }
+         tutorialTickReady, tutorialSetOutcome, tutorialPublish, tutorialRecordGraduation,
+         takeWalkReturn, forgetWalkReturn, returnToWalk }
   from './tutorial.js';
 import { catalogueBrief, briefCaveat } from '../data/catalogue-brief.js';
 import { REFERENCE, lookup as refLookup, refLine, referenceBlock } from '../data/reference.js';
@@ -2549,11 +2550,25 @@ function yieldBookAudio(){
   return false;
 }
 export function closeUI(){
+  /* A room opened from a walk door goes back to the walk (ui/tutorial.js,
+     "THE WAY BACK"). Spent here whatever happens next, so it is one return. */
+  const armed = takeWalkReturn();
+  const walk = armed && state.ui && state.ui!=='tutorial' ? armed : null;
   state.ui=null; hideAllOv(); stopTyping();
   if(state.pocketSlug){ /* the book is pocketed — never interrupt it */ }
   else if(state.bookAudio && isSpeaking()){ pauseSpeaking(); showBookPocketFor(state.bookAudio); }
   else stopSpeaking();
   state.audioReturnSlug=null; state.notesLogEdit=null; persist();
+  /* AFTER THIS PRESS'S OWN HANDLER, never later. Many presses are
+     `closeUI();openSomething()` — a room handing you to a chat, the bar, the
+     next room — and those must land where they point, not on the walk. So
+     the walk comes back only if, once the press has finished, nothing else
+     took the screen. A microtask is the end of the same click or keystroke,
+     not a timer: nothing here waits on a clock. */
+  if(walk) queueMicrotask(()=>{
+    if(state.ui || (state.dialog && !state.dialog.minimized) || isButlerBarOpen() || atTitleScreen()) return;
+    returnToWalk(walk);
+  });
 }
 
 /* The Account panel is gone (2026-08-02). It existed to sign in to a hosted
@@ -2563,7 +2578,9 @@ export function closeUI(){
    the pause menu are how a save moves between machines. */
 
 /* ----- Pause menu — reachable with Esc from the open world, or the ☰ HUD button ----- */
-export function openMenu(){ state.ui='menu'; hideAllOv(); renderMenu(); showOv('menuOv'); document.getElementById('menuOv').scrollTop=0; awardBadge('first-menu'); }
+/* forgetWalkReturn: a menu opened over a room is a deliberate step away, so
+   "▸ Resume" there means the world, not the walk (ui/tutorial.js). */
+export function openMenu(){ forgetWalkReturn(); state.ui='menu'; hideAllOv(); renderMenu(); showOv('menuOv'); document.getElementById('menuOv').scrollTop=0; awardBadge('first-menu'); }
 /* ★ ALL ROOMS, ONE PRESS BELOW THE MENU (2026-12-21). The menu had grown to
    58 buttons under 14 headings, 29 of them rooms — and DESIGN-PRINCIPLES
    says, in so many words, not "a menu of 29 doors". The rooms are not

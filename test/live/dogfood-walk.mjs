@@ -248,6 +248,62 @@ await wait(400);
 ok('a row that is NOT a calendar entry still goes where it went (📚 → the reader)', bookRow && await ovOpen(p, 'readerOv') && !(await ovOpen(p, 'calendarOv')));
 await p.keyboard.press('Escape'); await wait(250);
 
+console.log('\n8¾ · the walk brings you back\n');
+/* Found by the scout, 2026-12-21: Walk → a step → ✕ landed you in the open
+   world, and the walk was three presses away. Every door of the stage in
+   front of you, by mouse; closed by ✕ on the first, by Esc on the rest. */
+await p.click('#menuBtn'); await wait(250);
+ok('🚶 the walk is in the menu', await clickText('#menuPanel .menuItem', /A walk through the Pavilion/));
+await wait(300);
+const stageOf = () => p.evaluate(() => { const c = [...document.querySelectorAll('#tutorialPanel .card .t')].find(e => /·/.test(e.textContent) && /[A-Z]{3}/.test(e.textContent)); return c ? c.innerText.trim() : ''; });
+const stage = await stageOf();
+const doorButtons = await p.evaluate(() => [...document.querySelectorAll('#tutorialPanel button')].filter(x => /^tutorialGo\(/.test(x.getAttribute('onclick') || '')).map(x => x.textContent.trim()));
+ok('the walk offers doors to press', doorButtons.length >= 2, doorButtons.join(' / '));
+let doorN = 0;
+for (const label of doorButtons) {
+  if (!(await ovOpen(p, 'tutorialOv'))) { await p.click('#menuBtn'); await wait(200); await clickText('#menuPanel .menuItem', /A walk through the Pavilion/); await wait(250); }
+  await p.evaluate(() => { document.getElementById('tutorialOv').scrollTop = 120; });
+  const pressed = await p.evaluate((l) => { const x = [...document.querySelectorAll('#tutorialPanel button')].find(e => e.textContent.trim() === l && /^tutorialGo\(/.test(e.getAttribute('onclick') || '')); if (x) x.click(); return !!x; }, label);
+  await wait(350);
+  const left = !(await ovOpen(p, 'tutorialOv')) && await p.evaluate(() => !!document.querySelector('.overlay.open'));
+  if (doorN === 0) await shot('13e-walk-door');
+  const byX = doorN === 0 && await p.evaluate(() => { const x = document.querySelector('.overlay.open .xbtn'); if (x) x.click(); return !!x; });
+  if (!byX) await p.keyboard.press('Escape');
+  await wait(300);
+  const back = await ovOpen(p, 'tutorialOv');
+  ok(`"${label}" → ${byX ? '✕' : 'Esc'} lands back on the walk`, pressed && left && back, pressed ? (left ? '' : 'the door opened no room') : 'button gone');
+  if (back) {
+    ok(`  …at the same stage, scrolled where you were, and it says so`, (await stageOf()) === stage
+      && await p.evaluate(() => document.getElementById('tutorialOv').scrollTop) > 0
+      && await visible(p, '#tutBack'));
+  }
+  if (doorN === 0) await shot('13f-walk-back');
+  doorN++;
+}
+/* Room to room inside the visit keeps the way back: the shelf → a book → Esc. */
+await clickText('#tutorialPanel button', /Your Shelf/); await wait(300);
+const toBook = await p.evaluate(() => { const x = [...document.querySelectorAll('#myLibOv [onclick*="openReader"]')][0]; if (x) x.click(); return !!x; });
+await wait(400);
+ok('walk → 📕 Your Shelf → a book: the reader is up', toBook && await ovOpen(p, 'readerOv'));
+await p.keyboard.press('Escape'); await wait(300);
+ok('…and Esc from the BOOK still lands back on the walk', await ovOpen(p, 'tutorialOv'));
+/* A press that hands you on (closeUI();talkTo(…)) lands where it points.
+   Stage 2's "👥 Who to ask" door is not on this save's stage, so the door
+   press is the function the button runs; the resident is pressed by mouse. */
+await p.evaluate(() => window.tutorialGo('openRoster')); await wait(300);
+await clickText('#rosterOv [onclick]', /Sebastian/); await wait(400);
+ok('walk → 👥 Who to ask → Sebastian: the chat is up and the walk did NOT jump over it',
+  await p.evaluate(() => getComputedStyle(document.getElementById('chatOv')).display !== 'none') && !(await ovOpen(p, 'tutorialOv')));
+await p.keyboard.press('Escape'); await wait(300);
+if (!(await ovOpen(p, 'tutorialOv'))) { await p.click('#menuBtn'); await wait(200); await clickText('#menuPanel .menuItem', /A walk through the Pavilion/); await wait(250); }
+await p.evaluate(() => document.querySelector('#tutorialPanel .xbtn').click()); await wait(250);
+ok('✕ on the walk itself is the open world, as always', !(await p.evaluate(() => !!document.querySelector('.overlay.open'))));
+await p.click('#menuBtn'); await wait(250);
+await clickText('#menuPanel .menuItem', /Your Shelf/); await wait(300);
+ok('a room opened NOT from the walk…', await ovOpen(p, 'myLibOv'));
+await p.evaluate(() => document.querySelector('#myLibOv .xbtn').click()); await wait(300);
+ok('…closes to the open world exactly as before', !(await p.evaluate(() => !!document.querySelector('.overlay.open'))));
+
 console.log('\n9 · every panel the walk opened closes by its ✕\n');
 await p.click('#menuBtn'); await wait(250);
 await p.evaluate(() => document.querySelector('#menuPanel .xbtn').click()); await wait(250);

@@ -92,8 +92,10 @@ each with **Ask me first** to take it back.
 **Staying on topic.** Under the top-left corner, a quiet line says what you're
 on and what's next, for example *▶ Now: Deep work · until 11:00 · then Dentist
 14:30*. It never pops up or chimes, it disappears when nothing timed is left
-today, and clicking it opens today's calendar. **📅 Sebastian's Calendar**
-sits in the menu's *Your day*, and opens on **today** (the month is one press back, at the
+today, and clicking it opens today's calendar. In **☀ Today**, a calendar
+entry shows its time (*📌 14:30–15:30 Dentist*) and pressing it opens that
+day in the calendar. **📅 Sebastian's Calendar** sits in the
+menu's *Your day*, and opens on **today** (the month is one press back, at the
 top). The day view marks the
 entry you're in with **▶ now**, lists your free stretches, and has a **🎩 Tell
 Sebastian** button: anything you type there without a day lands on the day
@@ -1390,7 +1392,10 @@ through it** button — five short stages, and the first ends with a book you
 chose, a note you wrote, and it in your bag. It is re-openable from the pause
 menu (**🧭 A walk through the Pavilion**), nothing is locked behind it, and a
 stage you have already done shows as finished with the evidence rather than
-asking you to do it again.
+asking you to do it again. A room you open from one of its buttons brings you
+back: close it (✕ or Esc) and you are on the walk again, at the stage you
+left, with *↩ Back on the walk, where you left it*. ✕ on the walk itself is
+the open world, as always.
 
 **Before this table: open ⚙ Manage AI connections and read the top card.** It
 says which of these you are actually in, in a sentence, rather than making you
