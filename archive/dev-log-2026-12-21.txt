@@ -190,3 +190,52 @@ Undo line, Undo exact and in order. Broken on purpose: the Undo line hidden ->
 "and says so, with an Undo" FAILs (and the run stops loudly on the missing
 button). Picture read: cal-6-removed. panel-snapshots identical (78 doors).
 
+==== 5b · THE CALENDAR MOVES, AND WHAT THE MOVE FOUND ====
+
+Sebastian's Calendar (193 lines: the date helpers, the header line, month
+and day views, add/remove/bell) is now systems/today/ui/calendar.js. Cut by
+script between its own two anchors, asserted byte for byte, never retyped.
+hideAllOv/showOv come through initCalendar(); everything else is imported
+from where it lives. overlays.js keeps the import, one init call, the window
+exports and a pointer comment. 14,799 -> 14,613 lines.
+
+Golden master: IDENTICAL, 78 doors. And still the move was broken: overlays.js
+called renderCalendar() in two hand-offs (the bar's afterWrite and watch's
+onAnswered). The build passed, npm test passed, and four live suites threw
+"renderCalendar is not defined". THE GOLDEN MASTER PROVES THE HTML, NOT THE
+WIRING. My dependency scan had missed it too: it took the first mention of
+"Object.assign(window" as the export block, and the first mention is the
+map's comment at line 184, so it was blind to the whole file. A scanner is
+proven or it is not a scanner.
+
+The ReferenceError guard reads every ui module EXCEPT overlays.js (its regex
+literals give 16 false alarms). A move's second half lives exactly there. New
+guard in smoke.mjs: any name declared at the top of another ui module that
+overlays.js executes bare without importing. First run, before today's fix
+was even needed: ONE hit, and it was real.
+
+  DRAFT_SYS. The Learning Tree moved to ui/lesson-tree.js on 2026-08-04 and
+  took the drafting prompt with it. overlays.js still named it in the Study
+  Table's draftText hand-off. So "Draft a lesson from these notes" with a
+  model connected threw before the request, and the catch said "the
+  connection flickered — drafting the shape without it". For four months the
+  model was never asked, and the connection got the blame. study-table.mjs
+  could not see it (it holds with or without a model, on purpose); nothing
+  read that prompt off the wire.
+
+Fixed (exported, imported). Proven both ways: the guard names renderCalendar
+when its import is taken out, and names DRAFT_SYS on the old code.
+note-authorship.mjs §3 now reads the table's draft off the fake model's wire:
+on the old code, five FAILs and the exact sentence a visitor got; on the fix,
+the drafting prompt arrives, authors labelled, the model's line in the draft.
+
+Also: test/sabotage/architecture.mjs re-anchored to 'export function
+openBadges(){' (25 of 25 behave); schedule-mirror §3b reads the header from
+its new home. It went red on the move first, a scrape finding 0 chars that
+refused to pass, as written.
+
+Green: npm test (8), panel-snapshots identical, sebastian-calendar,
+calm-words, today-commands, sebastian-watch, track-record, butler-bar,
+dogfood-walk, preflight, every-room, note-authorship, study-table,
+save-safety, module-checklist, resident-reach (Electron).
+

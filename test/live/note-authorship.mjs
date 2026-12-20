@@ -178,6 +178,42 @@ if (!lastPrompt) {
     /passage turns on/.test(sent) && /Assent is the only thing/.test(sent));
 }
 
+/* ---------- 3 · THE STUDY TABLE'S DRAFT, OFF THE WIRE (2026-12-21) ----------
+   "Draft a lesson from these notes" at the Learning Desk asks the model for one
+   line per part you worked. From 2026-08-04 until today IT NEVER ASKED: the
+   Learning Tree's move took DRAFT_SYS with it, overlays.js still named it, and
+   the ReferenceError was caught and told the visitor "the connection flickered
+   — drafting the shape without it". study-table.mjs could not see it (it holds
+   with or without a model, by design), and nothing read this prompt off the
+   wire. Found by widening npm test's ReferenceError scan to overlays.js. */
+console.log('\nThe Study Table — its draft reaches the model\n');
+lastPrompt = null;
+const tableDraft = await p.evaluate(async (s) => {
+  closeUI(); openReader(s); await openFullText(s); minimizeReader();
+  await new Promise(r => setTimeout(r, 250));
+  openLearningDesk(); await new Promise(r => setTimeout(r, 250));
+  learnTab('book'); await new Promise(r => setTimeout(r, 600));
+  const offered = /Draft a lesson from these notes/.test(document.getElementById('learnBody').textContent);
+  if (!offered) return { offered };
+  studyDraftLesson();
+  let said = '';
+  for (let i = 0; i < 40; i++) {
+    await new Promise(r => setTimeout(r, 250));
+    const m = document.getElementById('studyDraftMsg'); if (m && m.textContent) said = m.textContent;
+    const t = document.getElementById('mlSteps'); if (t && t.value) break;
+  }
+  return { offered, said, steps: document.getElementById('mlSteps')?.value || '' };
+}, SLUG);
+ok('the table offers a lesson from the notes', tableDraft.offered);
+const tableSent = lastPrompt ? (lastPrompt.messages || []).map(m => m.content).join('\n---\n') : '';
+ok('THE DRAFT ACTUALLY REACHES THE MODEL (it threw before the wire since 2026-08-04)', !!lastPrompt,
+  lastPrompt ? 'a request arrived' : 'nothing arrived; the table said: ' + tableDraft.said);
+ok('and it is the drafting job\'s prompt, not a resident\'s', /You are helping draft one practical lesson/.test(tableSent));
+ok('it does not blame the connection', !/connection flickered/.test(tableDraft.said), tableDraft.said);
+ok('whose note is whose, on the wire', /\[the AI[^\]]*\]/.test(tableSent) && /\[user 1\][^\n]*Assent/.test(tableSent));
+ok('and the model\'s line lands in the draft, for you to change', /Read it again, slowly/.test(tableDraft.steps),
+  tableDraft.steps.split('\n')[0]);
+
 console.log('\npage errors:', errs.length ? errs.slice(0, 3) : 'none');
 console.log('screenshots -> test/live/_authorship-*.png');
 await b.close(); server.close();

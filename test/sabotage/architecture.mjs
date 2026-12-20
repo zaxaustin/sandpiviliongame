@@ -16,7 +16,7 @@ console.log('baseline: green\n');
 
 const OV = 'src/game/ui/overlays.js';
 const OWN = 'src/game/systems/owners.js';
-const ANCHOR = 'export function openCalendar(){';   // a stable line to add code before
+const ANCHOR = 'export function openBadges(){';   // a stable line to add code before
 
 const CASES = [
   { f: OV, name: 'a new write to notes from overlays (the ratchet)',
@@ -67,7 +67,7 @@ const CASES = [
     find: 'export function migrate(', with: 'function _sab(){ data.notes.push({}); }\nexport function migrate(',
     expect: /data\.notes is written from outside records \d+ times[^\n]*\n(?:[^\n]*\n)*?\s+services\/storage\/migrations\.js:\d+/ },
   { f: OWN, name: 'a zone drawn outside the storage service (an exemption anyone can draw)',
-    find: 'export const MIGRATION_ZONES = [', with: "export const MIGRATION_ZONES = [\n  { file: 'ui/overlays.js', from: 'export function openCalendar(){', to: 'export function' },",
+    find: 'export const MIGRATION_ZONES = [', with: "export const MIGRATION_ZONES = [\n  { file: 'ui/overlays.js', from: 'export function openBadges(){', to: 'export function' },",
     expect: /puts a zone in ui\/overlays\.js, which is not the storage service's/ },
   { f: OV, name: 'removing a write without lowering the baseline',
     find: '  data.waypoints.unshift(', with: '  [].unshift(',

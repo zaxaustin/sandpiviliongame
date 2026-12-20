@@ -132,13 +132,16 @@ const m = scheduleMirror(C(BASE), { now: NOW });
    may have to give", "slipped past their due date", "well done"). It must now
    come from mirrorLine(), and no judging word may sit in the code that draws
    it. Read from the source, comments stripped (a comment quoting the OLD
-   words is history, not a sentence anybody sees). */
+   words is history, not a sentence anybody sees).
+   The calendar moved out of overlays.js, verbatim, the same day
+   (systems/today/ui/calendar.js). This scrape went red on the move, as it
+   should: it found 0 chars and refused to pass. */
 {
-  const ov = stripCommentsKeepLines(readSource(new URL('../../src/game/ui/overlays.js', import.meta.url)));
+  const ov = stripCommentsKeepLines(readSource(new URL('../../src/game/systems/today/ui/calendar.js', import.meta.url)));
   const at = ov.indexOf('function butlerAdvisoryLine(');
   const end = ov.indexOf('\nfunction renderCalendarMonth(', at);
   const header = at >= 0 && end > at ? ov.slice(at, end) : '';
-  ok(header.length > 80, 'found the calendar line and header in overlays.js (' + header.length + ' chars) — a scrape that finds nothing must not pass');
+  ok(header.length > 80, 'found the calendar line and header in systems/today/ui/calendar.js (' + header.length + ' chars) — a scrape that finds nothing must not pass');
   ok(/mirrorLine\(data/.test(header), 'the calendar\'s line comes from mirrorLine(), the one place its words are judged');
   const esc = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const judging = new RegExp('(^|[^a-z])(' + JUDGING.map(esc).join('|') + '|no judgement|in good order|blank page)([^a-z]|$)', 'i');

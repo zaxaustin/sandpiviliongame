@@ -779,7 +779,7 @@ export function treeTab(mode){ state.treeView={mode}; renderLearningTree(); }
    comes back badly costs that one field, not the draft. Slower in wall-clock,
    far more likely to actually finish. Prerequisites are still never asked for:
    structure is direction, and direction stays the visitor's. */
-const DRAFT_SYS = 'You are helping draft one practical lesson someone will actually walk. '
+export const DRAFT_SYS = 'You are helping draft one practical lesson someone will actually walk. '
   +'You are asked ONE small question at a time. Answer that question only, in one line, '
   +'with no label, no preamble, no markdown and no explanation of what you are doing. '
   +'Steps must be things a person DOES, not things they read about. Be concrete and unpretentious.';

@@ -369,7 +369,9 @@ order, each its own branch (today's record: `archive/dev-log-2026-12-21.txt`):
 4. ✅ **The badge popup, and Sebastian's judgemental-sounding line.** *Built
    2026-12-21: the toast bottom-left, 2.6 s, held while you type; the calendar
    line is `mirrorLine()`, a plain fact, with **Answer it** when it asks.*
-5. **The Today extraction, under the ownership rule** (P1, the calendar).
+5. ✅ **The Today extraction, under the ownership rule** (P1, the calendar).
+   *Done 2026-12-21: `Today.removeEvent` / `Today.setRemind` first, then the
+   panel moved verbatim to `systems/today/ui/calendar.js`; ratchet 144.*
 6. **A fresh beta installer** (0.1.0-beta.8.1), used as the daily environment.
 
 **Then, still Stage 1: the six dependability bugs two scouts found** by mouse

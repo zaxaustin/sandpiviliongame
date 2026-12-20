@@ -478,8 +478,12 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > "how's my week" in Sebastian's bar with no model); **the next honest step
 > into Today's Tasks** (📋 on the record, through `courseToTasks`); **the
 > badge popup and the calendar's line** (bottom-left, held while you type;
-> `mirrorLine()`, facts only). Next, in order: P1 (the calendar) under the
-> ownership rule; cut 0.1.0-beta.8.1.
+> `mirrorLine()`, facts only); **P1, the calendar**, its writes made Today
+> commands (Remove has an Undo) and then moved verbatim to
+> `systems/today/ui/calendar.js` (golden master identical; ratchet 144). The
+> move's second half found a four-month-old silent bug: the Study Table's AI
+> draft never reached the model (`DRAFT_SYS`); fixed, and `npm test` now
+> guards both halves of every move. Next: cut 0.1.0-beta.8.1.
 >
 > **🐝 THE SWARM, 2026-12-20 (evening).** Five agents: an overlays census, a
 > code-health audit, two web researchers, and the golden-master builder.

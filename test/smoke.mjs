@@ -899,6 +899,46 @@ for (const [key, s] of Object.entries(scenes)) {
       }
     }
   }
+
+  /* ⚠ AND overlays.js ITSELF, FOR WHAT HAS LEFT IT (2026-12-21). The scan above
+     skips overlays.js (14,000 lines of regex literals it cannot parse: 16 false
+     alarms like /Mac|iPhone/ read as names). But a MOVE has two halves, and the
+     second is overlays.js still calling a name that went with the panel. The
+     calendar's move left `renderCalendar()` behind in two hand-offs; the build
+     and npm test passed and four live suites threw. Looking for it found an
+     older one: `DRAFT_SYS` left with the Learning Tree on 2026-08-04, and the
+     Study Table's AI draft has thrown since, its catch telling the visitor
+     "the connection flickered". So: any name declared at the top of another
+     ui module that overlays.js executes bare without declaring or importing. */
+  {
+    const homeOf = new Map();
+    for (const file of moved) {
+      if (file === 'overlays.js') continue;
+      const s = readFileSync(new URL(file, uiDir), 'utf8');
+      for (const m of s.matchAll(/^(?:export\s+)?(?:async\s+)?(?:function\s*\*?\s*([A-Za-z_$][\w$]*)|(?:const|let|var)\s+([A-Za-z_$][\w$]*))/gm)) {
+        const n = m[1] || m[2];
+        if (!homeOf.has(n)) homeOf.set(n, file);
+      }
+    }
+    if (homeOf.size < 100) fail(`smoke: the moved-name guard read only ${homeOf.size} top-level names from the moved ui files — the scan has drifted, and a scan that reads nothing finds nothing`);
+    const ovSrcR = readFileSync(new URL('overlays.js', uiDir), 'utf8');
+    const ovCode = executable(ovSrcR)
+      .replace(/\bimport\s*\{[^}]*\}\s*from\b/g, m => m.replace(/[^\n]/g, ' '))
+      .replace(/\bimport\s+[A-Za-z_$][\w$]*\s*,?\s*(?:\{[^}]*\})?\s*from\b/g, m => m.replace(/[^\n]/g, ' '))
+      .replace(/\bimport\s*\*\s*as\s+[A-Za-z_$][\w$]*\s+from\b/g, m => m.replace(/[^\n]/g, ' '));
+    const ovHave = declaredIn(ovSrcR, ovCode);
+    const ovSeen = new Set();
+    const ovLines = ovCode.split('\n');
+    for (let i = 0; i < ovLines.length; i++) {
+      for (const m of ovLines[i].matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)/g)) {
+        const n = m[1];
+        if (ovSeen.has(n) || !homeOf.has(n) || ovHave.has(n) || KEYWORDS.has(n) || GLOBALS.has(n)) continue;
+        if (/^\s*:(?!:)/.test(ovLines[i].slice(m.index + n.length))) continue;   // an object key
+        ovSeen.add(n);
+        fail(`ui/overlays.js:${i + 1} executes '${n}', which now lives in src/game/ui/${homeOf.get(n)} and overlays.js does not import — the half of a move nothing else catches: a ReferenceError the first time that branch runs`);
+      }
+    }
+  }
 }
 
 /* ---------- copyright triage ----------

@@ -222,6 +222,15 @@ both, and rule 2 settles them.
   `ai/provider.js`'s exports. **A wider one-off scan across every local import
   in `src/game` found no other instance** (validated by re-introducing the known
   bug — a clean scan from an unproven scanner is a vacuous pass).
+  ⚠ **There was another, and a move made it (2026-12-21).** `DRAFT_SYS` left
+  `overlays.js` with the Learning Tree on 2026-08-04 while `overlays.js` still
+  named it, so the Study Table's AI draft threw before it reached the model
+  and told the visitor *"the connection flickered"* for four months. The
+  per-module scan skipped `overlays.js` itself, the one file every move
+  leaves names behind in. `npm test` now checks it for any name that lives at
+  the top of another ui module and is not imported; it caught today's
+  `renderCalendar()` as well. **Every move has two halves: the new file's
+  imports, and what the old file still calls.**
 
 ---
 
