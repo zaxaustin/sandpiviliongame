@@ -136,3 +136,17 @@ the conflict card with both versions.
 NEXT: the positive loop. A "📤 Export friction" button (friction notes → one
 markdown file → the repo's feedback/ folder), then a personal build to live
 in for a week.
+
+THE POSITIVE LOOP, first half (merged): "fix: …" notes leave as one
+markdown file from Your Notes ("📤 Export friction (N)"), into feedback/,
+which CLAUDE.md now tells every session to read first. Proven live: the
+suite downloads the file and reads it back.
+Housekeeping: overlays.js grew 14,555 -> 14,715 today (imports, wiring, the
+export handler); smoke's line-count guard caught the stale number.
+
+NOT DONE, on purpose: the personal installer. release/ already holds
+0.1.0-beta.7.2, so a build means a version bump to beta.8 and new SHA-256
+lines in the shipping docs (verify:release) — a release, which is the
+steward's call. When agreed: bump, `npm run electron:build:beta`, both
+artifact suites (ELECTRON_RUN_AS_NODE unset), verify:release, install, and
+live in it for a week, exporting friction into feedback/.
