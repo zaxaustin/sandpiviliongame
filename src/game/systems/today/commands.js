@@ -23,6 +23,8 @@
    the caller's, so a form keeps its exact words and Sebastian keeps his.
    ================================================================ */
 
+import { canWatch, CHECKIN_ANSWERS } from '../../data/watch.js';
+
 let deps = null;
 /** deps: { getData, persist, todayKey, defaultBlocks }  (getData and defaultBlocks are functions)
     getData is a FUNCTION, read at call time. overlays.js wires this while
@@ -116,7 +118,64 @@ export function markReminded(id, at = Date.now()) {
     revert: { system: 'today', op: 'markReminded', field: 'calendar', id, before, after: snap(e) } };
 }
 
+/* ---- 🎯 keep me on it (slice C2) --------------------------------------------
+   THE AGREEMENT is a mark on a block you made: `watch:true`. Only a block with
+   a start and an end can carry it (data/watch.js canWatch): being kept on
+   something needs to know when it ends. Turning it off deletes the field, so
+   an entry you never marked looks exactly as it always did. */
+export function setWatch(id, on) {
+  const { data } = need();
+  const e = (data.calendar || []).find(x => x && x.id === id);
+  if (!e) return { ok: false, why: 'no-such-entry' };
+  if (on && !canWatch(e)) return { ok: false, why: 'watch-needs-start-and-end' };
+  if (!!e.watch === !!on) return { ok: true, id, already: true, entry: e };
+  const before = snap(e);
+  if (on) e.watch = true; else delete e.watch;
+  save();
+  return { ok: true, id, entry: e,
+    revert: { system: 'today', op: 'setWatch', field: 'calendar', id, before, after: snap(e) } };
+}
+
+/* A check-in point has been ASKED (or let go): bookkeeping, like `reminded`,
+   so nothing asks twice. `rung` is { start?, mid?, end? } of times. */
+export function markRung(id, points, at = Date.now()) {
+  const { data } = need();
+  const e = (data.calendar || []).find(x => x && x.id === id);
+  if (!e) return { ok: false, why: 'no-such-entry' };
+  const list = (Array.isArray(points) ? points : [points]).filter(p => p === 'start' || p === 'mid' || p === 'end');
+  const fresh = list.filter(p => !(e.rung && e.rung[p]));
+  if (!fresh.length) return { ok: true, id, already: true, entry: e };
+  const before = snap(e);
+  e.rung = { ...(e.rung || {}) };
+  for (const p of fresh) e.rung[p] = at;
+  save();
+  return { ok: true, id, entry: e,
+    revert: { system: 'today', op: 'markRung', field: 'calendar', id, before, after: snap(e) } };
+}
+
+/* YOUR ANSWER, kept as a fact about the day and never a grade.
+   `checkins` is the plain history ({ point, answer, at }); `kept` is the end's
+   answer, the one B3's "kept vs planned" reads. The answers each point may
+   take are data/watch.js's CHECKIN_ANSWERS; anything else is refused with a
+   reason rather than stored. Undo puts the entry back exactly as it was. */
+export function recordCheckIn(id, { point, answer, at = Date.now() } = {}) {
+  const { data } = need();
+  const e = (data.calendar || []).find(x => x && x.id === id);
+  if (!e) return { ok: false, why: 'no-such-entry' };
+  if (!CHECKIN_ANSWERS[point]) return { ok: false, why: 'no-such-point' };
+  if (!CHECKIN_ANSWERS[point].includes(answer)) return { ok: false, why: 'no-such-answer' };
+  const before = snap(e);
+  e.checkins = [...(Array.isArray(e.checkins) ? e.checkins : []), { point, answer, at }];
+  if (point === 'end') e.kept = answer;
+  save();
+  return { ok: true, id, entry: e,
+    revert: { system: 'today', op: 'recordCheckIn', field: 'calendar', id, before, after: snap(e) } };
+}
+
 /* ---- undo ------------------------------------------------------------------ */
+/* The ops whose undo puts the entry BACK as it was (they changed one, not
+   added one). One set, so a new command cannot be half-registered. */
+const RESTORES = new Set(['moveEvent', 'markReminded', 'setWatch', 'markRung', 'recordCheckIn']);
 export function revert(r, { force = false } = {}) {   // force: the person saw both versions and chose to remove it anyway
   const { data } = need();
   if (!r || r.system !== 'today') return { ok: false, why: 'not-today' };
@@ -130,7 +189,7 @@ export function revert(r, { force = false } = {}) {   // force: the person saw b
   if (now !== r.after && !force) return { ok: false, conflict: true, now: list[i], then: JSON.parse(r.after) };
   /* a MOVE is undone by putting the entry back exactly as it was; an ADD by
      taking it out */
-  if (r.op === 'moveEvent' || r.op === 'markReminded') list[i] = JSON.parse(r.before);
+  if (r.before !== undefined && RESTORES.has(r.op)) list[i] = JSON.parse(r.before);
   else list.splice(i, 1);
   save();
   return { ok: true };
@@ -159,6 +218,9 @@ export function moveEvent(id, { date, start, end } = {}) {
   if (start) e.start = start;
   if (newEnd !== undefined) e.end = newEnd || '';
   delete e.reminded;
+  /* A moved 🎯 block is a new agreement about time: its check-ins are asked
+     afresh. What you ANSWERED (checkins, kept) stays: it happened. */
+  delete e.rung;
   save();
   return { ok: true, id, entry: e,
     revert: { system: 'today', op: 'moveEvent', field: 'calendar', id, before, after: snap(e) } };
@@ -222,7 +284,9 @@ export function plan({ date, cap = 4 } = {}) {
   const day = data.planner[k];
   const todos = ((day && day.sparks) || []).filter(s => !s.done);
   const lines = [
-    ...events.map(e => ({ kind: 'event', text: (e.start ? e.start + ' ' : '') + e.title + (e.remind ? ' 🔔' : '') })),
+    /* 🎯 where he checks in (its start IS the bell, so no 🔔 beside it: the
+       calendar's day draws the same rule) */
+    ...events.map(e => ({ kind: 'event', text: (e.start ? e.start + ' ' : '') + e.title + (e.watch && canWatch(e) ? ' 🎯' : e.remind ? ' 🔔' : '') })),
     ...todos.map(s => ({ kind: 'todo', text: s.text })),
   ];
   const shown = lines.slice(0, cap);

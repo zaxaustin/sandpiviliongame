@@ -186,5 +186,50 @@ const json = (x) => JSON.stringify(x);
   ok(mv.ok && !('reminded' in s.data.calendar[0]), 'a moved reminder may ring again (moveEvent clears it)');
 }
 
+/* ---- 🎯 keep me on it (slice C2): the agreement, the asking, the answer ---- */
+{
+  const s = freshStore();
+  const blk = Today.addEvent({ date: '2026-12-19', start: '09:00', end: '11:00', title: 'Writing' });
+  const dot = Today.addEvent({ date: '2026-12-19', start: '12:00', title: 'Call' });
+  const before = json(s.data);
+  ok(!Today.setWatch(dot.id, true).ok && Today.setWatch(dot.id, true).why === 'watch-needs-start-and-end',
+     'a time with no end cannot be kept-on, and says why');
+  const w = Today.setWatch(blk.id, true);
+  ok(w.ok && s.data.calendar[0].watch === true && w.revert, 'setWatch marks a block 🎯 and returns its undo');
+  ok(Today.setWatch(blk.id, true).already, 'marking it twice is a no-op, said');
+  const r1 = Today.markRung(blk.id, ['start'], 111);
+  ok(r1.ok && s.data.calendar[0].rung.start === 111, 'markRung records that a point was asked');
+  ok(Today.markRung(blk.id, 'start', 222).already && s.data.calendar[0].rung.start === 111, 'a point is asked once; a second mark changes nothing');
+  ok(!Today.recordCheckIn(blk.id, { point: 'mid', answer: 'kept' }).ok, 'an answer the point does not take is refused (mid cannot be "kept")');
+  ok(!Today.recordCheckIn(blk.id, { point: 'later', answer: 'on' }).ok, 'a point that does not exist is refused');
+  ok(json(s.data.calendar[0]).indexOf('checkins') < 0, 'a refused answer writes nothing');
+  const a1 = Today.recordCheckIn(blk.id, { point: 'mid', answer: 'back', at: 333 });
+  ok(a1.ok && s.data.calendar[0].checkins.length === 1 && !('kept' in s.data.calendar[0]), 'a mid answer is kept in the history and sets no "kept"');
+  const a2 = Today.recordCheckIn(blk.id, { point: 'end', answer: 'partly', at: 444 });
+  ok(a2.ok && s.data.calendar[0].kept === 'partly' && s.data.calendar[0].checkins.length === 2, 'the end answer is the fact the week will read: kept = partly');
+  ok(Today.revert(a2.revert).ok && !('kept' in s.data.calendar[0]) && s.data.calendar[0].checkins.length === 1, 'undo puts the answer back exactly as it was');
+  ok(Today.revert(a1.revert).ok && Today.revert(r1.revert).ok && Today.revert(w.revert).ok && json(s.data) === before,
+     'undoing all of it, in order, restores the save byte for byte');
+  /* a moved 🎯 block is asked afresh; what you answered stays */
+  Today.setWatch(blk.id, true); Today.markRung(blk.id, ['start', 'mid'], 5);
+  Today.recordCheckIn(blk.id, { point: 'mid', answer: 'on', at: 6 });
+  Today.moveEvent(blk.id, { start: '14:00' });
+  ok(!('rung' in s.data.calendar[0]) && s.data.calendar[0].checkins.length === 1 && s.data.calendar[0].end === '16:00',
+     'moveEvent clears the asking (rung) but keeps the answers, and keeps the length');
+  /* a hand edit after an answer is a conflict, never overwritten */
+  const a3 = Today.recordCheckIn(blk.id, { point: 'end', answer: 'kept', at: 7 });
+  s.data.calendar[0].title = 'Writing (renamed)';
+  const c = Today.revert(a3.revert);
+  ok(c.conflict && s.data.calendar[0].kept === 'kept', 'undoing an answer after a hand edit is a conflict, said, and changes nothing');
+  /* the bar's agenda draws the day view's rule: 🎯 where he checks in, and no
+     🔔 beside it (its start IS the bell); a plain bell keeps its 🔔 */
+  s.data.calendar[0].remind = true;
+  const rem = Today.addEvent({ date: '2026-12-19', start: '18:00', title: 'Bins out', remind: true });
+  const lines = Today.plan({ date: '2026-12-19', cap: 9 }).lines.map(l => l.text);
+  ok(lines.some(t => /Writing \(renamed\) 🎯$/.test(t)) && !lines.some(t => /Writing.*🔔/.test(t)) && lines.some(t => /Bins out 🔔$/.test(t)),
+     'plan(): a 🎯 block shows 🎯 and not 🔔; a plain bell keeps its 🔔 — ' + JSON.stringify(lines));
+  void rem;
+}
+
 if (failures) { console.error(`✗ commands: ${failures} of ${checks} failed`); process.exit(1); }
 console.log(`✓ commands: ${checks} checks — every write returns its undo, undo is exact, a hand edit is a conflict`);

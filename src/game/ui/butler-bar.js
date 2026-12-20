@@ -38,7 +38,7 @@ import * as Today from '../systems/today/index.js';
 import * as Records from '../systems/records/index.js';
 import { parseIntent, cleanPermissions } from '../data/intents.js';
 import { PLACES } from '../data/places.js';
-import { watchSection, setWatchNotify, setWatchQuiet } from './watch.js';
+import { watchSection, setWatchNotify, setWatchQuiet, checkInHTML } from './watch.js';
 
 let deps = {};
 /** deps: { talkTo, sendCurrentChatMessage, blip, sceneName, calendarDay, afterWrite } — filled by overlays.js.
@@ -47,7 +47,7 @@ export function initButlerBar(d) { deps = d || {}; }
 
 export const LEDGER_CAP = 200;
 const KIND_WORD = { remind: 'reminders', note: 'notes', todo: 'to-dos', event: 'calendar entries', reschedule: 'moves on the calendar' };
-const ui = { open: false, readings: [], sel: 0, card: null, view: 'main', result: null, conflict: null };
+const ui = { open: false, readings: [], sel: 0, card: null, view: 'main', result: null, conflict: null, checkIn: null };
 const $ = (id) => document.getElementById(id);
 
 /* ---- permissions --------------------------------------------------------- */
@@ -157,7 +157,7 @@ export function butlerCancel() { ui.card = null; ui.conflict = null; render(); }
 /* ---- open / close ------------------------------------------------------------ */
 export function openButlerBar() {
   if (!$('butlerBar')) return;
-  ui.open = true; ui.view = 'main'; ui.card = null; ui.result = null; ui.conflict = null; ui.readings = []; ui.sel = 0;
+  ui.open = true; ui.view = 'main'; ui.card = null; ui.result = null; ui.conflict = null; ui.readings = []; ui.sel = 0; ui.checkIn = null;
   $('butlerBar').classList.add('show');
   $('butlerInput').value = '';
   render();
@@ -169,6 +169,34 @@ export function closeButlerBar() {
   if (document.activeElement === $('butlerInput')) $('butlerInput').blur();
 }
 export function isButlerBarOpen() { return ui.open; }
+
+/* ---- 🎯 a check-in, hosted here (slice C2) -------------------------------------
+   The question and its answers are ui/watch.js's; the bar only shows them —
+   when you click a check-in notification, or after an Undo while it is open. */
+export function butlerShowCheckIn(id, point) {
+  if (!ui.open) openButlerBar();
+  ui.view = 'main'; ui.card = null; ui.result = null; ui.conflict = null; ui.readings = [];
+  ui.checkIn = { id, point };
+  render();
+}
+/** Say an answer in the bar, if the bar is where it was asked. */
+export function butlerSay(text, opts) {
+  if (!ui.open || !ui.checkIn) return false;
+  ui.checkIn = null;
+  ui.result = { text, answerUndo: !!(opts && opts.undo) };
+  render();
+  return true;
+}
+export function butlerShowingCheckIn() { return ui.open && !!(ui.checkIn || (ui.result && ui.result.answerUndo)); }
+/* "Change the plan", pressed: the bar opens with the block named, so the new
+   time is a few words away ("move Writing to 2pm"). Nothing is written until
+   you press Do it, as with anything typed here. */
+export function butlerChangePlan(title) {
+  openButlerBar();
+  $('butlerInput').value = 'move ' + title + ' to ';
+  butlerInputChanged();
+  setTimeout(() => { const i = $('butlerInput'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 0);
+}
 export function butlerShowLedger(on) { ui.view = on ? 'ledger' : 'main'; ui.card = null; ui.result = null; render(); }
 
 export function butlerInputChanged() {
@@ -270,6 +298,11 @@ function render() {
   const out = $('butlerOut'); if (!out) return;
   if (ui.view === 'ledger') { out.innerHTML = ledgerView() + conflictView(); return; }
   let html = '';
+  if (ui.checkIn) {
+    const e = (data.calendar || []).find(x => x && x.id === ui.checkIn.id);
+    html += e ? `<div class="bbCard" id="bbCheckIn">${checkInHTML(e, ui.checkIn.point, 'bbCi')}</div>`
+              : `<div class="bbResult">That block is no longer on your calendar.</div>`;
+  }
   if (ui.conflict) html += conflictView();
   else if (ui.card) {
     const r = ui.readings[ui.card.i];
@@ -285,7 +318,7 @@ function render() {
     if (ui.result.today) html += todayBlock();
     else if (ui.result.now) html += nowBlock();
     else if (ui.result.free) html += freeBlock(ui.result.date);
-    else html += `<div class="bbResult${ui.result.bad ? ' bad' : ''}">${esc(ui.result.text)}${ui.result.undo ? ` <button class="btn ghost bbSmall" id="bbUndoLast" onclick="butlerUndo('${ui.result.undo}')">Undo</button>` : ''}</div>`;
+    else html += `<div class="bbResult${ui.result.bad ? ' bad' : ''}">${esc(ui.result.text)}${ui.result.undo ? ` <button class="btn ghost bbSmall" id="bbUndoLast" onclick="butlerUndo('${ui.result.undo}')">Undo</button>` : ''}${ui.result.answerUndo ? ` <button class="btn ghost bbSmall" id="bbCiUndo" onclick="watchUndoAnswer()">Undo</button>` : ''}</div>`;
   }
   if (!ui.readings.length && !ui.card && !ui.conflict && !(ui.result && (ui.result.today || ui.result.now || ui.result.free))) {
     html += nowBlock(true) + todayBlock();

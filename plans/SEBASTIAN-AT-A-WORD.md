@@ -264,8 +264,17 @@ you set reach you as Windows notifications with the Pavilion minimized
 `ui/watch.js` hands it over and shows the card). Off until you press **Let them
 reach me outside the Pavilion** in *What Sebastian has done*; **Quiet for
 today** in one press. **He asks; he doesn't watch** (DESIGN-PRINCIPLES
-objective 1). C2 (check-ins and drift), C3 (tray) and C4 (hotkey) are next,
-in the handoff's order.
+objective 1).
+
+**C2a ✅ 2026-12-20: 🎯 keep me on it, and the check-ins.** A block with an
+end can be kept-on from the day view. He asks at the start, halfway (≥45 min)
+and the end: one card, the answers as presses, an Undo on each, and the end's
+answer kept on the entry as a fact (`kept`). *Change the plan* opens this bar
+with the block named. A clicked check-in notification opens this bar **on the
+question** (`butlerShowCheckIn`). The bar's agenda shows 🎯, not 🔔, for such a
+block, because its start check-in is its bell. Next: **C2b** (the block's
+`where`, drift in the now strip, and the "keep me on it" phrase here), then
+C3 (tray) and C4 (hotkey).
 
 ## Next slice (voice)
 

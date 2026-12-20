@@ -18,6 +18,21 @@
      6. "Quiet for today" hands over nothing until tomorrow; one press undoes it
      7. the web build says plainly that this is the desktop app's
 
+   🎯 CHECK-INS (slice C2), on a second save:
+     8. a block that ended while you were away asks "done?" once, in the app;
+        Kept it / Undo / Partly land on the entry as a fact, never a grade
+     9. with the clock on: a 🎯 block's check-ins are handed over and its bell
+        is not (one tap, not two); a fired start check-in waits as a card and
+        NOTHING MOVES YOU
+    10. "Change the plan", pressed, opens the bar with the block named
+    11. a clicked check-in notification opens the bar ON the question; Back to
+        it and its Undo (the path where the point was not yet marked asked —
+        the Undo once read as "changed since" there)
+    12. the day: 🎯 Keep me on it by mouse, the times it will ask, the bell
+        switch steps aside, an unanswered ended block offers the three answers
+        in place; the hand-add form refuses 🎯 without an end time
+    13. "Quiet for today" from the card: nothing handed over, one press undoes
+
    THE PAGE'S CLOCK IS PINNED to Monday 2026-12-21 08:30 local. */
 import puppeteer from 'file:///C:/Users/resto/Desktop/projects/sand%20pavilion%20game/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js';
 
@@ -40,7 +55,7 @@ const SAVE = JSON.stringify({ seenWelcome: true, aiConnections: [],
 
 const b = await puppeteer.launch({ executablePath: CHROME, headless: 'new', defaultViewport: { width: 1280, height: 860 } });
 
-async function page({ bridge }) {
+async function page({ bridge, save = SAVE }) {
   const p = await b.newPage();
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
@@ -62,7 +77,7 @@ async function page({ bridge }) {
       fetchJSON: () => Promise.reject(new Error('no network in this suite')),
     };
   });
-  await p.evaluateOnNewDocument((s) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('sandPavilionSave.v2', s); sessionStorage.setItem('seeded', '1'); } }, SAVE);
+  await p.evaluateOnNewDocument((s) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('sandPavilionSave.v2', s); sessionStorage.setItem('seeded', '1'); } }, save);
   await p.goto('http://localhost:4173', { waitUntil: 'networkidle2' });
   await p.click('#startBtn');
   await wait(900);
@@ -180,6 +195,150 @@ const helpers = (p) => ({
   await p.close();
 }
 
+/* ================= 🎯 check-ins (slice C2) ================= */
+{
+  const SAVE_C2 = JSON.stringify({ seenWelcome: true, aiConnections: [],
+    calendar: [
+      { id: 11, date: T, start: '08:00', end: '08:20', title: 'Morning pages', note: '', remind: false, watch: true },   // ended 10 min ago
+      { id: 15, date: T, start: '07:00', end: '07:30', title: 'Early run', note: '', remind: false, watch: true,
+        rung: { start: 1, end: 1 } },                                                                                 // asked, never answered
+      { id: 12, date: T, start: '08:30', end: '09:30', title: 'Writing', note: '', remind: true, watch: true },       // starts now
+      { id: 13, date: T, start: '10:00', end: '11:00', title: 'Reading', note: '', remind: false },
+      { id: 14, date: T, start: '12:00', end: '', title: 'Lunch with Ana', note: '', remind: true },                  // no end: no 🎯
+    ] });
+  const { p, errs } = await page({ bridge: true, save: SAVE_C2 });
+  const H = helpers(p);
+  const entry = async (id) => (await H.save()).calendar.find(e => e.id === id);
+  const kinds = async () => p.evaluate(() => (window.__pushed[window.__pushed.length - 1] || []).map(i => i.kind + ':' + i.entryId));
+  const moved = () => p.evaluate(() => [document.querySelector('.overlay.open') && document.querySelector('.overlay.open').id, document.getElementById('butlerBar').classList.contains('show')]);
+  /* the log as the lines a person reads (JSON.stringify would escape the
+     quotes these lines carry, and a search for them would never match) */
+  const logText = async () => ((await H.save()).activityLog || []).map(x => x.text).join('\n');
+  const JUDGING = /fail|score|streak|points|\d+\s*(of|\/)\s*\d+|%|well done|great job|missed/i;
+
+  /* 8 · a block that ended while you were away */
+  let shown = false;
+  for (let i = 0; i < 16 && !shown; i++) { await wait(250); shown = await H.pingShown(); }
+  let text = await H.pingText();
+  ok('🎯 an ended block asks once: "How did it go?" with its name and times', shown && /How did it go/.test(text) && /Morning pages/.test(text) && /08:00–08:20/.test(text), text);
+  let e11 = await entry(11);
+  ok('…the start it superseded is let go quietly, both marked asked', !!(e11.rung && e11.rung.start && e11.rung.end), JSON.stringify(e11.rung));
+  ok('…and it opened nothing', JSON.stringify(await moved()) === JSON.stringify([null, false]), JSON.stringify(await moved()));
+  ok('the question carries no score and no judging word', !JUDGING.test(text), text);
+  if (SHOTS) await p.screenshot({ path: SHOTS + '/watch-5-done.png' });
+  await p.click('#ciKept'); await wait(200);
+  e11 = await entry(11);
+  ok('Kept it, pressed, lands on the entry as a fact', e11.kept === 'kept' && e11.checkins.length === 1 && e11.checkins[0].point === 'end' && e11.checkins[0].answer === 'kept', JSON.stringify(e11));
+  text = await H.pingText();
+  ok('…said back plainly, with an Undo', /Noted, as a fact about the day: kept it/.test(text) && await p.$('#ciUndo') !== null, text);
+  ok('…and logged in your words', (await logText()).includes('You told Sebastian about "Morning pages": kept it'));
+  await p.click('#ciUndo'); await wait(200);
+  e11 = await entry(11);
+  ok('Undo takes the answer back, exactly (still marked asked: it was)', !e11.kept && !(e11.checkins || []).length && !!(e11.rung && e11.rung.end), JSON.stringify(e11));
+  ok('…and the question is asked again', /How did it go/.test(await H.pingText()) && await p.$('#ciPartly') !== null);
+  await p.click('#ciPartly'); await wait(200);
+  ok('Partly is kept as partly', (await entry(11)).kept === 'partly');
+  await p.evaluate(() => window.dismissButlerPing());
+
+  /* 9 · the clock on: check-ins handed over, the bell superseded */
+  await p.click('#butlerBtn'); await wait(200);
+  await H.clickText(/What Sebastian has done/); await wait(150);
+  await p.click('#bbWatchOn'); await wait(250);
+  await p.keyboard.press('Escape'); await wait(150);
+  let k = await kinds();
+  ok('the clock is handed Writing\'s three check-ins, soonest first', JSON.stringify(k.filter(x => x.endsWith(':12'))) === '["start:12","checkin:12","end:12"]', JSON.stringify(k));
+  ok('…and NOT its bell: one tap, not two', !k.includes('remind:12'), JSON.stringify(k));
+  ok('…nothing for an answered block, an unwatched one, or one already asked', !k.some(x => /:(11|13|15)$/.test(x)), JSON.stringify(k));
+  ok('…while an ordinary bell is handed over as before', k.includes('remind:14'), JSON.stringify(k));
+  const before9 = await moved();
+  await p.evaluate(() => window.__fire({ id: 'start:12:2026-12-21T08:30', entryId: 12, kind: 'start', os: true, front: false }));
+  await wait(200);
+  text = await H.pingText();
+  ok('a start check-in fired outside the window waits as a card', await H.pingShown() && /starts now/.test(text) && /Writing/.test(text) && await p.$('#ciChange') !== null, text);
+  ok('…NOTHING MOVED YOU', JSON.stringify(await moved()) === JSON.stringify(before9), JSON.stringify(await moved()));
+  ok('…it is marked asked, and the log says it went out as a notification', !!(await entry(12)).rung.start && (await logText()).includes('checked in on "Writing", as a Windows notification'));
+  ok('…and the next hand-over leaves it out', !(await kinds()).includes('start:12'), JSON.stringify(await kinds()));
+  if (SHOTS) await p.screenshot({ path: SHOTS + '/watch-6-start.png' });
+
+  /* 10 · Change the plan: a press that opens the bar with the block named */
+  await p.click('#ciChange'); await wait(250);
+  const bar = await p.evaluate(() => ({ show: document.getElementById('butlerBar').classList.contains('show'), val: document.getElementById('butlerInput').value, focus: document.activeElement && document.activeElement.id }));
+  ok('"Change the plan" opens the bar, the block named, ready for the new time', bar.show && bar.val === 'move Writing to ' && bar.focus === 'butlerInput', JSON.stringify(bar));
+  ok('…the answer is kept (a start check-in has no "kept")', (await entry(12)).checkins.some(c => c.point === 'start' && c.answer === 'change') && !(await entry(12)).kept);
+  ok('…and nothing was moved: a new time needs its own press', (await entry(12)).start === '08:30');
+  await p.keyboard.press('Escape'); await wait(150);
+
+  /* 11 · a clicked check-in notification opens the bar ON the question */
+  await p.evaluate(() => window.__click({ id: 'checkin:12:2026-12-21T09:00', entryId: 12, kind: 'checkin' }));
+  await wait(250);
+  let out = await H.out();
+  ok('clicking a check-in notification opens the bar on the question', await p.evaluate(() => document.getElementById('butlerBar').classList.contains('show')) && /Halfway/.test(out) && await p.$('#bbCiBack') !== null, out.slice(0, 200));
+  if (SHOTS) await p.screenshot({ path: SHOTS + '/watch-7-bar.png' });
+  await p.click('#bbCiBack'); await wait(200);
+  out = await H.out();
+  ok('Back to it, pressed: said in the bar, with an Undo', /Back to it, until 09:30/.test(out) && await p.$('#bbCiUndo') !== null, out.slice(0, 200));
+  let e12 = await entry(12);
+  ok('…kept on the entry, and the halfway point now marked asked', e12.checkins.some(c => c.point === 'mid' && c.answer === 'back') && !!e12.rung.mid, JSON.stringify(e12));
+  await p.click('#bbCiUndo'); await wait(200);
+  e12 = await entry(12);
+  out = await H.out();
+  ok('Undo works where the point was NOT yet asked (it once read "changed since" here)', !e12.checkins.some(c => c.point === 'mid') && !/changed that block since/.test(out), out.slice(0, 200));
+  ok('…and the bar asks again', /Halfway/.test(out) && await p.$('#bbCiOn') !== null);
+  await p.keyboard.press('Escape'); await wait(150);
+
+  /* 12 · the day */
+  await p.evaluate(() => window.openCalendar()); await wait(250);
+  await p.evaluate(() => window.calSelectDay('2026-12-21')); await wait(200);
+  const card = (id) => p.evaluate((id) => { const c = document.querySelector('[data-cal="' + id + '"]'); return c ? c.innerText : ''; }, id);
+  let c12 = await card(12);
+  ok('the day marks a 🎯 block and says when he will ask', /🎯/.test(c12) && /checks in at 08:30, 09:00 and 09:30/.test(c12) && /Stop checking in/.test(c12), c12);
+  ok('…and the bell switch steps aside (its start check-in IS the bell)', !/Turn the bell off|Ring me at the start/.test(c12), c12);
+  ok('an answered block says what you said, plainly', /You said: partly/.test(await card(11)), await card(11));
+  ok('an entry with no end has no 🎯 switch', await p.$('#calWatch-14') === null && /Turn the bell off/.test(await card(14)));
+  let c15 = await card(15);
+  ok('an ended, unanswered block offers the three answers in place', /How did it go/.test(c15) && await p.$('#calKept-15-not') !== null, c15);
+  if (SHOTS) { await p.evaluate(() => document.querySelector('[data-cal="12"]').scrollIntoView()); await p.screenshot({ path: SHOTS + '/watch-8-day.png' }); }
+  await p.click('#calKept-15-not'); await wait(250);
+  ok('Not today, pressed from the day: kept, and the day redraws to say so', (await entry(15)).kept === 'not' && /You said: not today/.test(await card(15)), await card(15));
+  ok('…with the Undo on the card', await p.$('#ciUndo') !== null);
+  await p.click('#ciUndo'); await wait(250);
+  ok('…which works from the day too, and the answers come back', !(await entry(15)).kept && await p.$('#calKept-15-not') !== null, JSON.stringify(await entry(15)));
+  await p.evaluate(() => window.dismissButlerPing());
+  await p.click('#calWatch-13'); await wait(250);
+  ok('🎯 Keep me on it, by mouse: Reading is watched', (await entry(13)).watch === true && /Stop checking in/.test(await card(13)));
+  ok('…logged as your request', (await logText()).includes('Asked Sebastian to keep you on "Reading"'));
+  ok('…and handed to the clock at once', JSON.stringify((await kinds()).filter(x => x.endsWith(':13'))) === '["start:13","checkin:13","end:13"]', JSON.stringify(await kinds()));
+  await p.click('#calWatch-13'); await wait(250);
+  ok('pressed again, it stops (the field is gone, not false)', !('watch' in (await entry(13))) && !(await kinds()).some(x => x.endsWith(':13')));
+  /* the hand-add form */
+  await p.type('#calEvTitle', 'Sketching');
+  await p.evaluate(() => { document.getElementById('calEvStart').value = '14:00'; });
+  await p.click('#calEvWatch');
+  await H.clickText(/^Add to /); await wait(200);
+  ok('🎯 without an end time is refused, and says why', !(await H.save()).calendar.some(e => e.title === 'Sketching') && /needs a start and an end/.test(await p.evaluate(() => document.getElementById('calEvMsg').textContent)));
+  await p.evaluate(() => { document.getElementById('calEvEnd').value = '15:00'; });
+  await H.clickText(/^Add to /); await wait(250);
+  const sk = (await H.save()).calendar.find(e => e.title === 'Sketching');
+  ok('…with one, it goes on the day watched', !!sk && sk.watch === true && sk.end === '15:00', JSON.stringify(sk));
+  await p.evaluate(() => window.closeUI()); await wait(150);
+
+  /* 13 · Quiet for today, from the card */
+  await p.evaluate(() => { window.calSelectDay('2026-12-21'); }); await wait(150);
+  await p.click('#calWatch-13'); await wait(200);
+  await p.evaluate(() => window.closeUI()); await wait(150);
+  await p.evaluate(() => window.__fire({ id: 'start:13:2026-12-21T10:00', entryId: 13, kind: 'start', os: true, front: false }));
+  await wait(200);
+  await p.click('#ciQuiet'); await wait(250);
+  let st = await H.save();
+  ok('"Quiet for today" on the card holds until tomorrow and empties the clock', st.settings.sebWatch.mutedUntil === T && JSON.stringify((await kinds())) === '[]', JSON.stringify(st.settings.sebWatch));
+  ok('…the card says so, with one press to undo it', /Quiet for the rest of today/.test(await H.pingText()) && await p.$('#ciQuietUndo') !== null);
+  await p.click('#ciQuietUndo'); await wait(250);
+  ok('"Ring again today" hands the check-ins back', !(await H.save()).settings.sebWatch.mutedUntil && (await kinds()).length > 0, JSON.stringify(await kinds()));
+
+  ok('zero page errors (check-ins)', errs.length === 0, errs.slice(0, 3).join(' | '));
+  await p.close();
+}
+
 /* ================= the web build: absent, never degraded ================= */
 {
   const { p, errs } = await page({ bridge: false });
@@ -195,4 +354,4 @@ const helpers = (p) => ({
 
 await b.close();
 if (failed) { console.log(`\n✗ ${failed} failed`); process.exit(1); }
-console.log('\n✓ Sebastian keeps watch: off until you say, your own bells only, a card that never moves you, one decider, quiet in one press');
+console.log('\n✓ Sebastian keeps watch: off until you say, your own bells only, a card that never moves you, one decider, quiet in one press; 🎯 check-ins answered by press, kept as facts, undone exactly');

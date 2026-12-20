@@ -387,3 +387,65 @@ And the "bottom" screenshot was the middle one twice: the panel is not the
 scroller (module-checklist's gotcha, met again).
 BROKEN ON PURPOSE, one build: writing on open -> "settings" named; keeping on
 every keystroke -> saved "B"; "Step 2 of 5" in the quest -> "2 of 5" named.
+
+
+==== SLICE C2a: 🎯 KEEP ME ON IT, AND THE CHECK-INS (branch watch-c2) ====
+
+FOCUS: the interruption the steward asked for ("interrupt me saying I'm not
+doing what I'm supposed to be doing ... the proposed schedule we talked about
+together"), as decided: notify + check in, answered by a press, quiet in one.
+
+BUILT: a block with a start and an end can be marked 🎯 (the day view's
+button, or the 🎯 box on the add form; refused without an end, and says why).
+Sebastian asks at the start, halfway (blocks >=45 min) and the end.
+data/watch.js decides, for the in-app sweep AND the desktop clock:
+checkInPoints() and checkInDue(), which rings ONLY the latest due point within
+the hour and lets the earlier ones go quietly. Open the Pavilion after a block
+ended and he asks "How did it go?" once, not three times. A 🎯 block's start
+check-in supersedes its bell. The answers are presses: On it / Still on it /
+Back to it / Change the plan / Quiet for today, then Kept it / Partly / Not
+today. Kept on the entry by three new Today commands (setWatch, markRung,
+recordCheckIn), each returning an exact undo; moveEvent clears `rung` (a moved
+block is asked afresh) and keeps the answers. "Change the plan" opens the bar
+with "move <title> to " typed and the cursor after it, and moves nothing. A
+clicked check-in notification opens the bar ON the question. An ended,
+unanswered block offers the three answers on the calendar.
+
+THE CLOCK (electron/watch.cjs): check-in kinds (start/checkin/end) beside
+remind; while the machine has been idle >=5 min a check-in WAITS (not fired,
+not marked; a bell you set still rings). One number is read,
+powerMonitor.getSystemIdleTime(). Never what you were doing.
+
+FOUND BY READING, BEFORE ANY TEST RAN: watchAnswer recorded the answer and
+THEN marked the point asked. The answer's undo compares the entry with the
+snapshot taken as it was kept, so the later mark made every Undo read "you
+changed that block since", but only where the point was not yet marked
+(answering from the calendar, or from the bar after a notification click).
+A suite that only answered the sweep's card would never have met it. The mark
+now comes first; sebastian-watch.mjs §11 and §12 walk both paths.
+
+FOUND BY LOOKING (rule 2): the bar's agenda drew "08:30 Writing 🔔" for a
+🎯 block whose bell its check-in supersedes. Today.plan() now draws the day
+view's rule (🎯, not 🔔), with a commands check and a sabotage case.
+
+THE SUITE'S OWN BUG: three log checks searched JSON.stringify(activityLog) for
+text with quotes in it, which JSON escapes. Red for the test's reason, not the
+code's. The suite now reads the log lines as text.
+
+TESTED: npm test (commands 73, watch 52); test/sabotage/watch.mjs, 11 of 11
+breakages caught (it can now name a second suite, for the commands);
+sebastian-watch.mjs §8-13 (the ended block asks once; Kept it / Undo / Partly;
+check-ins handed to the clock, the bell not; a fired check-in waits as a card
+and NOTHING MOVES YOU; Change the plan; the bar on the question, Back to it and
+its Undo; the day's 🎯 by mouse, the times, the in-place answers and their
+Undo; the add form refuses 🎯 without an end; Quiet for today from the card).
+BROKEN ON PURPOSE, one build: the old order -> "Undo works where the point was
+NOT yet asked" named; a fired check-in that opens the bar -> "NOTHING MOVED
+YOU" named; restored and rebuilt. Green after: butler-bar, sebastian-calendar,
+today-commands, dogfood-walk (now asked on arrival, answered by mouse, and 🎯
+pressed on Stand-up), preflight, every-room, and the Electron watch.cjs (a
+bell still reaches you minimized). Pictures read: the done card, the start
+card, the bar on the question, the day view, the walk's arrival and its 🎯.
+
+NOT YET (C2b): a block's `where`, drift in the now strip, and "keep me on it"
+said to Sebastian.

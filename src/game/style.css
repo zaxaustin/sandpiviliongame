@@ -303,6 +303,12 @@ body { font-family:var(--font-mono); touch-action:none; }
 }
 .pingDismiss:hover { border-color:#e0a43c; color:#e0a43c; }
 @media (prefers-reduced-motion:reduce){ #butlerPing.show{ animation:none; } }
+/* 🎯 a check-in (slice C2): the same card, a little wider, with the answers
+   as small buttons. Nothing red, nothing that reads as a grade. */
+#butlerPing.checkIn { max-width:340px; border-color:#e0a43c; }
+.ciRow { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+.ciRow .btn { font-size:11px; padding:3px 8px; }
+.ciAnswered { color:#cfe3b8; }
 @media (max-width:820px) {
   #chatOv.open { grid-template-columns:1fr; grid-template-rows:1fr 190px 44px; }
   .chatMain { border-right:none; border-bottom:2px solid #55432e; }

@@ -312,8 +312,22 @@ fix"*). Still no model.
   doesn't watch"** is now in DESIGN-PRINCIPLES objective 1. Tests:
   `test/systems/watch.mjs` (27), `test/live/sebastian-watch.mjs`, and
   `test/live/watch.cjs`, which **proves a reminder reaches you minimized**.
-- Next for the schedule: check-ins and drift (C2), then `.ics` export to the
-  phone's calendar.
+- [x] **🎯 Check-ins ✅ 2026-12-20 (handoff slice C2a):** *keep me on it* on
+  any block with an end. Sebastian asks at the start, halfway (≥45 min) and the
+  end, only the latest point due, and only within the hour. Every answer is a
+  press (*On it · Still on it · Back to it · Change the plan · Quiet for today*,
+  then *Kept it · Partly · Not today*), kept on the entry by
+  `Today.recordCheckIn` with an exact Undo. The end answer is `kept`, a fact
+  for the schedule mirror (B3), never a grade. A 🎯 block's start check-in
+  supersedes its bell. The desktop clock carries check-ins as notifications
+  and **holds them while the machine is idle ≥5 min** (one number,
+  `powerMonitor.getSystemIdleTime()`; never what you were doing). Tests:
+  `test/systems/watch.mjs` (52), `commands.mjs` (73),
+  `test/sabotage/watch.mjs` (11 breakages), `sebastian-watch.mjs` §8–13, and
+  the morning walk answers one by mouse.
+- Next for the schedule: C2b (a block's `where`, drift in the now strip, and
+  "keep me on it" said to Sebastian), then `.ics` export to the phone's
+  calendar.
 
 **The morning walk ✅ 2026-12-20** — `test/live/dogfood-walk.mjs` goes by
 MOUSE, the way a person does, and photographs each step. Its first run found

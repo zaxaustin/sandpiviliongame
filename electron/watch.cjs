@@ -24,9 +24,19 @@
    notification brings the Pavilion forward and opens Sebastian's bar
    (`watch-clicked`), which is a press.
 
+   CHECK-INS (slice C2). A 🎯 block you marked is asked about at its start,
+   halfway and end (kinds 'start' | 'checkin' | 'end'; data/watch.js decides
+   which and when). AWAY FROM THE KEYBOARD IS NOT DRIFT: if the machine has
+   seen no input for five minutes, a check-in WAITS and is asked when you are
+   back (within the hour's grace). It reads the idle time as one number of
+   seconds, which is all powerMonitor gives: not what you were doing, only
+   that nobody touched the machine. A bell you set is never held: you asked
+   for that time.
+
    SP_NOTIFY_LOG (tests only): append each notification as a JSON line to
    that file instead of showing it. A toast cannot be asserted any other
-   honest way (test/live/watch.cjs).
+   honest way (test/live/watch.cjs, and test/systems/watch.mjs, which loads
+   this file in plain node).
    ================================================================ */
 const { app, Notification, powerMonitor } = require('electron');
 const fs = require('fs');
@@ -35,7 +45,13 @@ const path = require('path');
 const TICK_MS = 15000;
 const STALE_MS = 60 * 60 * 1000;   // the same hour data/watch.js and sweepReminders() keep
 const MAX_ITEMS = 50;
-const KINDS = new Set(['remind']);
+const KINDS = new Set(['remind', 'start', 'checkin', 'end']);
+const CHECKIN_KINDS = new Set(['start', 'checkin', 'end']);
+const IDLE_HOLD_S = 5 * 60;
+/* One number: seconds since the last input anywhere on the machine. Swappable
+   for the test, which cannot make a real machine idle in a second. */
+let idleProbe = () => { try { return powerMonitor.getSystemIdleTime(); } catch (e) { return 0; } };
+function setIdleProbe(fn) { if (typeof fn === 'function') idleProbe = fn; }
 
 let items = [];
 let fired = new Set();     // ids rung in this run; pruned to what is still scheduled
@@ -109,10 +125,15 @@ function fire(it) {
 
 function tick() {
   const now = Date.now();
+  let idle = null;   // asked at most once a tick, and only if a check-in is due
   for (const it of items) {
     if (fired.has(it.id) || it.at > now) continue;
+    if (now - it.at > STALE_MS) { fired.add(it.id); continue; }   // long past: let it go quietly, as the sweep does
+    if (CHECKIN_KINDS.has(it.kind)) {
+      if (idle === null) idle = Number(idleProbe()) || 0;
+      if (idle >= IDLE_HOLD_S) continue;   // away: the question waits for you, it is not drift
+    }
     fired.add(it.id);
-    if (now - it.at > STALE_MS) continue;   // long past: let it go quietly, as the sweep does
     fire(it);
   }
 }
@@ -146,4 +167,4 @@ function register(ipcMain, getWindow) {
   if (!timer) timer = setInterval(tick, TICK_MS);
 }
 
-module.exports = { register, schedule, state, tick, clicked, TICK_MS, STALE_MS };
+module.exports = { register, schedule, state, tick, clicked, setIdleProbe, TICK_MS, STALE_MS, IDLE_HOLD_S };

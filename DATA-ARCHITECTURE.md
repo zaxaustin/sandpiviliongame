@@ -49,7 +49,7 @@ column counts places in `src/game/` outside `data/` that mention the field
 | field | what it is | mentions |
 |---|---|---|
 | `planner` | per-day blocks and the Writing Desk's day | 36 |
-| `calendar` | Sebastian's calendar: events and reminders. An entry's `reminded` (ms) marks a bell rung, by the in-app sweep or the desktop clock, through `Today.markReminded` | 12 |
+| `calendar` | Sebastian's calendar: events and reminders. An entry's `reminded` (ms) marks a bell rung, by the in-app sweep or the desktop clock, through `Today.markReminded`. **🎯 (slice C2, 2026-12-20):** `watch` (true, or absent; only on an entry with a start and an end, through `Today.setWatch`), `rung` (`{start?, mid?, end?}`, ms each: which check-ins were asked, through `Today.markRung`; cleared by a move), `checkins` (`[{point, answer, at}]`, your answers in order, through `Today.recordCheckIn`), `kept` (`'kept'`/`'partly'`/`'not'`, the end answer, what the schedule mirror will read). Every one is a fact about the day, never a score. | 12 |
 | `dailyTasks` | Today's Tasks, newest first; only today's entry is live | 17 |
 | `taskStats` | done, streak, best, lastDone (see DESIGN-PRINCIPLES, objective 2) | 7 |
 | `paths` | ideas you pick up and walk; no due dates | 14 |

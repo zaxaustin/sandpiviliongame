@@ -24,6 +24,15 @@
    Moved here from ui/overlays.js (the sweep and the ping) on 2026-12-20, the
    ui/daily-tasks.js seam: initWatch() is filled once by overlays.js, and
    nothing imports backwards.
+
+   🎯 CHECK-INS (slice C2). A block you marked "keep me on it" is asked about
+   at its start, halfway and end (data/watch.js decides which, and only the
+   latest due one). The question is the same card; the answers are presses
+   (Still on it · Back to it · Change the plan · Quiet for today, and at the
+   end Kept it · Partly · Not today), kept on the entry by
+   Today.recordCheckIn with an Undo. An answer is a fact about the day and
+   never a grade. Asking never moves you; only "Change the plan", pressed,
+   opens Sebastian's bar.
    ================================================================ */
 import { data, persist, todayKey, logActivity } from '../entities.js';
 import { esc } from './dom.js';
@@ -78,6 +87,19 @@ export function sweepReminders(){
   const clockRings=watchActive();                         // the desktop clock rings it, in front or not
   const quiet=Today.isMuted(watchSettings(), today);       // "Quiet for today": let it pass
   for(const e of (data.calendar||[])){
+    if(e && e.watch && e.date===today && Today.canWatch(e)){
+      /* 🎯 a check-in: the latest due point rings, the ones it superseded are
+         let go, all through data/watch.js so the clock agrees. */
+      const { ring, letGo }=Today.checkInDue(e, { now:new Date() });
+      if(letGo.length) Today.markRung(e.id, letGo, nowMs);
+      if(!ring) continue;
+      if(clockRings && !quiet) continue;                    // the clock's to ask; watchFired marks it
+      Today.markRung(e.id, [ring.point], nowMs);
+      if(quiet) continue;
+      showCheckIn(e, ring.point, true);
+      logActivity('Sebastian checked in on "'+e.title+'" ('+ring.time+').');
+      return;
+    }
     if(!e.remind || e.reminded || e.date!==today || !e.start) continue;
     const [sh,sm]=e.start.split(':').map(Number);
     const evMin=sh*60+(sm||0);
@@ -91,7 +113,7 @@ export function sweepReminders(){
     return;
   }
 }
-export function dismissButlerPing(){ document.getElementById('butlerPing').classList.remove('show'); }
+export function dismissButlerPing(){ const el=document.getElementById('butlerPing'); el.classList.remove('show'); el.classList.remove('checkIn'); }
 export function butlerPingGo(){ dismissButlerPing(); calSelectDay(todayKey()); }
 
 /* ---- the schedule, handed to the desktop clock ---------------------------------
@@ -115,6 +137,16 @@ export function pushWatchSchedule(force) {
 /* A bell rang in the main process. NOT A PRESS: it may show a card and write
    the bookkeeping, and it must never move you (npm test guard D). */
 export function watchFired(m) {
+  const point = m && Today.POINT_OF_KIND[m.kind];
+  if (point) {
+    const c = findEntry(m.entryId);
+    if (!c || (c.rung && c.rung[point])) return;     // already asked (the sweep got there, or a repeat)
+    Today.markRung(c.id, [point], Date.now());
+    logActivity('Sebastian checked in on "' + c.title + '"' + (m.os ? ', as a Windows notification.' : '.'));
+    showCheckIn(c, point, !m.os);
+    pushWatchSchedule();
+    return;
+  }
   const e = (data.calendar || []).find(x => x && m && x.id === m.entryId);
   if (!e || e.reminded) return;                      // already rung (the sweep got there, or a repeat)
   Today.markReminded(e.id, Date.now());
@@ -124,9 +156,128 @@ export function watchFired(m) {
 }
 /* You clicked the notification: a press. The Pavilion is already in front
    (the main process did that); open Sebastian's bar on the day. */
-export function watchClicked() {
+export function watchClicked(m) {
   dismissButlerPing();
+  const point = m && Today.POINT_OF_KIND[m.kind];
+  if (point && findEntry(m.entryId) && deps.showCheckInInBar) { deps.showCheckInInBar(m.entryId, point); return; }
   if (deps.openButlerBar) deps.openButlerBar();
+}
+
+/* ---- 🎯 the check-in itself (slice C2) ------------------------------------------- */
+const findEntry = (id) => (data.calendar || []).find(x => x && x.id === id) || null;
+const CHECKIN_LINES = {
+  start: 'You asked me to keep you on this. It starts now:',
+  mid: 'Halfway. Still on it?',
+  end: 'The time is up. How did it go?',
+};
+const ANSWER_WORDS = { on: 'on it', back: 'back to it', change: 'changing the plan' };
+
+/** The question and its answers, for the card ('ci') or the bar ('bbCi'). */
+export function checkInHTML(e, point, prefix) {
+  const px = prefix || 'ci';
+  const b = (answer, label, id) => `<button class="btn ghost" id="${px}${id}" onclick="watchAnswer(${e.id},'${point}','${answer}');event.stopPropagation()">${label}</button>`;
+  const btns = point === 'end'
+    ? b('kept', 'Kept it', 'Kept') + b('partly', 'Partly', 'Partly') + b('not', 'Not today', 'Not')
+    : (point === 'mid' ? b('on', 'Still on it', 'On') + b('back', 'Back to it', 'Back') : b('on', 'On it', 'On'))
+      + b('change', 'Change the plan', 'Change')
+      + `<button class="btn ghost" id="${px}Quiet" onclick="watchQuietFromCard();event.stopPropagation()">Quiet for today</button>`;
+  return `${esc(CHECKIN_LINES[point] || '')}<br><b style="color:#f5e9d4">🎯 ${esc(e.title)}</b> · ${esc(e.start)}–${esc(e.end)}
+    <div class="ciRow">${btns}</div>`;
+}
+function showCheckIn(e, point, chime) {
+  const el = document.getElementById('butlerPing');
+  document.getElementById('butlerPingText').innerHTML = checkInHTML(e, point, 'ci');
+  el.classList.add('checkIn'); el.classList.add('show');
+  if (chime) { blip(660, .07); setTimeout(() => blip(880, .07), 140); }
+}
+/* Where the answer is said: the bar if it is showing the question, the card
+   otherwise. Both offer the Undo. */
+function sayAnswered(text) {
+  if (deps.barSay && deps.barSay(text, { undo: !!lastAnswer })) return;
+  const el = document.getElementById('butlerPing');
+  document.getElementById('butlerPingText').innerHTML = `<span class="ciAnswered">${esc(text)}</span>`
+    + (lastAnswer ? `<div class="ciRow"><button class="btn ghost" id="ciUndo" onclick="watchUndoAnswer();event.stopPropagation()">Undo</button></div>` : '');
+  el.classList.add('show');
+}
+
+let lastAnswer = null;   // { revert, id, point } — the one answer an Undo can take back
+/* YOUR ANSWER: a press, kept on the entry as a fact about the day. */
+export function watchAnswer(id, point, answer) {
+  const e = findEntry(id);
+  if (!e) { lastAnswer = null; sayAnswered('That block is no longer on your calendar. Nothing was written.'); return; }
+  /* Answered from the calendar or the bar counts as asked. Marked FIRST: the
+     answer's undo compares the entry with the snapshot taken as it was kept,
+     so any write after it would make every Undo read as "changed since". */
+  Today.markRung(id, [point], Date.now());
+  const r = Today.recordCheckIn(id, { point, answer, at: Date.now() });
+  if (!r.ok) { lastAnswer = null; sayAnswered('That answer could not be kept (' + r.why + '). Nothing was written.'); return; }
+  lastAnswer = { revert: r.revert, id, point };
+  const words = point === 'end' ? Today.KEPT_WORDS[answer] : ANSWER_WORDS[answer];
+  logActivity('You told Sebastian about "' + e.title + '": ' + words + '.');
+  pushWatchSchedule(true);
+  if (deps.onAnswered) deps.onAnswered(e);
+  if (answer === 'change') {
+    /* The one answer that opens something, and it is a press: the bar, with
+       the block named, so the new time is a few words away. */
+    dismissButlerPing();
+    if (deps.changePlan) deps.changePlan(e.title);
+    return;
+  }
+  sayAnswered(point === 'end'
+    ? 'Noted, as a fact about the day: ' + words + '.'
+    : (answer === 'back' ? 'Good. Back to it, until ' + e.end + '.' : 'Good. Until ' + e.end + '.'));
+}
+export function watchUndoAnswer() {
+  const a = lastAnswer; lastAnswer = null;
+  if (!a) return;
+  const r = Today.revert(a.revert);
+  const e = findEntry(a.id);
+  if (r.conflict) { sayAnswered('You changed that block since, so nothing was undone.'); return; }
+  logActivity('Took back an answer to Sebastian' + (e ? ' about "' + e.title + '"' : '') + '.');
+  pushWatchSchedule(true);
+  if (deps.onAnswered && e) deps.onAnswered(e);
+  if (e && deps.barSay && deps.barShowing && deps.barShowing()) { deps.showCheckInInBar(e.id, a.point); return; }
+  if (e) showCheckIn(e, a.point, false); else dismissButlerPing();
+}
+export function watchQuietFromCard() {
+  setWatchQuiet(true);
+  lastAnswer = null;
+  const el = document.getElementById('butlerPing');
+  document.getElementById('butlerPingText').innerHTML = `<span class="ciAnswered">Quiet for the rest of today. Nothing more from me until tomorrow.</span>
+    <div class="ciRow"><button class="btn ghost" id="ciQuietUndo" onclick="watchQuietUndo();event.stopPropagation()">Ring again today</button></div>`;
+  el.classList.add('show');
+  if (deps.barSay) deps.barSay('Quiet for the rest of today. Nothing more from me until tomorrow.', {});
+}
+export function watchQuietUndo() { setWatchQuiet(false); dismissButlerPing(); }
+
+/* ---- 🎯 on the calendar's day ----------------------------------------------------- */
+export function toggleEventWatch(id) {
+  const e = findEntry(id); if (!e) return;
+  const r = Today.setWatch(id, !e.watch);
+  if (!r.ok) return;                               // the button is only drawn where it can work
+  logActivity(e.watch ? 'Asked Sebastian to keep you on "' + e.title + '" (' + e.start + '–' + e.end + ').'
+                      : 'Sebastian will no longer check in on "' + e.title + '".');
+  pushWatchSchedule(true);
+  if (deps.openDay) deps.openDay(e.date);
+}
+/** The 🎯 switch for an entry, or '' where it cannot apply (no end). */
+export function watchDayButton(e) {
+  if (!Today.canWatch(e)) return '';
+  return `<button class="btn ghost" id="calWatch-${e.id}" onclick="toggleEventWatch(${e.id})">${e.watch ? '🎯 Stop checking in' : '🎯 Keep me on it'}</button>`;
+}
+/** What a 🎯 block will ask, what you answered, and — once it is over and
+    unanswered — the three answers, right there. */
+export function watchDayLine(e) {
+  if (!e || !e.watch || !Today.canWatch(e)) return '';
+  const pts = Today.checkInPoints(e);
+  const times = pts.map(p => p.time);
+  const when = times.length === 3 ? times[0] + ', ' + times[1] + ' and ' + times[2] : times.join(' and ');
+  const over = pts.length && pts[pts.length - 1].at <= Date.now();
+  const said = e.kept ? ` You said: <b>${esc(Today.KEPT_WORDS[e.kept] || e.kept)}</b>.` : '';
+  const ask = over && !e.kept
+    ? `<div class="ciRow">How did it go? ${['kept', 'partly', 'not'].map(a =>
+        `<button class="btn ghost" id="calKept-${e.id}-${a}" onclick="watchAnswer(${e.id},'end','${a}')">${esc(Today.KEPT_WORDS[a][0].toUpperCase() + Today.KEPT_WORDS[a].slice(1))}</button>`).join('')}</div>` : '';
+  return `<div class="s" style="margin-top:6px;color:#e8c27a">🎯 Sebastian checks in at ${esc(when)}.${said}</div>${ask}`;
 }
 
 /* ---- the switches (pressed from "What Sebastian has done") ------------------ */
@@ -169,7 +320,8 @@ export function watchSection() {
 
 /* ---- wiring ------------------------------------------------------------------ */
 let wired = false;
-/** deps: { blip, openDay, openButlerBar, onState } — filled once by overlays.js. */
+/** deps: { blip, openDay, openButlerBar, onState, showCheckInInBar, barSay,
+    barShowing, changePlan, onAnswered } — filled once by overlays.js. */
 export function initWatch(d) {
   deps = d || {};
   if (wired || typeof window === 'undefined') return;

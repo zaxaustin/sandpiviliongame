@@ -4,7 +4,8 @@
    Run by `npm test`.
    ================================================================ */
 import { readFileSync } from 'node:fs';
-import { dueSoon, cleanWatch, isMuted, WATCH_DEFAULTS, STALE_MIN, HORIZON_MIN, MAX_ITEMS, localDateKey }
+import { dueSoon, cleanWatch, isMuted, WATCH_DEFAULTS, STALE_MIN, HORIZON_MIN, MAX_ITEMS, localDateKey,
+  checkInPoints, checkInDue, canWatch, CHECKIN_ANSWERS, KEPT_WORDS, KIND_OF_POINT, POINT_OF_KIND, MID_MIN_BLOCK }
   from '../../src/game/systems/today/index.js';
 
 let failures = 0, checks = 0;
@@ -63,7 +64,76 @@ ok(!isMuted({ mutedUntil: '' }, T) && !isMuted(null, T), 'no quiet set, not mute
     ['other apps', /child_process|exec\(|spawn\(/]]) {
     ok(!re.test(main), `electron/watch.cjs reaches for ${what}. The clock is handed the bells you set, and reads nothing else`);
   }
-  ok(/KINDS\s*=\s*new Set\(\[\s*'remind'\s*\]\)/.test(main), 'the clock accepts only the kinds that exist (remind, for now): it is not a general notifier');
+  /* DERIVED, not typed (rule 4): the clock's kinds are the bell plus the
+     check-in kinds data/watch.js names, exactly — no more. */
+  const m = /KINDS\s*=\s*new Set\(\[([^\]]*)\]\)/.exec(main);
+  const kinds = m ? [...m[1].matchAll(/'([a-z]+)'/g)].map(x => x[1]).sort() : [];
+  const want = ['remind', ...Object.values(KIND_OF_POINT)].sort();
+  ok(JSON.stringify(kinds) === JSON.stringify(want), `the clock accepts exactly the kinds that exist (${want.join(', ')}), got (${kinds.join(', ')}): it is not a general notifier`);
+  ok(/powerMonitor\.getSystemIdleTime\(\)/.test(main) && !/getSystemIdleState|getActiveWindow|activeWindow/.test(main),
+     'the only thing read about the machine is ONE number, the idle seconds — never what you are doing');
+}
+
+/* ---- 🎯 KEEP ME ON IT (slice C2): the points, and only the latest due rings ---- */
+{
+  const B = { id: 11, date: T, start: '09:00', end: '11:00', title: 'Writing', watch: true, remind: true };
+  const P = checkInPoints(B);
+  ok(P.map(p => p.point + '@' + p.time).join(' ') === 'start@09:00 mid@10:00 end@11:00', 'a two-hour 🎯 block is asked at start, halfway and end: ' + P.map(p => p.point + '@' + p.time).join(' '));
+  ok(checkInPoints({ ...B, end: '09:30' }).map(p => p.point).join() === 'start,end', `a block under ${MID_MIN_BLOCK} minutes is not interrupted in the middle`);
+  ok(checkInPoints({ ...B, watch: false }).length === 0 && checkInPoints({ ...B, end: '' }).length === 0, 'no 🎯, or no end: no check-ins');
+  ok(!canWatch({ date: T, start: '10:00', end: '09:00' }) && !canWatch({ date: T, start: '10:00' }) && canWatch(B), 'only a block with a start and a later end can be kept-on');
+  /* at 08:30 everything is ahead: the clock gets all three, and NOT the bell (one tap, not two) */
+  const ahead = dueSoon([B], { now });
+  ok(ahead.map(i => i.kind).join() === 'start,checkin,end', 'ahead of a 🎯 block, the clock is handed start, check-in, end: ' + ahead.map(i => i.kind).join());
+  ok(!ahead.some(i => i.kind === 'remind'), 'its bell is superseded by the start check-in: one tap, not two');
+  ok(ahead[0].title.includes('Writing — now') && ahead[1].title.includes('Still on Writing?') && ahead[2].title.includes('Writing — done?'), 'each check-in says what it asks');
+  /* at 11:20, the block is over: only "done?" rings; the start and middle are let go */
+  const late = new Date(2026, 11, 21, 11, 20);
+  const d = checkInDue(B, { now: late });
+  ok(d.ring && d.ring.point === 'end' && d.letGo.join() === 'start,mid', 'opened after the block: ask "done?" ONCE, let the missed start and middle go: ' + JSON.stringify(d));
+  ok(dueSoon([B], { now: late }).map(i => i.kind).join() === 'end', 'and the clock is handed only that one');
+  /* at 10:05, mid is due and start was missed */
+  const mid = checkInDue(B, { now: new Date(2026, 11, 21, 10, 5) });
+  ok(mid.ring && mid.ring.point === 'mid' && mid.letGo.join() === 'start', 'halfway: ask "still on it?", let the missed start go');
+  ok(!checkInDue({ ...B, rung: { start: 1, mid: 1 } }, { now: new Date(2026, 11, 21, 10, 5) }).ring, 'a point already asked is not asked again');
+  ok(!checkInDue(B, { now: new Date(2026, 11, 21, 12, 30) }).ring && checkInDue(B, { now: new Date(2026, 11, 21, 12, 30) }).letGo.length === 3,
+     `more than ${STALE_MIN} min after the end: nothing rings, all three are let go quietly`);
+  ok(!checkInDue({ ...B, kept: 'kept' }, { now: late }).ring, 'an end already answered (from the calendar) is not asked');
+  ok(dueSoon([{ ...B, kept: 'partly' }], { now }).map(i => i.kind).join() === 'start', 'answered early: only the start is still asked');
+  const moved = dueSoon([{ ...B, start: '09:15', end: '11:15' }], { now });
+  ok(moved[0].id !== ahead[0].id, 'a moved block is a new item (the id carries the time)');
+  for (const p of ['start', 'mid', 'end']) ok(CHECKIN_ANSWERS[p].length >= 2, `${p} has its answers`);
+  ok(CHECKIN_ANSWERS.end.join() === 'kept,partly,not' && KEPT_WORDS.not === 'not today', 'the end is answered kept it / partly / not today — a fact, never a grade');
+  ok(Object.keys(POINT_OF_KIND).every(k => KIND_OF_POINT[POINT_OF_KIND[k]] === k), 'kinds and points map both ways');
+}
+
+/* ---- THE REAL electron/watch.cjs, in plain node: the idle hold ---------------
+   It writes to SP_NOTIFY_LOG instead of the OS, and `require('electron')` in
+   plain node is only a path string, so the clock itself runs here, in
+   milliseconds. test/live/watch.cjs still proves the whole path minimized. */
+{
+  const { createRequire } = await import('node:module');
+  const { mkdtempSync, readFileSync: rf, existsSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const log = join(mkdtempSync(join(tmpdir(), 'sp-watch-')), 'notify.log');
+  process.env.SP_NOTIFY_LOG = log;
+  const W = createRequire(import.meta.url)('../../electron/watch.cjs');
+  const lines = () => existsSync(log) ? rf(log, 'utf8').trim().split('\n').filter(Boolean).map(l => JSON.parse(l).id) : [];
+  const t0 = Date.now();
+  const it = (id, kind, ago) => ({ id, kind, at: t0 - ago, entryId: 1, title: 't', body: 'b' });
+  W.setIdleProbe(() => 0);
+  W.schedule([it('remind:1', 'remind', 1000), it('start:2', 'start', 1000), it('spy:3', 'spy', 1000), it('end:9', 'end', 2 * 3600e3)]);
+  ok(lines().join() === 'remind:1,start:2', 'the clock rings a bell and a check-in, refuses a kind that does not exist, lets a stale one go: ' + lines().join());
+  W.setIdleProbe(() => W.IDLE_HOLD_S + 1);
+  W.schedule([it('remind:1', 'remind', 1000), it('start:2', 'start', 1000), it('checkin:4', 'checkin', 1000), it('remind:5', 'remind', 1000)]);
+  ok(lines().join() === 'remind:1,start:2,remind:5', 'AWAY: a bell you set still rings; the check-in WAITS (not drift): ' + lines().join());
+  W.setIdleProbe(() => 3);
+  W.tick();
+  ok(lines().join() === 'remind:1,start:2,remind:5,checkin:4', 'back at the keyboard: the waiting check-in is asked, once');
+  W.tick();
+  ok(lines().length === 4, 'and never twice');
+  delete process.env.SP_NOTIFY_LOG;
 }
 
 if (failures) { console.error(`✗ watch: ${failures} of ${checks} failed`); process.exit(1); }

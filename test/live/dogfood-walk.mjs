@@ -29,6 +29,7 @@ const D = '2026-12-21';
 
 const SAVE = withBooks({ seenWelcome: true, aiConnections: [],
   calendar: [
+    { id: 20, date: D, start: '08:00', end: '08:25', title: 'Inbox to zero', note: '', remind: false, watch: true },   // 🎯 ended before you sat down
     { id: 21, date: D, start: '10:00', end: '10:30', title: 'Stand-up', note: '', remind: true },
     { id: 22, date: D, start: '13:00', end: '14:00', title: 'Lunch with Ana', note: '', remind: false },
   ] }, inlineBook());
@@ -78,6 +79,20 @@ ok('the now strip says what is next (nothing is on yet at 08:30)',
   /Stand-up 10:00/.test(await p.evaluate(() => document.getElementById('nowStrip').textContent)),
   await p.evaluate(() => document.getElementById('nowStrip').textContent));
 await shot('1-arrived');
+/* 🎯 (C2) the block you asked him to keep you on ended before you sat down:
+   he asks once, and the answer is a press. */
+let asked = false;
+for (let i = 0; i < 12 && !asked; i++) { await wait(250); asked = await p.evaluate(() => document.getElementById('butlerPing').classList.contains('show')); }
+const askText = await p.evaluate(() => document.getElementById('butlerPingText').innerText);
+ok('🎯 he asks about the block that ended before you arrived: "How did it go?"', asked && /How did it go/.test(askText) && /Inbox to zero/.test(askText), askText.replace(/\n/g, ' / '));
+ok('…as a card; nothing opened', !(await p.evaluate(() => document.getElementById('butlerBar').classList.contains('show') || !!document.querySelector('.overlay.open'))));
+await shot('1a-asked');
+await p.click('#ciKept'); await wait(250);
+ok('[Kept it], by mouse, is kept on the block', (await save()).calendar.find(e => e.id === 20).kept === 'kept');
+ok('…and said back as a fact, with an Undo', /Noted, as a fact about the day: kept it/.test(await p.evaluate(() => document.getElementById('butlerPingText').innerText)) && await p.$('#ciUndo') !== null);
+await shot('1b-answered');
+await p.click('#butlerPing .pingDismiss'); await wait(200);
+ok('the card goes by its ✕', !(await p.evaluate(() => document.getElementById('butlerPing').classList.contains('show'))));
 
 console.log('\n2 · the 🎩, by mouse\n');
 await p.click('#butlerBtn');
@@ -150,6 +165,14 @@ ok('today lists the writing block at 08:45 (▶ now comes when it starts)', /08:
 ok('and the free stretches', /Free from now/.test(day));
 ok('and 🎩 Tell Sebastian', await p.evaluate(() => !!document.getElementById('calTellSeb')));
 await shot('10-calendar-day');
+/* 🎯 (C2) can a person find "keep me on it"? On the block itself, by mouse. */
+ok('🎯 the block you answered says what you said', /You said: kept it/.test(await p.evaluate(() => document.querySelector('[data-cal="20"]').innerText)));
+ok('every block with an end offers 🎯 Keep me on it, on the block itself', await p.$('#calWatch-21') !== null && await p.$('#calWatch-22') !== null);
+await p.click('#calWatch-21'); await wait(250);
+const su = (await save()).calendar.find(e => e.id === 21);
+ok('one press: Sebastian will check in on Stand-up, and the day says when', su.watch === true && /checks in at 10:00 and 10:30/.test(await p.evaluate(() => document.querySelector('[data-cal="21"]').innerText)));
+await p.evaluate(() => document.querySelector('[data-cal="21"]').scrollIntoView());
+await shot('10b-keep-me-on-it');
 
 console.log('\n6 · change of plan, from the calendar\n');
 await p.click('#calTellSeb'); await wait(250);

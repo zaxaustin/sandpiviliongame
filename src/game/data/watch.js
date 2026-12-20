@@ -17,7 +17,9 @@
    ================================================================ */
 
 /* The `sebWatch` settings key (owner: residents, systems/owners.js).
-   C1 keys only; the tray, the hotkey and check-ins add theirs when they land. */
+   C1 keys only; the tray and the hotkey add theirs when they land. Check-ins
+   (C2) need no setting: each 🎯 on a block is its own, pressed, opt-in, and
+   "Quiet for today" quiets them with the bells. */
 export const WATCH_DEFAULTS = Object.freeze({ notify: false, mutedUntil: '' });
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -46,14 +48,112 @@ export const STALE_MIN = 60;
 export const HORIZON_MIN = 36 * 60;
 export const MAX_ITEMS = 50;
 
+/* ================================================================
+   🎯 KEEP ME ON IT — the agreement, and its check-ins (slice C2).
+
+   The steward: "Someone who could not only organize my schedule but can also
+   interrupt me … and help me get back on track with the proposed schedule we
+   talked about together." Decided 2026-12-20: NOTIFY + CHECK IN.
+
+   A timed block with an end can be marked 🎯 (`e.watch`). Sebastian then
+   asks, at most three times: at the START, HALFWAY (blocks of 45 minutes or
+   more), and at the END. The answers are a fact about the day, never a
+   grade (`recordCheckIn` in systems/today/commands.js).
+
+   ONLY THE LATEST DUE POINT RINGS. Open the Pavilion after a block has ended
+   and you are asked "did you keep it?", once. The start and the middle you
+   missed are let go quietly. Three notifications at once would be the nag this
+   house refuses, and asking "still on it?" about a block that is over would
+   be a question that has no right answer. One rule, here, for the in-app
+   sweep AND the desktop clock, so the two cannot disagree.
+   ================================================================ */
+export const CHECKIN_POINTS = ['start', 'mid', 'end'];
+export const MID_MIN_BLOCK = 45;
+/* What each point may be answered with. Start and middle are about NOW; the
+   end is about the block. "quiet" is not an answer: it is a switch. */
+export const CHECKIN_ANSWERS = Object.freeze({
+  start: ['on', 'change'],
+  mid: ['on', 'back', 'change'],
+  end: ['kept', 'partly', 'not'],
+});
+export const KEPT_WORDS = Object.freeze({ kept: 'kept it', partly: 'partly', not: 'not today' });
+/* The bridge's word for a point (the main process names kinds, not points). */
+export const KIND_OF_POINT = Object.freeze({ start: 'start', mid: 'checkin', end: 'end' });
+export const POINT_OF_KIND = Object.freeze({ start: 'start', checkin: 'mid', end: 'end' });
+
+const hm = (s) => { const m = /^(\d{2}):(\d{2})$/.exec(String(s || '')); if (!m) return null; const h = +m[1], n = +m[2]; return h < 24 && n < 60 ? h * 60 + n : null; };
+const fmt = (n) => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+
+/** A block can be kept-on only with a start and an end after it. */
+export function canWatch(e) {
+  const s = hm(e && e.start), f = hm(e && e.end);
+  return s !== null && f !== null && f > s && DAY.test((e && e.date) || '');
+}
+
+/** The check-in points of a 🎯 block: [{ point, time:'HH:MM', at (local ms) }]. */
+export function checkInPoints(e) {
+  if (!e || !e.watch || !canWatch(e)) return [];
+  const s = hm(e.start), f = hm(e.end);
+  const [y, mo, d] = e.date.split('-').map(Number);
+  const at = (min) => new Date(y, mo - 1, d, Math.floor(min / 60), min % 60, 0, 0).getTime();
+  const pts = [{ point: 'start', time: fmt(s), at: at(s) }];
+  if (f - s >= MID_MIN_BLOCK) { const m = s + Math.round((f - s) / 2); pts.push({ point: 'mid', time: fmt(m), at: at(m) }); }
+  pts.push({ point: 'end', time: fmt(f), at: at(f) });
+  return pts;
+}
+
+/** What to do about a 🎯 block right now: { ring, letGo }.
+    `ring` is the ONE point to ask (the latest due, unrung, within the hour's
+    grace), or null; `letGo` are the points to mark rung quietly — passed,
+    superseded by a later one, or answered already (an end you answered from
+    the calendar needs no question). */
+export function checkInDue(e, { now = new Date(), staleMin = STALE_MIN } = {}) {
+  const t = now.getTime();
+  const rung = (e && e.rung) || {};
+  const due = checkInPoints(e).filter(p => p.at <= t && !rung[p.point]);
+  if (!due.length) return { ring: null, letGo: [] };
+  const last = due[due.length - 1];
+  const answered = e.kept && last.point === 'end';
+  const ring = (!answered && t - last.at <= staleMin * 60000) ? last : null;
+  return { ring, letGo: due.filter(p => p !== ring).map(p => p.point) };
+}
+
+/** The words of one check-in, for the card, the bar and the notification. */
+export function checkInWords(e, point) {
+  const t = String((e && e.title) || 'Your block').slice(0, 100);
+  const span = (e.start || '') + '–' + (e.end || '');
+  if (point === 'start') return { title: '🎯 ' + t + ' — now', body: span + '. You asked to be kept on it. Click to check in.' };
+  if (point === 'mid') return { title: '🎯 Still on ' + t + '?', body: 'Until ' + e.end + '. Click to answer: still on it, back to it, or change the plan.' };
+  return { title: '🎯 ' + t + ' — done?', body: 'It was ' + span + '. Kept it, partly, or not today: a fact about the day.' };
+}
+
 /** The bells due from an hour ago to a day and a half ahead, soonest first.
-    Each item: { id, entryId, at (ms), kind:'remind', title, body }.
-    `id` names the entry AND its time, so a moved reminder is a new item. */
+    Each item: { id, entryId, at (ms), kind, title, body } where kind is
+    'remind' (a bell you set) or 'start' | 'checkin' | 'end' (a 🎯 block).
+    `id` names the entry AND its time, so a moved reminder is a new item.
+    A 🎯 block's start check-in supersedes its bell: one tap, not two. */
 export function dueSoon(calendar, { now = new Date(), staleMin = STALE_MIN, horizonMin = HORIZON_MIN } = {}) {
   const t = now.getTime();
   const out = [];
   for (const e of calendar || []) {
-    if (!e || !e.remind || e.reminded || !e.start || !DAY.test(e.date || '')) continue;
+    if (!e || !DAY.test((e && e.date) || '')) continue;
+    if (e.watch && canWatch(e)) {
+      /* Past points: only the one checkInDue() would ring. Future points: all
+         of them, so the clock has them while the window is minimized. */
+      const { ring } = checkInDue(e, { now, staleMin });
+      const rung = e.rung || {};
+      for (const p of checkInPoints(e)) {
+        if (rung[p.point] || (p.at <= t && !(ring && ring.point === p.point))) continue;
+        if (p.point !== 'start' && e.kept) continue;
+        if (p.at > t + horizonMin * 60000) continue;
+        const w = checkInWords(e, p.point);
+        out.push({ id: KIND_OF_POINT[p.point] + ':' + e.id + ':' + e.date + 'T' + p.time,
+          entryId: e.id, at: p.at, kind: KIND_OF_POINT[p.point], title: w.title,
+          body: w.body + (e.date === localDateKey(now) ? '' : ' · ' + e.date) });
+      }
+      continue;
+    }
+    if (!e.remind || e.reminded || !e.start) continue;
     const [h, m] = String(e.start).split(':').map(Number);
     if (!(h >= 0 && h < 24 && m >= 0 && m < 60)) continue;
     const [y, mo, d] = e.date.split('-').map(Number);

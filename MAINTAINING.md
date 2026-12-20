@@ -447,7 +447,20 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > model's work and what the record cannot see, and every line a door.
 > `src/game/systems/growth/ui/track-record.js` is **the first file under
 > `systems/<name>/ui/`**; the inline-handler guard now scans there too.
-> **Next: C2**, check-ins and drift (the agreement, kept or not).
+> **✅ Slice C2a, 🎯 check-ins, landed 2026-12-20.** *Keep me on it* on any
+> block with an end (the day view's button, or the 🎯 box on the add form).
+> Sebastian asks at the start, halfway (≥45 min) and the end, only the latest
+> point due. The answers are presses kept on the entry (`watch`, `rung`,
+> `checkins`, `kept`; DATA-ARCHITECTURE) with an exact Undo, and the end's is a
+> fact for B3's mirror. The clock holds a check-in while the machine is idle.
+> The decider is `checkInDue()` in `data/watch.js`, shared by the sweep and the
+> clock. ⚠ **Order matters in `watchAnswer`:** mark the point asked *before*
+> recording the answer, or every Undo after a not-yet-asked point reads as
+> "changed since" (caught by reading, held by `sebastian-watch.mjs` §11, and
+> broken on purpose).
+> **Next: C2b**: a block's `where` (guessed from the title, shown and
+> changeable), drift in the now strip ("▶ Writing · you're in the Library" +
+> Back to it, no popup), and "keep me on it" said to Sebastian.
 >
 > ## 🧭 THE ORDER OF WORK NOW LIVES IN [`ROADMAP.md`](ROADMAP.md) — 2026-12-19
 >

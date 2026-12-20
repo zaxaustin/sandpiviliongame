@@ -108,6 +108,26 @@ other apps, sites or your screen. If Windows' *Do not disturb* is on, Windows
 holds the notifications until it ends. The web version rings only while its
 tab is open, and says so.
 
+**🎯 Keep me on it.** Any calendar entry with a start *and* an end has a
+**🎯 Keep me on it** button in the day view (or tick the 🎯 box when you add one
+by hand). Sebastian then checks in at the start, halfway (for blocks of 45
+minutes or more), and at the end, and the day says the times. Each check-in is
+the same small card, with the answers as buttons: at the start **On it**, in
+the middle **Still on it** or **Back to it**, at the end **Kept it**,
+**Partly** or **Not today**. **Change the plan** opens his bar with the block
+already named (*move Writing to *…), so the new time is a few words away. It
+moves nothing until you press. **Quiet for today** is on every card. Every
+answer has an **Undo**. What you answered at the end shows on the block
+(*You said: partly*), as a plain fact about the day and never a score. A block
+that ended unanswered offers the three answers right on the calendar.
+He asks only about the latest point: open the Pavilion after a block ended and
+he asks "How did it go?" once, not three times. If you let him reach you
+outside the Pavilion, check-ins arrive as Windows notifications like your
+bells. Clicking one opens his bar on the question. **If you have been away from
+the computer for five minutes, a check-in waits until you are back.** He knows
+only *that* you are away, never what you were doing. A 🎯 block's start
+check-in is its bell, so it rings once, not twice.
+
 **Saving is automatic.** Every real action persists immediately. The title
 screen tells you plainly whether saving to this device is working.
 

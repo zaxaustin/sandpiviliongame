@@ -11,11 +11,14 @@ import { parseScheduleTime } from '../data/intents.js';
    the same seam as ui/daily-tasks.js. */
 import { initButlerBar, openButlerBar, closeButlerBar, butlerChoose, butlerCancel, butlerUndo,
   butlerKeepMine, butlerShowLedger, revokeButlerPermission, butlerInputChanged, butlerKey, butlerTry,
-  refreshNowStrip, nowStripGo, isButlerBarOpen, butlerSetNotify, butlerQuiet, butlerRefresh } from './butler-bar.js';
+  refreshNowStrip, nowStripGo, isButlerBarOpen, butlerSetNotify, butlerQuiet, butlerRefresh,
+  butlerShowCheckIn, butlerSay, butlerShowingCheckIn, butlerChangePlan } from './butler-bar.js';
 /* Sebastian keeps watch (slice C1): the reminder sweep, the ping card, and the
    schedule handed to the desktop clock. Same seam. main.js still imports
    sweepReminders through this file, like every other room. */
-import { initWatch, sweepReminders, dismissButlerPing, butlerPingGo, watchActive, watchAvailable, watchSettings } from './watch.js';
+import { initWatch, sweepReminders, dismissButlerPing, butlerPingGo, watchActive, watchAvailable, watchSettings,
+  watchAnswer, watchUndoAnswer, watchQuietFromCard, watchQuietUndo, toggleEventWatch, watchDayButton, watchDayLine,
+  pushWatchSchedule } from './watch.js';
 export { sweepReminders };
 /* main.js asks through this file, like every other room: Esc closes the bar
    first, wherever the focus went (see main.js). */
@@ -1337,11 +1340,13 @@ function renderCalendarDay(){
         ? '🕊 Free'+(dk===today?' from now':'')+': '+free.slice(0,6).map(f=>esc(f.start+'–'+f.end)).join(' · ')+(free.length>6?' · and '+(free.length-6)+' more':'')
         : '🕊 No free stretch left between 08:00 and 22:00.'}</div>` : '';
   const list = evs.length ? evs.map(e=>`
-    <div class="card" style="cursor:default${e.id===nowId?';border-color:#e0a43c;box-shadow:0 0 0 1px #e0a43c':''}">
-      <div class="t">${e.id===nowId?'<span style="color:#f0c46a">▶ now</span>  ':''}${e.start?`<span style="color:#e0a43c">${esc(e.start)}${e.end?'–'+esc(e.end):''}</span>  `:''}${esc(e.title)}${e.remind?' <span title="Sebastian will remind you">🔔</span>':''}</div>
+    <div class="card" data-cal="${e.id}" style="cursor:default${e.id===nowId?';border-color:#e0a43c;box-shadow:0 0 0 1px #e0a43c':''}">
+      <div class="t">${e.id===nowId?'<span style="color:#f0c46a">▶ now</span>  ':''}${e.start?`<span style="color:#e0a43c">${esc(e.start)}${e.end?'–'+esc(e.end):''}</span>  `:''}${esc(e.title)}${e.remind&&!e.watch?' <span title="Sebastian will remind you">🔔</span>':''}${e.watch?' <span title="Sebastian checks in">🎯</span>':''}</div>
       ${e.note?`<div class="s">${esc(e.note)}</div>`:''}
+      ${watchDayLine(e)}
       <div class="row" style="margin-top:8px">
-        ${e.start?`<button class="btn ghost" onclick="toggleEventReminder(${e.id})">${e.remind?'🔕 Turn the bell off':'🔔 Ring me at the start'}</button>`:''}${/* was "🔕 No reminder" beside a row showing 🔔 — read as a status, not a switch (the morning walk, 2026-12-20) */''}
+        ${e.start&&!e.watch?`<button class="btn ghost" onclick="toggleEventReminder(${e.id})">${e.remind?'🔕 Turn the bell off':'🔔 Ring me at the start'}</button>`:''}${/* a 🎯 block's start check-in IS its bell (data/watch.js: one tap, not two), so the bell switch steps aside while it is on */''}
+        ${watchDayButton(e)}${/* was "🔕 No reminder" beside a row showing 🔔 — read as a status, not a switch (the morning walk, 2026-12-20) */''}
         <button class="btn ghost" onclick="removeCalendarEvent(${e.id})">Remove</button>
       </div>
     </div>`).join('') : `<p style="color:#9c8b74">Nothing scheduled on this day yet.</p>`;
@@ -1372,6 +1377,10 @@ function renderCalendarDay(){
       <input type="checkbox" id="calEvRemind" style="width:auto">
       🔔 Sebastian reminds you at the start time (${esc(bellReach())})
     </label>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:6px;cursor:pointer">
+      <input type="checkbox" id="calEvWatch" style="width:auto">
+      🎯 Keep me on it: Sebastian checks in at the start, halfway and the end, and asks if you kept it (needs an end time)
+    </label>
     <div id="calEvMsg" class="meta"></div>
     <div class="row" style="margin-top:12px"><button class="btn" onclick="addCalendarEvent('${dk}')">Add to ${esc(dk)}</button></div>`;
 }
@@ -1388,10 +1397,13 @@ export function addCalendarEvent(dk){
   const remindBox=document.getElementById('calEvRemind');
   const remind=!!(remindBox && remindBox.checked && start); // a reminder needs a time to fire at
   if(remindBox && remindBox.checked && !start){ document.getElementById('calEvMsg').textContent='A reminder needs a start time to fire at — set one, or uncheck the bell.'; return; }
+  const watchBox=document.getElementById('calEvWatch');
+  if(watchBox && watchBox.checked && !(start && end)){ document.getElementById('calEvMsg').textContent='🎯 needs a start and an end, so Sebastian knows when it is over. Set both, or uncheck it.'; return; }
   const r=Today.addEvent({ date:dk, start, end, title, note, remind });
   if(!r.ok){ document.getElementById('calEvMsg').textContent='That could not go on the day ('+r.why+').'; return; }
-  logActivity('Added to the calendar: "'+title+'" on '+dk+'.'); blip(700,.06);
-  renderCalendar(); refreshNowStrip(true);
+  if(watchBox && watchBox.checked) Today.setWatch(r.id, true);
+  logActivity('Added to the calendar: "'+title+'" on '+dk+(watchBox&&watchBox.checked?', and asked Sebastian to keep you on it':'')+'.'); blip(700,.06);
+  renderCalendar(); refreshNowStrip(true); pushWatchSchedule(true);
 }
 export function removeCalendarEvent(id){
   data.calendar=data.calendar.filter(e=>e.id!==id);
@@ -6059,7 +6071,12 @@ initButlerBar({ talkTo, sendCurrentChatMessage, blip, sceneName:()=>(scenes[stat
   calendarDay:()=>(state.ui==='calendar' && state.calView && state.calView.mode==='day') ? state.calView.day : null,
   afterWrite:()=>{ if(state.ui==='calendar') renderCalendar(); },
   openDay:(dk)=>calSelectDay(dk) });
-initWatch({ blip, openDay:(dk)=>calSelectDay(dk), openButlerBar, onState:()=>butlerRefresh() });
+initWatch({ blip, openDay:(dk)=>calSelectDay(dk), openButlerBar, onState:()=>butlerRefresh(),
+  /* 🎯 check-ins (slice C2): the bar hosts the question when a notification
+     is clicked, says the answer where it was asked, and opens on "Change the
+     plan" with the block named. An answer redraws the day if it is open. */
+  showCheckInInBar:butlerShowCheckIn, barSay:butlerSay, barShowing:butlerShowingCheckIn, changePlan:butlerChangePlan,
+  onAnswered:(e)=>{ if(state.ui==='calendar' && state.calView && state.calView.day===e.date) renderCalendar(); refreshNowStrip(true); } });
 initStudyTable({
   deskBook,
   getDoc: (slug) => { try { return Store.getDoc(slug); } catch(e){ return null; } },
@@ -14664,6 +14681,7 @@ Object.assign(window, {
   loadDemoShelf, unloadDemoShelf, demoShelfLoaded,
   openManageLibrary, movePersonalBook,
   toggleEventReminder, dismissButlerPing, butlerPingGo, butlerSetNotify, butlerQuiet,
+  watchAnswer, watchUndoAnswer, watchQuietFromCard, watchQuietUndo, toggleEventWatch,
   searchSuttaCentral, fetchSuttaCentralText,
   submitArchiveDocForReview, approveReviewItem, rejectReviewItem, draftSummaryForReviewItem, generateApprovedBatch, markBatchExported,
   openNoticeBoard,
