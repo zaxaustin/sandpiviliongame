@@ -182,10 +182,12 @@ export function trackRecord(data, opts) {
   const modelWork = [];
   const bookSubject = new Map();          // slug → subject, first course that reads it wins
   const walkedById = new Map();
+  const evById = new Map();
 
   for (const c of courses) {
     const ev = courseEvidence(d, c, { haveBook });
     walkedById.set(c.id, ev.walked);
+    evById.set(c.id, ev);
     if (c.archived && !ev.walked) continue;           // set down is not grown (growth.js)
     const door = { fn: 'openCourse', arg: c.id };
     const title = str(c.title) || 'A course';
@@ -230,7 +232,18 @@ export function trackRecord(data, opts) {
       const known = walking.filter(c => levelOf(c) !== null).sort((a, b) => levelOf(a) - levelOf(b));
       const c = known[0] || walking[0];
       const lv = levelOf(c);
+      /* WHAT TODAY CAN TAKE (B4, 2026-12-21): the first module the evidence
+         does not yet meet, so "the next honest step" is one press from being
+         today's work. None when every module is met (then the step is the
+         course's own end, and the door is enough). */
+      const ev = evById.get(c.id);
+      const open = ev && ev.modules.find(x => (x.countable ? !x.finished : !x.ticked));
       sub.next = { level: lv, link: { fn: 'openCourse', arg: c.id },
+        /* `ref` is "<course id>:<module index>", the shape a daily task's
+           source.ref already has. A STRING, not two numbers: rule 5 below
+           refuses any bare number in the record, and that guard is not bent
+           for an id. */
+        take: open ? { ref: String(c.id) + ':' + open.i, title: open.title } : null,
         reason: lv !== null
           ? 'Walk "' + (str(c.title) || 'A course') + '" (' + lv + ') with its evidence first. The next level is suggested only past what you can show.'
           : '"' + (str(c.title) || 'A course') + '" names no level, so I don\'t know what comes after it. Walk it first.' };

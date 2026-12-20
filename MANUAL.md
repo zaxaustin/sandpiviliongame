@@ -907,8 +907,12 @@ your own standing instructions, so you can watch them take effect.
   written inside them, with the dates, so *"14 notes over three weeks"* can be
   seen) and which you have only **read**; the modules you **finished by their
   evidence** (a tick alone does not count); **the next honest step** (a 201 is
-  suggested only once a 101 is walked with its evidence); and **what to read
-  next**. Below that: **where you were wrong and wrote it down** (a guess you
+  suggested only once a 101 is walked with its evidence), which, while a course
+  is still being walked, carries **📋 Take it into today**: one press makes
+  today's task from the first module its evidence does not meet yet, the same
+  as the Course Board's button (one task a day; a second press says it is
+  already today's work), and the answer appears under the button you pressed;
+  and **what to read next**. Below that: **where you were wrong and wrote it down** (a guess you
   logged at the Bench before you measured, and what really happened, which is
   the highest line in the record), **the model's work** (shown, never counted
   as yours), and **what the record cannot see**, said plainly. There is no

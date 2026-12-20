@@ -1447,8 +1447,13 @@ export function courseToTasks(id, i){
      i.e. the Board's copy inside a hidden panel. Pressed at the desk, the
      refusal would have gone somewhere nobody could see it: a button that does
      nothing, which is the house failure mode exactly. */
+  /* AND IT RETURNS THE SENTENCE (2026-12-21): a third room now offers this
+     press — 📜 Your track record, whose "next honest step" can be taken into
+     today — and it has neither of these boxes. Writing only into them would be
+     the same invisible answer as the bug above; returning it lets the caller
+     say it where the person is looking. */
   const say=t=>{ for(const id2 of ['courseMsg','lwTaskMsg']){
-    const el=document.getElementById(id2); if(el) el.textContent=t; } };
+    const el=document.getElementById(id2); if(el) el.textContent=t; } return t; };
   if(!Array.isArray(data.dailyTasks)) data.dailyTasks=[];
   /* ★ "YOU ALREADY DID THIS" IS A DIFFERENT SENTENCE FROM "YOU ALREADY HAVE A
      DAY" (2026-09-04). canTake() refuses a second day's work with a good, true
@@ -1473,8 +1478,8 @@ export function courseToTasks(id, i){
   logActivity('Took "'+task.title+'" into today\'s tasks.');
   blip(784,.08); setHud();
   /* Re-draw the room you are standing in, not the other one. */
-  if(state.ui==='learning') renderLearningDesk(); else renderCourses();
-  say('Taken into today — '+task.steps.length+' thing'+(task.steps.length===1?'':'s')
+  if(state.ui==='learning') renderLearningDesk(); else if(state.ui!=='trackRecord') renderCourses();
+  return say('Taken into today — '+task.steps.length+' thing'+(task.steps.length===1?'':'s')
     +', each with a door. It is on the Tasks board whenever you want it.');
 }
 

@@ -127,6 +127,10 @@ const subj = (r, label) => r.subjects.find(s => s.label === label);
   ok(sub && sub.finished.length === 0, 'RULE 2: every module TICKED and no evidence → nothing finished');
   ok(sub && sub.next && /first/.test(sub.next.reason) && sub.next.level === 101, 'and the next step is to walk the 101 first, not a 201');
   ok(!courseEvidence(s, c, { haveBook: () => true }).walked, 'courseEvidence: ticked is not walked');
+  /* B4: the next honest step is one press from today — and what it would take
+     is the first module the EVIDENCE does not meet, never the first unticked. */
+  ok(sub && sub.next.take && sub.next.take.ref === '501:0',
+     'B4: "take it into today" names the first module its evidence does not meet (ticked boxes do not hide it): ' + JSON.stringify(sub && sub.next.take));
 
   /* Now the evidence: read it, a note of yours, an attempt on each module. */
   s.read[A_BOOK] = '2026-12-02';
@@ -136,6 +140,7 @@ const subj = (r, label) => r.subjects.find(s => s.label === label);
   ok(sub && sub.finished.length === 2, 'with the evidence, both modules are finished');
   ok(sub && sub.next && sub.next.level === 201 && /walked "Walden, slowly" \(101\)/.test(sub.next.reason),
      'and the next honest level is one past what you can show: 201, with the reason named');
+  ok(sub && !sub.next.take, 'B4: a walked course offers no module to take — the next step is a course of the next level, and its door is enough');
 
   /* Evidence without the tick still counts; the tick is not the measure. */
   c.steps.forEach(st => { st.done = false; });

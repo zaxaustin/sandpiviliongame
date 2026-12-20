@@ -100,3 +100,33 @@ rememberPage runs only when a book is pocketed). The menu is 58 buttons, not
 the 29 DESIGN-PRINCIPLES warns against. Six dependability bugs are queued
 right after the six Stage 1 items. Zero page errors in every scout run.
 
+==== 3 · THE NEXT HONEST STEP REACHES TODAY (B4) ====
+
+trackRecord()'s `next` now carries `take: { ref: "<course>:<module>", title }`
+while a course is being walked: the first module its EVIDENCE does not meet
+(a ticked box does not hide it). A walked course offers none: its next step
+is a course of the next level, and the door is enough.
+
+The ref is a STRING on purpose. The first version carried two numbers and
+the record's own rule-5 guard refused it ("no number stands alone") -- the
+guard is not bent for an id. The room finds the course's real id again,
+because courseToTasks compares with ===.
+
+📋 Take it into today goes down the Course Board's road, courseToTasks():
+canTake's one task a day, "already today's work", the evidence's rows as
+steps with doors. No second task system. courseToTasks now also RETURNS its
+sentence (it only wrote into the Board's and the Desk's boxes, which the
+record does not have), and does not redraw the hidden Board when pressed
+from the record.
+
+FOUND BY LOOKING (rule 2): the first version said "Taken into today" in the
+room's footer, a long scroll below the button. Now it is said in the card
+that was pressed, scrolled into view; the live check asserts it is ON SCREEN.
+
+Broken on purpose: "first unticked" instead of "first unmet" -> named.
+Live: track-record.mjs §8 (press by mouse -> today's task from module 0 of
+the course being walked, the record stays open, a second press makes no
+copy and says why, the Tasks board shows it). module-checklist and missions
+(the Board's own press) still green. Picture read: _tr-5-take. Golden
+master re-recorded for the intended change (openTrackRecord).
+

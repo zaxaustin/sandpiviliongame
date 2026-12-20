@@ -90,7 +90,7 @@ import { initDailyTasks, openDailyTasks, takeDailyTask, toggleDailyTaskStep, fil
    (2026-12-20, slice B2). Growth's by its path; here only the init, the menu
    line and the window exports, the same seam as Today's Tasks above. */
 import { initTrackRecord, openTrackRecord, trackRecordGo, trackRecordEditDirection,
-         trackRecordKeepDirection } from '../systems/growth/ui/track-record.js';
+         trackRecordKeepDirection, trackRecordTake } from '../systems/growth/ui/track-record.js';
 /* ⚠ ALIASED. `canTake` is already a local const inside renderGrove() — legal
    shadowing, and exactly the kind of thing that reads as a bug at 3am. */
 import { canTake as canTakeToday, taskFromChecklist } from '../data/daily-tasks.js';
@@ -6061,7 +6061,7 @@ initResidents({
    genuinely cannot reach: a finished day is recorded into the log of the day
    it belonged to, not the day you happened to open the app. */
 initDailyTasks({ hideAllOv, showOv, closeUI, plannerDayFor, setHud });
-initTrackRecord({ hideAllOv, showOv, closeUI });
+initTrackRecord({ hideAllOv, showOv, closeUI, courseToTasks });
 /* Getters, not values: entities.js is still loading when this line runs (the
    two files import each other), so `data` itself is undefined here. */
 Today.initTodayCommands({ getData:()=>data, persist, todayKey, defaultBlocks:()=>DEFAULT_BLOCKS });
@@ -14718,7 +14718,7 @@ Object.assign(window, {
   toggleNoteSeal, setDownCarried, toggleContextMeter, toggleShowThinking, carryFromChat,
   sendCurrentChatMessageWithNotes, previewPrompt,
   openDailyTasks, takeDailyTask, toggleDailyTaskStep, dailyTaskGo, fillFirstWeek, setDailyTaskTag,
-  openTrackRecord, trackRecordGo, trackRecordEditDirection, trackRecordKeepDirection,
+  openTrackRecord, trackRecordGo, trackRecordEditDirection, trackRecordKeepDirection, trackRecordTake,
   openMissions, openMission, backToMissions, addMissionMissing, removeMissionMissing,
   addMissionNote, removeMissionNote, missionToToday,
   finishDailyTask, setDownDailyTask, retakeDailyTask, dailyTaskWhereChanged,

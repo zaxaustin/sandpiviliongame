@@ -48,6 +48,38 @@ export const DIRECTION_MAX = 240;
 let DOORS = [];
 const door = (link) => { DOORS.push(link); return DOORS.length - 1; };
 
+/* What "Take it into today" would take, per render, pressed by index (the
+   DOORS rule: never an id quoted through HTML). */
+let TAKES = [];
+/* The answer to the last "Take it into today", shown IN THE CARD that was
+   pressed. Found by LOOKING (rule 2), 2026-12-21: said in the room's footer,
+   it landed a long scroll away from the button, an answer nobody sees. */
+let TAKE_MSG = null;
+const take = (t) => { TAKES.push(t); return TAKES.length - 1; };
+
+/* B4 — THE NEXT HONEST STEP REACHES TODAY. One press, and it goes down the
+   road the Course Board and the Learning Desk already use (courseToTasks:
+   canTake's one-task-a-day refusal, "already today's work", the evidence's
+   own rows as steps). No second task system, and it does not move you: the
+   sentence says where it went. */
+export function trackRecordTake(n) {
+  const t = TAKES[n];
+  if (!t || typeof X.courseToTasks !== 'function') { say('That step could not be taken: it is not wired. Worth reporting.'); return; }
+  /* The record carries "<course id>:<module>" as a string; the course's REAL
+     id is found here, because courseToTasks compares with === and a number
+     that became a string would find nothing. */
+  const at = String(t.ref || '').lastIndexOf(':');
+  const c = (data.courses || []).find(x => x && String(x.id) === String(t.ref).slice(0, at));
+  const module = Number(String(t.ref).slice(at + 1));
+  if (!c || !Number.isInteger(module)) { say('That course is no longer on your board, so nothing was taken.'); return; }
+  const msg = X.courseToTasks(c.id, module);
+  TAKE_MSG = { ref: t.ref, text: msg || 'Nothing was taken, and nothing said why. Worth reporting.' };
+  renderTrackRecord();
+  const el = document.querySelector('#trackRecordPanel .trTakeMsg');
+  if (el) el.scrollIntoView({ block: 'center' });
+  else say(TAKE_MSG.text);
+}
+
 export function trackRecordGo(n) {
   const d = DOORS[n];
   const fn = d && window[d.fn];
@@ -100,8 +132,11 @@ function subjectCard(s) {
   const m = s.more || {};
   return `<div class="card trSubject" style="cursor:default">
     <div class="t">${esc(s.label)} <span class="trFrom">${esc(FROM[s.from] || '')}</span></div>
-    ${s.next ? `<div class="trNext"><b>The next honest step.</b> ${esc(s.next.reason)}
-       <button class="btn ghost trBtn" onclick="trackRecordGo(${door(s.next.link)})">open</button></div>` : ''}
+    ${s.next ? `<div class="trNext"${s.next.take ? ` data-take="${esc(s.next.take.ref)}"` : ''}><b>The next honest step.</b> ${esc(s.next.reason)}
+       <button class="btn ghost trBtn" onclick="trackRecordGo(${door(s.next.link)})">open</button>
+       ${s.next.take ? `<button class="btn ghost trBtn" onclick="trackRecordTake(${take(s.next.take)})"
+         title="${esc('“' + s.next.take.title + '”, as today\'s tasks: what its evidence still asks for, each with a door')}">📋 Take it into today</button>` : ''}
+       ${s.next.take && TAKE_MSG && TAKE_MSG.ref === s.next.take.ref ? `<div class="trWhy trTakeMsg" style="margin-top:6px">${esc(TAKE_MSG.text)}</div>` : ''}</div>` : ''}
     ${list('What you made', s.made, m.made, x => line(x.title, x.link, x.kind === 'investigation' ? 'an investigation' : (x.kind === 'checklist' ? 'a checklist of your own' : 'a course you wrote')))}
     ${list('Understood — a note of yours in it', s.understood, m.understood, x => line(x.title, x.link, noteSpan(x)))}
     ${list('Read, not yet understood', s.read, m.read, x => line(x.title, x.link, 'no note of yours in it yet'))}
@@ -175,6 +210,7 @@ function weekSection() {
 export function renderTrackRecord() {
   const el = document.getElementById('trackRecordPanel'); if (!el) return;
   DOORS = [];
+  TAKES = [];
   let r;
   try { r = trackRecord(data, { books: shelfBooks() }); }
   catch (e) {
@@ -240,6 +276,7 @@ export function renderTrackRecord() {
 export function openTrackRecord() {
   state.ui = 'trackRecord';
   state.trEditDirection = false;
+  TAKE_MSG = null;
   if (X.hideAllOv) X.hideAllOv();
   renderTrackRecord();
   if (X.showOv) X.showOv('trackRecordOv');

@@ -475,8 +475,9 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > you're developing and start treating it as a product you're preparing to
 > release"*). Done: the golden master merged (`2549a0e`); **the schedule
 > mirror** (`data/schedule-mirror.js`, *This week* in the track record, and
-> "how's my week" in Sebastian's bar with no model). Next, in order: the
-> next honest step into Today's Tasks; the badge popup and the calendar's
+> "how's my week" in Sebastian's bar with no model); **the next honest step
+> into Today's Tasks** (📋 on the record, through `courseToTasks`). Next, in
+> order: the badge popup and the calendar's
 > judging line (it becomes `mirrorLine()`); P1 (the calendar) under the
 > ownership rule; cut 0.1.0-beta.8.1.
 >

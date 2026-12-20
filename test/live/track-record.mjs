@@ -216,6 +216,33 @@ ok('…with your words in the box, not a blank', await p.evaluate(s => document.
 await p.evaluate(() => { document.getElementById('trDirection').value = ''; });
 await clickText(p, '#trackRecordPanel button', /^Keep it$/); await wait(300);
 ok('an empty box clears it — and SAYS so', !(await save(p)).settings.direction && /Cleared\./.test(await panel(p)));
+console.log('\n8 · B4: the next honest step, taken into today with one press\n');
+{
+  await p.evaluate(() => window.openTrackRecord()); await wait(300);
+  const before = (await save(p)).dailyTasks || [];
+  ok('no task for today yet', !before.some(t => t && !t.closed));
+  ok('★ "Take it into today" sits on the course still being walked', await clickText(p, '#trackRecordPanel .trNext button', /Take it into today/));
+  await wait(400);
+  const s2 = await save(p);
+  const task = (s2.dailyTasks || []).find(t => t && t.source && t.source.ref === '7002:0');
+  ok('★ the press made today\'s task from the FIRST module its evidence does not meet', !!task, JSON.stringify((s2.dailyTasks || []).map(t => t.source)));
+  ok('…down the same road as the Course Board (its source, its steps with doors)', task && task.source.kind === 'course' && (task.steps || []).length > 0 && task.steps.every(st => st.text && st.where));
+  ok('★ it says where it went, IN THE CARD you pressed, and that card is on screen', await p.evaluate(() => {
+    const m = document.querySelector('#trackRecordPanel .trNext .trTakeMsg');
+    if (!m || !/Taken into today/.test(m.textContent)) return false;
+    const r = m.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight;
+  }));
+  ok('★ and it did not move you: the record is still open', await ovOpen(p, 'trackRecordOv') && !(await ovOpen(p, 'dailyTasksOv')));
+  await p.screenshot({ path: SHOTS + '/_tr-5-take.png' });
+  await clickText(p, '#trackRecordPanel .trNext button', /Take it into today/);
+  await wait(300);
+  ok('a second press makes no copy, and says why', ((await save(p)).dailyTasks || []).filter(t => t && t.source && t.source.ref === '7002:0').length === 1
+    && await p.evaluate(() => /already today's work/.test(document.querySelector('#trackRecordPanel .trTakeMsg')?.textContent || '')), (await panel(p)).match(/This module[^\n]*/)?.[0]);
+  await p.evaluate(() => window.closeUI()); await wait(150);
+  await p.evaluate(() => window.openDailyTasks()); await wait(300);
+  ok('★ it is on the Tasks board, by its module\'s name', task && await p.evaluate(t => (document.getElementById('dailyTasksOv') || {}).innerText.includes(t), task.title));
+}
+
 ok('zero page errors', errs.length === 0, errs.join(' | '));
 await b.close();
 
