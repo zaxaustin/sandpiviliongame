@@ -34,7 +34,8 @@
    never a grade. Asking never moves you; only "Change the plan", pressed,
    opens Sebastian's bar.
    ================================================================ */
-import { data, persist, todayKey, logActivity } from '../entities.js';
+import { data, persist, todayKey, logActivity, state } from '../entities.js';
+import { PLACES, PLACE_KEYS } from '../data/places.js';
 import { esc } from './dom.js';
 import * as Today from '../systems/today/index.js';
 
@@ -277,7 +278,82 @@ export function watchDayLine(e) {
   const ask = over && !e.kept
     ? `<div class="ciRow">How did it go? ${['kept', 'partly', 'not'].map(a =>
         `<button class="btn ghost" id="calKept-${e.id}-${a}" onclick="watchAnswer(${e.id},'end','${a}')">${esc(Today.KEPT_WORDS[a][0].toUpperCase() + Today.KEPT_WORDS[a].slice(1))}</button>`).join('')}</div>` : '';
-  return `<div class="s" style="margin-top:6px;color:#e8c27a">🎯 Sebastian checks in at ${esc(when)}.${said}</div>${ask}`;
+  return `<div class="s" style="margin-top:6px;color:#e8c27a">🎯 Sebastian checks in at ${esc(when)}.${said}</div>${whereLine(e)}${ask}`;
+}
+
+/* ---- 📍 where its work happens, and drift (slice C2b) ------------------------------
+   Shown only on a 🎯 block: that is the only place it does anything. One
+   choice changes it (a press); the guess is labelled as a guess. */
+const placeName = (k) => PLACES[k].icon + ' ' + PLACES[k].label;
+function whereLine(e) {
+  const w = Today.whereOf(e, PLACES);
+  const guess = Today.guessWhere(e.title, PLACES);
+  const opt = (v, label, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(label)}</option>`;
+  const opts = [
+    ...(w.how === 'gone' ? [opt(w.was, 'A room that is no longer in the Pavilion (' + w.was + ')', true)] : []),
+    opt('__guess', guess ? placeName(guess) + ' (my guess, from the title)' : 'No room (nothing in the title says one)', w.how === 'guess' || w.how === 'none'),
+    opt('', 'Anywhere: do not mention where I am', w.how === 'anywhere'),
+    ...PLACE_KEYS.filter(k => PLACES[k].ov).map(k => opt(k, placeName(k), w.how === 'set' && w.key === k)),
+  ].join('');
+  const says = w.key
+    ? `If you are somewhere else in the Pavilion for ${Today.DRIFT_MIN} minutes during it, the line at the top says so, with Back to it.`
+    : 'He will not mention where you are during it.';
+  return `<div class="s" style="margin-top:4px">📍 <select id="calWhere-${e.id}" onchange="setEventWhere(${e.id},this.value)" style="width:auto;max-width:100%">${opts}</select>
+    <span style="color:#9c8b74"> ${esc(says)}</span></div>`;
+}
+/** YOUR CHOICE of room for a 🎯 block: a place, '' for anywhere, '__guess' to
+    go back to the guess from the title. */
+export function setEventWhere(id, value) {
+  const e = findEntry(id); if (!e) return;
+  const where = value === '__guess' ? null : String(value);
+  if (where && !PLACES[where]) return;                      // only what the list offered
+  const r = Today.setWhere(id, where);
+  if (!r.ok || r.already) return;
+  const w = Today.whereOf(e, PLACES);
+  logActivity(w.key ? 'Sebastian will look for you at ' + PLACES[w.key].label + ' during "' + e.title + '".'
+                    : 'Sebastian will not mention where you are during "' + e.title + '".');
+  away = null;
+  if (deps.openDay) deps.openDay(e.date);
+}
+
+/* DRIFT, the only kind he can see: inside the Pavilion, during a 🎯 block
+   that names a room, you have had another room open for DRIFT_MIN minutes.
+   He reads WHICH panel is open (places.js `ov`) or which room you stand in,
+   never what is in it. `away` lives in memory only: never saved, never sent,
+   gone on reload. Unsure (the menu, his own calendar, his bar, a dialog, the
+   title screen) holds the clock where it is rather than guessing. */
+const NEUTRAL_OV = new Set(['menuOv', 'calendarOv']);   // deciding the day is not leaving it
+let away = null;                                         // { id, where, since }
+function hereNow(key) {
+  const p = PLACES[key];
+  const title = document.getElementById('title');
+  if (!p || (title && title.style.display !== 'none' && getComputedStyle(title).display !== 'none')) return 'unknown';
+  const bar = document.getElementById('butlerBar');
+  if (bar && bar.classList.contains('show')) return 'unknown';
+  const open = [...document.querySelectorAll('.overlay.open')].map(o => o.id);
+  const real = open.filter(id => !NEUTRAL_OV.has(id));
+  const mine = [p.ov, ...(p.alsoAt || [])].filter(Boolean);
+  if (real.length) return real.some(id => mine.includes(id)) ? 'at' : 'away';
+  if (open.length) return 'unknown';
+  const dlg = document.getElementById('dialog');
+  if (dlg && dlg.style.display === 'block') return 'unknown';
+  return state.scene === p.scene ? 'at' : 'away';
+}
+/** { entry, key, label } when you have been away from a 🎯 block's room for
+    DRIFT_MIN minutes, else null. Called by the now strip; writes nothing. */
+export function driftNow() {
+  if (Today.isMuted(watchSettings(), todayKey())) { away = null; return null; }
+  const cur = Today.now().current;
+  if (!cur || !cur.watch || !Today.canWatch(cur)) { away = null; return null; }
+  const w = Today.whereOf(cur, PLACES);
+  if (!w.key) { away = null; return null; }               // no room for it: nothing to drift from
+  const here = hereNow(w.key);
+  if (here === 'at') { away = null; return null; }
+  if (here === 'unknown') return null;
+  const t = Date.now();
+  if (!away || away.id !== cur.id || away.where !== w.key) away = { id: cur.id, where: w.key, since: t };
+  if (t - away.since < Today.DRIFT_MIN * 60000) return null;
+  return { entry: cur, key: w.key, label: PLACES[w.key].label };
 }
 
 /* ---- the switches (pressed from "What Sebastian has done") ------------------ */

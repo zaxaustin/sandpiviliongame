@@ -116,6 +116,15 @@ body { font-family:var(--font-mono); touch-action:none; }
 }
 #nowStrip.show { display:block; }
 #nowStrip.isNow { border-color:#e0a43c; color:#f5e9d4; }
+/* 🎯 drift (slice C2b): the same line, a warmer edge and a Back to it. Never red.
+   Drift only ever shows while ANOTHER room's panel is open, so the line rises
+   above the panels (9-12; the bar is 30) or its button is under the backdrop
+   and cannot be pressed. The text clips; the button never does (both were
+   found in the picture, 2026-12-20: dimmed, and "Back to it" cut off). */
+#nowStrip.show.drift { display:flex; align-items:center; gap:6px; z-index:13; max-width:min(640px,92vw); border-color:#e8c27a; }
+#nowStrip .nsText { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#nowStrip .nsAway { color:#e8c27a; }
+#nowStrip .nsBack { flex:none; font-size:11px; padding:1px 7px; }
 #butlerOut .bbNow { color:#f0c46a; }
 
 /* Sebastian, at a word — floats ABOVE any open panel (overlays are 9–12) and

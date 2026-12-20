@@ -272,9 +272,16 @@ and the end: one card, the answers as presses, an Undo on each, and the end's
 answer kept on the entry as a fact (`kept`). *Change the plan* opens this bar
 with the block named. A clicked check-in notification opens this bar **on the
 question** (`butlerShowCheckIn`). The bar's agenda shows 🎯, not 🔔, for such a
-block, because its start check-in is its bell. Next: **C2b** (the block's
-`where`, drift in the now strip, and the "keep me on it" phrase here), then
-C3 (tray) and C4 (hotkey).
+block, because its start check-in is its bell.
+
+**C2b ✅ 2026-12-20: said here, and where.** *"block 9-11 for writing and keep
+me on it"* (one entry, one Undo; with no end the reading says the 🎯 cannot
+apply, never drops it quietly), *"keep me on it"* (the block you are in, or
+the next today), *"keep me on writing"*, *"stop checking in"*. `watch` and
+`unwatch` are **not grantable**: the card shows no "Always" for them, and a
+kind outside `GRANTABLE` can no longer render "Always do this for undefined".
+A 🎯 block names a room, and the now strip says when you have been away from
+it ten minutes, with Back to it. Next: R (beta.8.1), C3 (tray), C4 (hotkey).
 
 ## Next slice (voice)
 

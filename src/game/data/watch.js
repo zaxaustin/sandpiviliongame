@@ -172,3 +172,50 @@ export function dueSoon(calendar, { now = new Date(), staleMin = STALE_MIN, hori
      a bound on what crosses the bridge, and the count says if it bit. */
   return out.length > MAX_ITEMS ? Object.assign(out.slice(0, MAX_ITEMS), { more: out.length - MAX_ITEMS }) : out;
 }
+
+/* ---- 📍 WHERE a block's work happens (slice C2b) ---------------------------------
+   The one drift Sebastian can see is inside the Pavilion: a 🎯 block names a
+   room (`e.where`, a key of data/places.js), and if you have been in another
+   for DRIFT_MIN minutes during it, the now strip says so, quietly, with a
+   Back to it. He reads which panel is open; never what is in it.
+
+   THE GUESS is from the title, and deliberately small: a wrong room is worse
+   than none (rule 6), because the strip would tell you that you are away
+   from a desk you are sitting at. So a title with no word below has NO
+   guess, and no drift. The guess is shown on the block and one choice
+   changes it; `where: ''` is "anywhere, do not mention where I am".
+   Every value must be a real place (npm test, test/systems/watch.mjs). */
+export const DRIFT_MIN = 10;
+/* EXACT WORDS, not stems: a prefix guessed "Get ready" as reading, "Labour"
+   as the Lab and "Notebook" as Your Notes. One word -> one room. */
+const W = (place, words) => words.split(' ').map(w => [w, place]);
+export const WHERE_WORDS = Object.freeze(Object.fromEntries([
+  ...W('planner', 'write writes writing written journal journaling journalling draft drafting essay essays'),
+  ...W('yourshelf', 'read reads reading chapter chapters'),
+  ...W('notes', 'note notes'),
+  ...W('learning', 'study studying studies learn learning'),
+  ...W('courses', 'lesson lessons course courses coursework module modules'),
+  ...W('research', 'research researching'),
+  ...W('lab', 'lab experiment experiments experimenting circuit circuits solder soldering'),
+  ...W('grantdesk', 'grant grants'),
+  ...W('computer', 'code coding programming'),
+]));
+/** A place key guessed from a title, or '' when nothing says. First word wins. */
+export function guessWhere(title, places) {
+  for (const w of String(title || '').toLowerCase().split(/[^a-z]+/)) {
+    const k = w && WHERE_WORDS[w];
+    if (k && places && places[k]) return k;
+  }
+  return '';
+}
+/** Where a block's work happens: { key, how } — how is 'set' (you chose it),
+    'guess' (from the title), 'anywhere' (you said so), 'none' (no guess) or
+    'gone' (a room that no longer exists; said, never silently dropped). */
+export function whereOf(e, places) {
+  if (e && typeof e.where === 'string') {
+    if (e.where === '') return { key: '', how: 'anywhere' };
+    return places && places[e.where] ? { key: e.where, how: 'set' } : { key: '', how: 'gone', was: e.where };
+  }
+  const g = guessWhere(e && e.title, places);
+  return g ? { key: g, how: 'guess' } : { key: '', how: 'none' };
+}

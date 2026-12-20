@@ -231,5 +231,30 @@ const json = (x) => JSON.stringify(x);
   void rem;
 }
 
+/* ---- 📍 where, and 🎯 said with the entry (slice C2b) ---- */
+{
+  const s = freshStore();
+  const before = json(s.data);
+  const a = Today.addEvent({ date: '2026-12-19', start: '09:00', end: '11:00', title: 'Writing', remind: true, watch: true });
+  ok(a.ok && s.data.calendar[0].watch === true, 'addEvent can carry 🎯 ("block 9-11 for writing and keep me on it")');
+  ok(Today.revert(a.revert).ok && json(s.data) === before, 'ONE undo takes the whole entry back, 🎯 and all');
+  const bad = Today.addEvent({ date: '2026-12-19', start: '09:00', title: 'Writing', watch: true });
+  ok(!bad.ok && bad.why === 'watch-needs-start-and-end' && json(s.data) === before, 'an entry with no end and 🎯 is refused whole, and writes nothing');
+  const b = Today.addEvent({ date: '2026-12-19', start: '09:00', end: '11:00', title: 'Writing' });
+  const w1 = Today.setWhere(b.id, 'lab');
+  ok(w1.ok && s.data.calendar[0].where === 'lab' && w1.revert, 'setWhere keeps your choice of room, with its undo');
+  ok(Today.setWhere(b.id, 'lab').already, 'the same room twice is a no-op, said');
+  const w2 = Today.setWhere(b.id, '');
+  ok(w2.ok && s.data.calendar[0].where === '', '"anywhere" is kept as an empty string, not a missing field');
+  const w3 = Today.setWhere(b.id, null);
+  ok(w3.ok && !('where' in s.data.calendar[0]), 'null goes back to the guess: the field is gone');
+  ok(!Today.setWhere(b.id, 'Lab; drop').ok, 'a room key that is not a key is refused');
+  ok(Today.revert(w3.revert).ok && s.data.calendar[0].where === '' && Today.revert(w2.revert).ok && s.data.calendar[0].where === 'lab'
+     && Today.revert(w1.revert).ok && !('where' in s.data.calendar[0]), 'undoing each, in order, walks it back exactly');
+  Today.setWhere(b.id, 'planner');
+  Today.moveEvent(b.id, { start: '14:00' });
+  ok(s.data.calendar[0].where === 'planner', 'a moved block keeps its room (the time changed, not the work)');
+}
+
 if (failures) { console.error(`✗ commands: ${failures} of ${checks} failed`); process.exit(1); }
 console.log(`✓ commands: ${checks} checks — every write returns its undo, undo is exact, a hand edit is a conflict`);

@@ -33,7 +33,16 @@
         in place; the hand-add form refuses 🎯 without an end time
     13. "Quiet for today" from the card: nothing handed over, one press undoes
 
-   THE PAGE'S CLOCK IS PINNED to Monday 2026-12-21 08:30 local. */
+   📍 WHERE AND DRIFT (slice C2b), on a third save:
+    14. a 🎯 block shows its room (guessed from the title, labelled a guess);
+        ten minutes in another room puts "you are away from …" and Back to it
+        in the now strip, and NOTHING ELSE moves; Back to it, pressed, opens
+        the room; his calendar and his bar are not drift; "Anywhere" and
+        Quiet for today silence it; "keep me on …" said in the bar always
+        asks first, and its Undo is one press
+
+   THE PAGE'S CLOCK IS PINNED to Monday 2026-12-21 08:30 local, and
+   window.__advance(ms) moves it forward (drift is measured in minutes). */
 import puppeteer from 'file:///C:/Users/resto/Desktop/projects/sand%20pavilion%20game/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js';
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
@@ -60,7 +69,8 @@ async function page({ bridge, save = SAVE }) {
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.evaluateOnNewDocument(() => {
-    const Real = Date, OFF = new Real(2026, 11, 21, 8, 30, 0).getTime() - Real.now();
+    const Real = Date; let OFF = new Real(2026, 11, 21, 8, 30, 0).getTime() - Real.now();
+    window.__advance = (ms) => { OFF += ms; };
     class Pinned extends Real {
       constructor(...a) { if (a.length) super(...a); else super(Real.now() + OFF); }
       static now() { return Real.now() + OFF; }
@@ -336,6 +346,105 @@ const helpers = (p) => ({
   ok('"Ring again today" hands the check-ins back', !(await H.save()).settings.sebWatch.mutedUntil && (await kinds()).length > 0, JSON.stringify(await kinds()));
 
   ok('zero page errors (check-ins)', errs.length === 0, errs.slice(0, 3).join(' | '));
+  await p.close();
+}
+
+/* ================= 📍 where, and drift (slice C2b) ================= */
+{
+  const SAVE_C2B = JSON.stringify({ seenWelcome: true, aiConnections: [],
+    calendar: [
+      /* three hours: the suite advances the clock ~70 min in all, and drift needs a block still running */
+      { id: 31, date: T, start: '08:30', end: '11:30', title: 'Writing', note: '', remind: false, watch: true, rung: { start: 1, mid: 1 } },
+      { id: 32, date: T, start: '12:00', end: '13:00', title: 'Read Walden', note: '', remind: false },
+    ] });
+  const { p, errs } = await page({ bridge: false, save: SAVE_C2B });
+  const H = helpers(p);
+  const entry = async (id) => (await H.save()).calendar.find(e => e.id === id);
+  const strip = () => p.evaluate(() => { const el = document.getElementById('nowStrip'); return { text: el.innerText, drift: el.classList.contains('drift'), back: !!document.getElementById('nowBack') }; });
+  const tick = async (min) => { if (min) await p.evaluate((ms) => window.__advance(ms), min * 60000); await p.evaluate(() => window.refreshNowStrip(true)); await wait(80); };
+  const openOv = () => p.evaluate(() => [...document.querySelectorAll('.overlay.open')].map(o => o.id).join(','));
+  const logText = async () => ((await H.save()).activityLog || []).map(x => x.text).join('\n');
+
+  /* the day shows the room */
+  await p.evaluate(() => window.calSelectDay('2026-12-21')); await wait(250);
+  const sel = await p.evaluate(() => { const s = document.getElementById('calWhere-31'); return s ? s.options[s.selectedIndex].text : null; });
+  ok('📍 a 🎯 block shows its room, labelled a guess', /Writing Desk \(my guess, from the title\)/.test(sel || ''), sel);
+  ok('…and says what that does, in minutes', /somewhere else in the Pavilion for 10 minutes/.test(await p.evaluate(() => document.querySelector('[data-cal="31"]').innerText)));
+  ok('…while a block he is not keeping you on has no room picker', await p.$('#calWhere-32') === null);
+  if (SHOTS) { await p.evaluate(() => document.querySelector('[data-cal="31"]').scrollIntoView()); await p.screenshot({ path: SHOTS + '/watch-9-where.png' }); }
+  await p.evaluate(() => window.closeUI()); await wait(150);
+
+  /* drift */
+  await p.evaluate(() => window.openMyLibrary()); await wait(250);
+  await tick(0);
+  ok('in another room, at first: nothing (it takes ten minutes)', !(await strip()).drift, JSON.stringify(await strip()));
+  await tick(9);
+  ok('…nine minutes: still nothing', !(await strip()).drift);
+  await tick(2);
+  let st = await strip();
+  ok('…eleven minutes: the strip says you are away from the Writing Desk, with Back to it', st.drift && /away from the Writing Desk/.test(st.text) && st.back, JSON.stringify(st));
+  ok('…and NOTHING ELSE moved: Your Shelf is still open, no card, no bar', await openOv() === 'myLibOv' && !(await H.pingShown()) && !(await p.evaluate(() => document.getElementById('butlerBar').classList.contains('show'))), await openOv());
+  ok('…and nothing was written: drift is never saved', !JSON.stringify(await H.save()).includes('away') && !/away from/.test(await logText()));
+  if (SHOTS) await p.screenshot({ path: SHOTS + '/watch-10-drift.png' });
+  await p.click('#nowBack'); await wait(300);
+  ok('Back to it, pressed: the Writing Desk opens', await openOv() === 'planOv', await openOv());
+  ok('…logged as your press', /Back to "Writing", at The Writing Desk, at your press/.test(await logText()));
+  await tick(0);
+  ok('…and the strip is plain again', !(await strip()).drift);
+  await tick(11);
+  ok('at the desk for eleven minutes: never drift', !(await strip()).drift);
+
+  /* not drift: his calendar, his bar */
+  await p.evaluate(() => window.openCalendar()); await wait(200);
+  await tick(11);
+  ok('eleven minutes in his calendar is not drift (deciding the day is not leaving it)', !(await strip()).drift);
+  await p.evaluate(() => window.closeUI()); await wait(120);
+  await p.click('#butlerBtn'); await wait(150);
+  await tick(11);
+  ok('…nor is his bar', !(await strip()).drift);
+  await p.keyboard.press('Escape'); await wait(150);
+
+  /* Anywhere silences it; back to the guess restores it */
+  await p.evaluate(() => window.calSelectDay('2026-12-21')); await wait(200);
+  await p.select('#calWhere-31', ''); await wait(250);
+  ok('📍 "Anywhere", chosen: kept as where = ""', (await entry(31)).where === '' && /will not mention where you are/.test(await p.evaluate(() => document.querySelector('[data-cal="31"]').innerText)));
+  await p.evaluate(() => window.closeUI()); await p.evaluate(() => window.openMyLibrary()); await wait(200);
+  await tick(0); await tick(11);
+  ok('…and then no drift, however long', !(await strip()).drift);
+  await p.evaluate(() => window.calSelectDay('2026-12-21')); await wait(200);
+  await p.select('#calWhere-31', '__guess'); await wait(250);
+  ok('📍 back to my guess: the field is gone', !('where' in (await entry(31))));
+  await p.evaluate(() => window.closeUI()); await p.evaluate(() => window.openMyLibrary()); await wait(200);
+  await tick(0); await tick(11);
+  ok('…and drift comes back', (await strip()).drift);
+
+  /* Quiet for today silences it */
+  await p.click('#butlerBtn'); await wait(150);
+  await H.clickText(/What Sebastian has done/); await wait(150);
+  await p.evaluate(() => window.butlerQuiet(true)); await wait(150);
+  await p.keyboard.press('Escape'); await wait(120);
+  await tick(0);
+  ok('"Quiet for today" quiets the strip\'s drift too', !(await strip()).drift);
+  await p.evaluate(() => window.butlerQuiet(false)); await wait(120);
+
+  /* said in the bar: always asks first */
+  await p.click('#butlerBtn'); await wait(150);
+  await p.type('#butlerInput', 'keep me on read walden'); await wait(150);
+  await p.keyboard.press('Enter'); await wait(200);
+  ok('"keep me on read walden" shows a card, and the card offers no "always"', await p.$('#bbDo') !== null && await p.$('#bbAlways') === null && /Keep you on “Read Walden”/.test(await H.out()), (await H.out()).slice(0, 160));
+  await p.click('#bbDo'); await wait(200);
+  ok('Do it, pressed: Read Walden is kept-on', (await entry(32)).watch === true);
+  ok('…and one Undo takes it back', await H.clickText(/^Undo$/) && (await wait(200), !('watch' in (await entry(32)))));
+  await p.evaluate(() => { document.getElementById('butlerInput').value = ''; });
+  await p.type('#butlerInput', 'block 2-3pm for sketching and keep me on it'); await wait(150);
+  await p.keyboard.press('Enter'); await wait(200);
+  ok('"block 2-3pm for sketching and keep me on it": the card says 🎯', /🎯 he checks in/.test(await H.out()) && await p.$('#bbAlways') !== null, (await H.out()).slice(0, 160));
+  await p.click('#bbDo'); await wait(200);
+  const sk = (await H.save()).calendar.find(e => e.title === 'Sketching');
+  ok('…Do it: one entry, 🎯 on it', !!sk && sk.watch === true && sk.start === '14:00' && sk.end === '15:00', JSON.stringify(sk));
+  await p.keyboard.press('Escape');
+
+  ok('zero page errors (where and drift)', errs.length === 0, errs.slice(0, 3).join(' | '));
   await p.close();
 }
 

@@ -5141,6 +5141,23 @@ for (const d of SEED_LIBRARY) {
   /* 2 - MENU -> WORLD. The direction the carrying guard was missing. An entry
      naming a station that is not in that scene is a door onto nothing, and
      the whole point of deriving is that it cannot survive a move. */
+  /* `ov` / `alsoAt` (slice C2b): the panel a place opens, read by Sebastian's
+     drift line. Each must be a real element; a dialog place opens none.
+     Which panel each door REALLY opens is test/live/every-room.mjs's to hold. */
+  const ovHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const ovIds = new Set([...ovHtml.matchAll(/\bid="([A-Za-z0-9_-]+)"/g)].map(m => m[1]));
+  if (ovIds.size < 20) fail(`places: read only ${ovIds.size} ids out of index.html - the scrape is broken, so the ov check below means nothing`);
+  let ovCount = 0;
+  for (const k of P.PLACE_KEYS) {
+    const p = P.PLACES[k];
+    for (const id of [p.ov, ...(p.alsoAt || [])].filter(Boolean)) {
+      ovCount++;
+      if (!ovIds.has(id)) fail(`places: '${k}' says its panel is #${id}, which is not an element in index.html - Sebastian would never see you there`);
+    }
+    if (p.dialog && p.ov) fail(`places: '${k}' is a dialog place but declares a panel (#${p.ov})`);
+    if (!p.dialog && !p.ov) fail(`places: '${k}' opens a panel but declares none (ov) - the drift line could not tell you are there`);
+  }
+  if (ovCount < 20) fail(`places: only ${ovCount} panels declared - the ov field was lost`);
   for (const k of P.PLACE_KEYS) {
     const p = P.PLACES[k];
     if (!p.icon || !p.label) fail(`places: '${k}' has no icon or label - it cannot be shown in a menu`);

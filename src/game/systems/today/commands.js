@@ -68,7 +68,7 @@ export function ensureDay(date) {
 
 /* ---- calendar ------------------------------------------------------------ */
 /** An entry on a day. A reminder (remind:true) needs a start time to fire at. */
-export function addEvent({ date, start = '', end = '', title, note = '', remind = false } = {}) {
+export function addEvent({ date, start = '', end = '', title, note = '', remind = false, watch = false } = {}) {
   const { data } = need();
   title = String(title || '').trim();
   if (!title) return { ok: false, why: 'no-title' };
@@ -76,8 +76,12 @@ export function addEvent({ date, start = '', end = '', title, note = '', remind 
   if (start && !TIME.test(start)) return { ok: false, why: 'bad-time' };
   if (end && start && end < start) return { ok: false, why: 'end-before-start' };
   if (remind && !start) return { ok: false, why: 'reminder-needs-time' };
+  /* 🎯 said with the entry ("block 9-11 for writing and keep me on it"): one
+     write, so one Undo takes the whole thing back. */
+  if (watch && !canWatch({ date, start, end })) return { ok: false, why: 'watch-needs-start-and-end' };
   if (!data.calendar) data.calendar = [];
   const entry = { id: nextId(), date, start: start || '', end: end || '', title, note: note || '', remind: !!remind };
+  if (watch) entry.watch = true;
   data.calendar.push(entry);
   save();
   return { ok: true, id: entry.id, entry,
@@ -136,6 +140,22 @@ export function setWatch(id, on) {
     revert: { system: 'today', op: 'setWatch', field: 'calendar', id, before, after: snap(e) } };
 }
 
+/* 📍 WHERE its work happens (slice C2b): a place key you chose, '' for
+   "anywhere, do not mention where I am", or null to go back to the guess
+   from the title (data/watch.js whereOf). A press in the day view. */
+export function setWhere(id, where) {
+  const { data } = need();
+  const e = (data.calendar || []).find(x => x && x.id === id);
+  if (!e) return { ok: false, why: 'no-such-entry' };
+  if (where !== null && where !== '' && !/^[a-z]+$/.test(String(where))) return { ok: false, why: 'no-such-place' };
+  if ((where === null && !('where' in e)) || (where !== null && e.where === where)) return { ok: true, id, already: true, entry: e };
+  const before = snap(e);
+  if (where === null) delete e.where; else e.where = where;
+  save();
+  return { ok: true, id, entry: e,
+    revert: { system: 'today', op: 'setWhere', field: 'calendar', id, before, after: snap(e) } };
+}
+
 /* A check-in point has been ASKED (or let go): bookkeeping, like `reminded`,
    so nothing asks twice. `rung` is { start?, mid?, end? } of times. */
 export function markRung(id, points, at = Date.now()) {
@@ -175,7 +195,7 @@ export function recordCheckIn(id, { point, answer, at = Date.now() } = {}) {
 /* ---- undo ------------------------------------------------------------------ */
 /* The ops whose undo puts the entry BACK as it was (they changed one, not
    added one). One set, so a new command cannot be half-registered. */
-const RESTORES = new Set(['moveEvent', 'markReminded', 'setWatch', 'markRung', 'recordCheckIn']);
+const RESTORES = new Set(['moveEvent', 'markReminded', 'setWatch', 'markRung', 'recordCheckIn', 'setWhere']);
 export function revert(r, { force = false } = {}) {   // force: the person saw both versions and chose to remove it anyway
   const { data } = need();
   if (!r || r.system !== 'today') return { ok: false, why: 'not-today' };

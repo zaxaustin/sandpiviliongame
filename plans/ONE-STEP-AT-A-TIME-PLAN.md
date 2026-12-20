@@ -200,6 +200,13 @@ actually happened, and anything still open you have stopped wanting.
 What remains from the list below: the tree opening on *where you are*, `where`
 on lesson steps, and the Tutor asking rather than lecturing.
 
+**Half of `where` arrived through the calendar (2026-12-20, handoff slice
+C2b):** a 🎯 calendar block names a room (`e.where`, a `data/places.js` key,
+guessed from the title), and Back to it takes you there. What is still
+unbuilt is item 3 itself: a `where` on a **lesson step**, completed by
+walking there. When it is built, it should reuse `whereOf()` and the places'
+`ov`, not a second idea of "where".
+
 ## What to build first — cheap, in order
 
 Each is small and useful alone. None needs a server, a new dependency, or a

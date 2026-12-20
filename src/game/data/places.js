@@ -52,7 +52,18 @@
               one-field edit rather than a hunt
      station  the station KIND in that scene, when you can walk up to it
               and press E. null means it is a panel with no furniture, and
-              then `note` has to say where it really is. */
+              then `note` has to say where it really is.
+     ov       the overlay its door opens (an id in index.html), so "which
+              room do you have open" is answered from this table and no list
+              of its own (Sebastian's drift line, slice C2b). MEASURED in the
+              built app, not read off the source: a scrape of the openers got
+              three of them wrong (foldOv, intakeOv, and the Greenhouse, which
+              shares the Course Board's overlay). npm test checks each names a
+              real element; test/live/every-room.mjs presses every door and
+              fails on any place whose panel is not the one it declares, or
+              that opens one and declares none. Absent for a dialog place.
+     alsoAt   other panels that count as being here: the Reader is where
+              Your Shelf's books are read. */
 export const PLACES = {
   /* `dialog: true` — this room is a scripted beat, not a workspace: it opens
      the world's dialog box rather than a panel. Marked because the difference
@@ -68,72 +79,72 @@ export const PLACES = {
      already stands a few tiles away as a sign you can read. It is the first
      station the Keep has ever had — see SCENE_WITHOUT_PLACES below, which
      used to excuse this whole room and no longer can. */
-  missions: { icon: '🗺', label: 'The Mission Board', door: 'openMissions',
+  missions: { icon: '🗺', label: 'The Mission Board', door: 'openMissions', ov: 'missionsOv',
     scene: 'keep', station: 'missions' },
   /* ★ THE EIGHTFOLD PATH, 2026-09-05. Eight real panels with a real store,
      reachable ONLY by walking up to a stone since the ladder was built in
      July — the Lab's scar, sitting in the temple. `station: null` because they
      are signs rather than furniture; the door opens the path at fold 1 and the
      rail inside reaches the other seven. */
-  folds: { icon: '☸', label: 'The Eightfold Path', door: 'openEightfold',
+  folds: { icon: '☸', label: 'The Eightfold Path', door: 'openEightfold', ov: 'foldOv',
     scene: 'keep', station: null,
     note: 'eight stones you can walk up to — and now also open from here, at the first' },
 
-  yourshelf: { icon: '📕', label: 'Your Shelf', door: 'openMyLibrary',
+  yourshelf: { icon: '📕', label: 'Your Shelf', door: 'openMyLibrary', ov: 'myLibOv', alsoAt: ['readerOv'],
     scene: 'library', station: 'yourshelf' },
-  intake: { icon: '📥', label: 'Bring a book in', door: 'openBookIntake',
+  intake: { icon: '📥', label: 'Bring a book in', door: 'openBookIntake', ov: 'intakeOv',
     scene: 'library', station: 'intake' },
-  index: { icon: '🗂', label: 'The Index', door: 'openIndex',
+  index: { icon: '🗂', label: 'The Index', door: 'openIndex', ov: 'indexOv',
     scene: 'library', station: null,
     note: 'the whole collection as one list — no desk, it is the shelves themselves' },
-  catalog: { icon: '📇', label: 'The Catalogue', door: 'openCatalog',
+  catalog: { icon: '📇', label: 'The Catalogue', door: 'openCatalog', ov: 'catalogOv',
     scene: 'library', station: null,
     note: 'what each book actually is, shelf by shelf' },
 
-  planner: { icon: '✍', label: 'The Writing Desk', door: 'openPlanner',
+  planner: { icon: '✍', label: 'The Writing Desk', door: 'openPlanner', ov: 'planOv',
     scene: 'study', station: 'planner' },
   /* The desk for DOING the work a course asks for — the practice written out
      by hand before anything helps you, and the record of what you actually
      managed. It also holds "work through a book", which used to be a tab
      inside the Writing Desk: the steward's line is that the writing table is
      for writing, so studying moved out of it. */
-  learning: { icon: '🧠', label: 'The Learning Desk', door: 'openLearningDesk',
+  learning: { icon: '🧠', label: 'The Learning Desk', door: 'openLearningDesk', ov: 'learnOv',
     scene: 'study', station: 'learning' },
   /* 🌳 since 2026-09-26, when the Board began opening on the course tree. It
      was 📋, which also meant Today's Tasks and Still Open. The Learning Tree
      gave up 🌳 the same day, so one icon means one room. */
-  courses: { icon: '🌳', label: 'The Course Board', door: 'openCourses',
+  courses: { icon: '🌳', label: 'The Course Board', door: 'openCourses', ov: 'courseOv',
     scene: 'study', station: 'courses' },
-  tree: { icon: '🛠', label: 'The Learning Tree', door: 'openLearningTree',
+  tree: { icon: '🛠', label: 'The Learning Tree', door: 'openLearningTree', ov: 'treeOv',
     scene: 'study', station: 'tree' },
-  notes: { icon: '🗒️', label: 'Your Notes', door: 'openNotesLog',
+  notes: { icon: '🗒️', label: 'Your Notes', door: 'openNotesLog', ov: 'notesLogOv',
     scene: 'study', station: 'notes' },
-  computer: { icon: '🖥', label: 'The Computer', door: 'openComputer',
+  computer: { icon: '🖥', label: 'The Computer', door: 'openComputer', ov: 'computerOv',
     scene: 'study', station: 'computer' },
-  requests: { icon: '📌', label: 'The Request Board', door: 'openRequests',
+  requests: { icon: '📌', label: 'The Request Board', door: 'openRequests', ov: 'requestsOv',
     scene: 'study', station: 'requests' },
 
-  archive: { icon: '🗄', label: 'The Archive Desk', door: 'openArchive',
+  archive: { icon: '🗄', label: 'The Archive Desk', door: 'openArchive', ov: 'archiveOv',
     scene: 'workshop', station: 'archive' },
-  research: { icon: '🔎', label: 'The Research Desk', door: 'openResearchDesk',
+  research: { icon: '🔎', label: 'The Research Desk', door: 'openResearchDesk', ov: 'researchOv',
     scene: 'workshop', station: 'research' },
-  review: { icon: '🐫', label: 'The Caravan Desk', door: 'openReviewQueue',
+  review: { icon: '🐫', label: 'The Caravan Desk', door: 'openReviewQueue', ov: 'reviewOv',
     scene: 'workshop', station: 'review' },
-  calendar: { icon: '📅', label: "Sebastian's Calendar", door: 'openCalendar',
+  calendar: { icon: '📅', label: "Sebastian's Calendar", door: 'openCalendar', ov: 'calendarOv',
     scene: 'workshop', station: 'calendar' },
 
-  records: { icon: '📜', label: 'The Records Hall', door: 'openRecordsHall',
+  records: { icon: '📜', label: 'The Records Hall', door: 'openRecordsHall', ov: 'recordsOv',
     scene: 'workshopfloor2', station: 'records' },
 
-  lab: { icon: '🔬', label: 'The Lab', door: 'openLab',
+  lab: { icon: '🔬', label: 'The Lab', door: 'openLab', ov: 'labOv',
     scene: 'workshopfloor3', station: 'makersbench' },
   /* OPENED 2026-09-26. Its placeholder had promised since July "something
      that visibly grows over real calendar time, not game-time" — which is
      exactly what your tree is, so the promise is kept rather than a new
      room built beside it (the Lab's precedent, two stations along). */
-  greenhouse: { icon: '🌱', label: 'The Greenhouse — your tree', door: 'openGreenhouse',
+  greenhouse: { icon: '🌱', label: 'The Greenhouse — your tree', door: 'openGreenhouse', ov: 'courseOv',
     scene: 'workshopfloor3', station: 'greenhouse' },
-  hall: { icon: '🧪', label: 'The Science & Research Hall', door: 'openScienceHall',
+  hall: { icon: '🧪', label: 'The Science & Research Hall', door: 'openScienceHall', ov: 'hallOv',
     scene: 'workshopfloor3', station: null,
     note: 'the Lab’s larger room — the bench, the experiments and the investigations' },
 
@@ -141,16 +152,16 @@ export const PLACES = {
     scene: 'cafe', station: 'notice', dialog: true },
   residents: { icon: '👥', label: "The Residents' Board", door: 'openResidentsBoard',
     scene: 'cafe', station: 'residents', dialog: true },
-  grantdesk: { icon: '💰', label: 'The Grant Desk', door: 'openGrantDesk',
+  grantdesk: { icon: '💰', label: 'The Grant Desk', door: 'openGrantDesk', ov: 'grantOv',
     scene: 'cafe', station: 'grantdesk' },
   coffee: { icon: '☕', label: 'The Counter', door: 'openCoffee',
     scene: 'cafe', station: 'coffee', dialog: true },
-  commons: { icon: '🏛', label: 'The Commons Table', door: 'openCommonsTable',
+  commons: { icon: '🏛', label: 'The Commons Table', door: 'openCommonsTable', ov: 'commonsOv',
     scene: 'cafe', station: 'commons' },
 
-  inheritance: { icon: '🗿', label: 'The Record Stone', door: 'openInheritanceHall',
+  inheritance: { icon: '🗿', label: 'The Record Stone', door: 'openInheritanceHall', ov: 'groveOv',
     scene: 'grove', station: 'inheritance' },
-  alexandria: { icon: '🏚', label: 'The Alexandria Stone', door: 'openAlexandria',
+  alexandria: { icon: '🏚', label: 'The Alexandria Stone', door: 'openAlexandria', ov: 'alexandriaOv',
     scene: 'grove', station: 'alexandria' },
 };
 

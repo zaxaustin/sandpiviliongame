@@ -108,6 +108,7 @@ await p.screenshot({ path: 'test/live/_every-room-menu-bottom.png' });
    button did something", with no per-room knowledge to drift. */
 const opened = [];
 const dud = [];
+const wrongOv = [];   // the panel a place DECLARES (places.js `ov`) against the one its door opened
 for (const k of PLACE_KEYS) {
   const place = PLACES[k];
   /* RESET FIRST, AND PROVE THE RESET WORKED. A dialog left up from the
@@ -149,7 +150,15 @@ for (const k of PLACE_KEYS) {
     } else opened.push([place.label, 'dialog: ' + up.dName]);
   } else if (real.length) opened.push([place.label, real.join('+')]);
   else dud.push(place.label + ' — pressed ' + place.door + '() and NOTHING opened');
+  /* WHICH PANEL, NOT ONLY WHETHER ONE (slice C2b): Sebastian reads "which
+     room do you have open" off places.js `ov`, so a door that opens a panel
+     other than the one its place declares, or opens one and declares none,
+     would make him say you are away from a desk you are sitting at. */
+  if (!place.dialog && JSON.stringify(real) !== JSON.stringify(place.ov ? [place.ov] : [])) {
+    wrongOv.push(k + ' declares ' + (place.ov ? '#' + place.ov : 'no panel') + ' but its door opened ' + (real.length ? real.map(x => '#' + x).join('+') : 'nothing'));
+  }
 }
+check('every room opens the panel places.js says it does (the drift line reads it)', wrongOv.length === 0, wrongOv.join('\n      '));
 
 check('every room opens when you press it', dud.length === 0, dud.join('\n      '));
 check('all ' + PLACE_KEYS.length + ' rooms were reached without walking a single step',

@@ -128,6 +128,24 @@ the computer for five minutes, a check-in waits until you are back.** He knows
 only *that* you are away, never what you were doing. A 🎯 block's start
 check-in is its bell, so it rings once, not twice.
 
+You can also say it: **"block 9-11 for writing and keep me on it"** makes the
+entry and marks it 🎯 in one go (one Undo takes back both). **"keep me on it"**
+marks the block you are in, or the next one today, and **"keep me on
+writing"** marks one by name. **"stop checking in"** unmarks it. Marking an
+existing block always shows a card first; it can never be set to "always".
+
+**📍 Where its work happens.** A 🎯 block shows a room under it, guessed from
+its title (*Writing* → the Writing Desk, *Read …* → Your Shelf, *Lesson …* →
+the Course Board) and labelled as a guess. Choose another room from the list,
+or **Anywhere** if it does not belong to one. A title that names no room gets
+no guess: a wrong room would be worse than none. If you have had another room
+open for **ten minutes** during the block, the line at the top of the screen
+says *▶ Writing · you are away from the Writing Desk*, with **Back to it**,
+which opens the room when you press it. It never pops up, never chimes and
+never moves you, and it is not saved anywhere. His calendar and his bar don't
+count as away, and neither does the title screen or a dialog; *Quiet for today*
+quiets it. He knows only which panel is open, never what is in it.
+
 **Saving is automatic.** Every real action persists immediately. The title
 screen tells you plainly whether saving to this device is working.
 

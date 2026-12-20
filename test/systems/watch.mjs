@@ -5,8 +5,10 @@
    ================================================================ */
 import { readFileSync } from 'node:fs';
 import { dueSoon, cleanWatch, isMuted, WATCH_DEFAULTS, STALE_MIN, HORIZON_MIN, MAX_ITEMS, localDateKey,
-  checkInPoints, checkInDue, canWatch, CHECKIN_ANSWERS, KEPT_WORDS, KIND_OF_POINT, POINT_OF_KIND, MID_MIN_BLOCK }
+  checkInPoints, checkInDue, canWatch, CHECKIN_ANSWERS, KEPT_WORDS, KIND_OF_POINT, POINT_OF_KIND, MID_MIN_BLOCK,
+  WHERE_WORDS, guessWhere, whereOf, DRIFT_MIN }
   from '../../src/game/systems/today/index.js';
+import { PLACES } from '../../src/game/data/places.js';
 
 let failures = 0, checks = 0;
 const ok = (cond, msg) => { checks++; if (!cond) { failures++; console.error('✗ watch: ' + msg); } };
@@ -134,6 +136,26 @@ ok(!isMuted({ mutedUntil: '' }, T) && !isMuted(null, T), 'no quiet set, not mute
   W.tick();
   ok(lines().length === 4, 'and never twice');
   delete process.env.SP_NOTIFY_LOG;
+}
+
+/* ---- 📍 where a block's work happens (slice C2b) ---- */
+{
+  const words = Object.entries(WHERE_WORDS);
+  ok(words.length >= 20, 'the guess table is there (' + words.length + ' words)');
+  for (const [w, k] of words) ok(k in PLACES && PLACES[k].ov, `WHERE_WORDS['${w}'] -> '${k}', which is not a room with a panel in places.js`);
+  const g = (t) => guessWhere(t, PLACES);
+  ok(g('Writing') === 'planner' && g('Read Walden') === 'yourshelf' && g('EE 101 lesson 3') === 'courses' && g('Lab: soldering') === 'lab',
+     'the guess finds the room a title names: ' + [g('Writing'), g('Read Walden'), g('EE 101 lesson 3'), g('Lab: soldering')].join(','));
+  ok(g('Get ready') === '' && g('Labour of love') === '' && g('Notebook shopping') === '' && g('Morning pages') === '',
+     'EXACT words: "ready", "labour", "notebook" guess nothing (a wrong room is worse than none)');
+  ok(g('Writing then reading') === 'planner', 'the first word that names a room wins');
+  ok(JSON.stringify(whereOf({ title: 'Writing' }, PLACES)) === '{"key":"planner","how":"guess"}', 'no `where`: the guess, labelled a guess');
+  ok(JSON.stringify(whereOf({ title: 'Writing', where: 'lab' }, PLACES)) === '{"key":"lab","how":"set"}', 'your choice beats the guess');
+  ok(JSON.stringify(whereOf({ title: 'Writing', where: '' }, PLACES)) === '{"key":"","how":"anywhere"}', '"anywhere" means no room, by your say');
+  ok(JSON.stringify(whereOf({ title: 'Morning pages' }, PLACES)) === '{"key":"","how":"none"}', 'no guess and no choice: no room, and no drift');
+  const gone = whereOf({ title: 'Writing', where: 'ballroom' }, PLACES);
+  ok(gone.how === 'gone' && gone.key === '' && gone.was === 'ballroom', 'a room that no longer exists is SAID (gone), never a silent fallback to the guess');
+  ok(DRIFT_MIN === 10, 'drift is ten minutes, as agreed (plans/HANDOFF §C2)');
 }
 
 if (failures) { console.error(`✗ watch: ${failures} of ${checks} failed`); process.exit(1); }

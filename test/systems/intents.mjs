@@ -139,6 +139,39 @@ const p = cleanPermissions({ remind: true, publish: true, delete: true, move: tr
 ok(JSON.stringify(p) === '{"remind":true,"note":false,"todo":false,"event":false,"reschedule":false}', `publish/delete/move/open/all cannot be stored, and only true is true (got ${JSON.stringify(p)})`);
 ok(Object.values(cleanPermissions(undefined)).every(v => v === false), 'permissions default to all off');
 
+/* ---- 🎯 "keep me on it" (slice C2b) ---- */
+{
+  const w1 = R('block 2-4pm for writing and keep me on it')[0];
+  ok(w1.kind === 'event' && w1.watch === true && w1.start === '14:00' && w1.end === '16:00' && /🎯/.test(w1.summary) && !/🔔/.test(w1.summary),
+     '"… and keep me on it" makes the entry 🎯, and the preview says so (not 🔔) — ' + JSON.stringify(w1));
+  const w2 = R('block 2pm for writing, keep me on it')[0];
+  ok(w2.kind === 'event' && !w2.watch && /needs an end time/.test(w2.summary) && w2.title === 'Writing',
+     'with no end, the entry is offered WITHOUT 🎯 and the preview says why (never dropped quietly) — ' + JSON.stringify(w2));
+  const w3 = R('writing 2-4pm and check in on me')[0];
+  ok(w3.kind === 'event' && w3.watch === true && w3.title === 'Writing', '"… and check in on me" on a time with no verb — ' + JSON.stringify(w3));
+  const w4 = R('schedule reading friday 9-10am and keep me on track')[0];
+  ok(w4.kind === 'event' && w4.watch === true && w4.date === '2026-12-25' && w4.title === 'Reading', '"… keep me on track", on a named day — ' + JSON.stringify(w4));
+  const w5 = R('block 2-4pm for writing')[0];
+  ok(w5.kind === 'event' && !w5.watch && /🔔/.test(w5.summary), 'no keep, no 🎯: an entry is belled as before');
+  const n1 = one('note: keep me on it');
+  ok(n1.kind === 'note' && /keep me on it/.test(n1.body), 'a NOTE that ends in the words keeps them (stripped only where an entry is made)');
+  const k1 = one('keep me on it');
+  ok(k1.kind === 'watch' && k1.id === 1 && /Dentist/.test(k1.summary) && /halfway/.test(k1.summary),
+     '"keep me on it" means the next block today with an end (the Dentist, 60 min, so halfway is said) — ' + JSON.stringify(k1));
+  const k2 = one('keep me on stand-up');
+  ok(k2.kind === 'watch' && k2.id === 2 && !/halfway/.test(k2.summary), '"keep me on stand-up" finds it by name, tomorrow; 15 min has no halfway — ' + JSON.stringify(k2));
+  const k3 = one('keep me on call with sam');
+  ok(k3.kind === 'ask' && /start and an end/.test(k3.summary), 'a block with no end cannot be kept-on, and it says what is missing — ' + JSON.stringify(k3));
+  ok(one('keep me on track').kind === 'watch', '"keep me on track" = "keep me on it"');
+  ok(R('keep me on it', { events: [] })[0].kind === 'ask', '"keep me on it" with nothing timed today asks, never invents a block');
+  const WATCHED = EVENTS.map(e => e.id === 1 ? { ...e, watch: true } : e);
+  ok(R('keep me on the dentist', { events: WATCHED })[0].kind === 'ask' && /Already/.test(R('keep me on the dentist', { events: WATCHED })[0].summary), 'already 🎯: said, not re-done');
+  const s1 = R('stop checking in', { events: WATCHED })[0];
+  ok(s1.kind === 'unwatch' && s1.id === 1, '"stop checking in" stops the 🎯 block now or next — ' + JSON.stringify(s1));
+  ok(R('stop checking in on the dentist')[0].kind === 'ask', '"stop checking in on X" where X is not kept-on: said plainly');
+  ok(!('watch' in cleanPermissions({ watch: true, unwatch: true })), 'marking a block 🎯 can never be granted: it always asks');
+}
+
 /* ---- every room word points at a real room ---- */
 for (const [w, k] of Object.entries(ROOM_WORDS)) ok(k in PLACES, `ROOM_WORDS['${w}'] → '${k}', which is not in PLACES`);
 

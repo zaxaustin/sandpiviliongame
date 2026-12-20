@@ -449,3 +449,64 @@ card, the bar on the question, the day view, the walk's arrival and its 🎯.
 
 NOT YET (C2b): a block's `where`, drift in the now strip, and "keep me on it"
 said to Sebastian.
+
+
+==== SLICE C2b: 📍 WHERE, DRIFT, AND "KEEP ME ON IT" SAID (branch watch-c2b) ====
+
+FOCUS: a 🎯 block knows where its work happens, and the now strip notices,
+without a popup, when you have been in another room for ten minutes; and
+"keep me on it" can be said to Sebastian.
+
+BUILT: `e.where` (Today.setWhere, exact undo, kept by a move). Shown only on
+a 🎯 block as one select: the guess (labelled), Anywhere, or any room with a
+panel. The guess is data/watch.js WHERE_WORDS, EXACT words: the first version
+used prefixes, and reading it back, "Get ready" would have been reading,
+"Labour" the Lab and "Notebook" Your Notes. A title that names nothing gets
+no guess and no drift (rule 6). Drift (ui/watch.js driftNow, called by the
+now strip every 15 s): during a 🎯 block with a room, if another room's panel
+has been open ten minutes, the strip reads "▶ Writing · until 11:30 · you are
+away from the Writing Desk [Back to it]". In memory only. His calendar, the
+menu, his bar, a dialog and the title screen hold the clock ("unknown"), never
+count as away. Quiet for today quiets it. Back to it, pressed, opens the room
+and is logged as your press.
+The bar: "… and keep me on it" / "check in on me" on any phrase that makes an
+entry (one write, one Undo; with no end the reading SAYS the 🎯 cannot apply),
+"keep me on it" (the block you are in, else the next today), "keep me on
+<name>", "stop checking in [on <name>]". watch/unwatch are not grantable,
+and the card no longer offers "Always do this for undefined" to a kind that
+is not.
+
+WHICH PANEL IS WHICH ROOM: `ov` on every place in data/places.js, MEASURED by
+pressing every door in the built app. The source scrape I tried first got
+three wrong (the Eightfold Path is foldOv, Bring a book in is intakeOv, the
+Greenhouse shares the Course Board's courseOv). npm test checks every ov is
+an element; every-room.mjs checks each door opens exactly the panel its place
+declares (broken on purpose: planner declaring learnOv, a REAL id smoke cannot
+catch, -> "planner declares #learnOv but its door opened #planOv").
+
+FOUND BY LOOKING (rule 2), twice in one picture: the drift strip sat UNDER
+the open panel's backdrop (z 5 against 9-12), so Back to it could not be
+pressed, and the strip's ellipsis had cut the button off entirely. Drift only
+ever shows while another panel is open, so both would have made the feature
+dead on arrival. The strip now rises to z 13 in drift only, the text clips
+and the button never does. The suite's click on Back to it is what failed;
+the picture said why.
+
+THE SUITE'S OWN SLIP: five eleven-minute advances of the pinned clock walked
+past a 09:30 block's end, so "drift comes back" failed for want of a block.
+The seeded block runs to 11:30 now, with a comment saying why.
+
+TESTED: npm test (intents 256, commands 83, watch 107, smoke's ov check);
+test/sabotage/watch.mjs, 19 of 19 (now also intents and smoke: prefixes
+back, a gone room falling back to the guess, 🎯 with no end let through,
+"back to the guess" stored as '', the keep words eaten from a note, the 🎯
+dropped quietly, a place losing its ov, an ov that is not an element);
+sebastian-watch.mjs §14 (the picker labelled a guess; nothing at 0 or 9 min,
+drift at 11; nothing else moved; nothing saved; Back to it opens the desk; at
+the desk never; calendar and bar never; Anywhere silences, back-to-guess
+restores; Quiet quiets; "keep me on read walden" asks with no Always, Do it,
+one Undo; "block 2-3pm for sketching and keep me on it" lands 🎯).
+BROKEN ON PURPOSE, one build: calendar counted as away, the strip back under
+the panels, drift ignoring Quiet -> each named; restored and rebuilt. Green
+after: butler-bar, sebastian-calendar, today-commands, dogfood-walk,
+preflight, every-room (18). Pictures read: the picker, drift over Your Shelf.

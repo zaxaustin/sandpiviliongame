@@ -325,9 +325,20 @@ fix"*). Still no model.
   `test/systems/watch.mjs` (52), `commands.mjs` (73),
   `test/sabotage/watch.mjs` (11 breakages), `sebastian-watch.mjs` §8–13, and
   the morning walk answers one by mouse.
-- Next for the schedule: C2b (a block's `where`, drift in the now strip, and
-  "keep me on it" said to Sebastian), then `.ics` export to the phone's
-  calendar.
+- [x] **📍 Where, and drift ✅ 2026-12-20 (handoff slice C2b):** a 🎯 block
+  names a room (guessed from the title by EXACT words, labelled a guess,
+  changed in one choice, or *Anywhere*). Ten minutes with another room's panel
+  open puts *you are away from …* and **Back to it** in the now strip. No
+  popup, no chime, not saved; his calendar, his bar, dialogs and the title
+  screen count as neither here nor away. Which panel a place opens is now
+  `ov` in `data/places.js`, measured in the built app and held both ways
+  (`npm test` that it exists; `every-room.mjs` that the door opens it). "…
+  and keep me on it", "keep me on writing" and "stop checking in" are said in
+  the bar; marking an existing block is never grantable. Tests:
+  `intents.mjs` (256), `commands.mjs` (83), `watch.mjs` (107),
+  `test/sabotage/watch.mjs` (19 breakages), `sebastian-watch.mjs` §14.
+- Next for the schedule: R (cut 0.1.0-beta.8.1 for the steward), C3 (tray),
+  C4 (hotkey), then `.ics` export to the phone's calendar.
 
 **The morning walk ✅ 2026-12-20** — `test/live/dogfood-walk.mjs` goes by
 MOUSE, the way a person does, and photographs each step. Its first run found

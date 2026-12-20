@@ -458,9 +458,20 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > recording the answer, or every Undo after a not-yet-asked point reads as
 > "changed since" (caught by reading, held by `sebastian-watch.mjs` §11, and
 > broken on purpose).
-> **Next: C2b**: a block's `where` (guessed from the title, shown and
-> changeable), drift in the now strip ("▶ Writing · you're in the Library" +
-> Back to it, no popup), and "keep me on it" said to Sebastian.
+> **✅ Slice C2b, where and drift, landed 2026-12-20.** A 🎯 block names a
+> room (`e.where`; else guessed from its title by exact words in
+> `data/watch.js` `WHERE_WORDS`). The now strip says *you are away from …* with
+> Back to it after ten minutes with another room's panel open. The away clock
+> lives in memory in `ui/watch.js` (`driftNow`) and is never saved. ⚠ **Which
+> panel a place opens is `ov` in `data/places.js`, measured in the built app**:
+> a source scrape got three wrong (`foldOv`, `intakeOv`, and the Greenhouse
+> sharing `courseOv`). Add a place → add its `ov`; `every-room.mjs` fails
+> otherwise. ⚠ **The drift strip rises above the panels (z 13)**, because drift
+> only shows while another panel is open; at z 5 its button was under the
+> backdrop and clipped by the ellipsis (found in the picture). "Keep me on it"
+> is said in the bar; `watch`/`unwatch` are never grantable.
+> **Next: R**, cut 0.1.0-beta.8.1 so the steward lives with C1+C2, then C3
+> (tray) and C4 (hotkey).
 >
 > ## 🧭 THE ORDER OF WORK NOW LIVES IN [`ROADMAP.md`](ROADMAP.md) — 2026-12-19
 >

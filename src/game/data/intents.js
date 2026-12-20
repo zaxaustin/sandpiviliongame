@@ -209,6 +209,14 @@ export function parseIntent(input, ctx = {}) {
   const nowHM = hhmm(now.getHours(), now.getMinutes());
   const goneToday = (w, t) => !w.date && !w.relative && day0 === keyOf(now) && t <= nowHM;
   const range = (s) => s.start + (s.end ? '–' + s.end : '');
+  /* 🎯 "… and keep me on it" (slice C2b): said with a new entry, it marks the
+     entry for check-ins. Stripped ONLY where an entry is made (below), so a
+     note that happens to end in these words keeps them. Needs an end time;
+     without one the reading says so rather than dropping it quietly. */
+  const KEEP = /(?:\s*[,;]\s*|\s+)(?:and\s+)?(?:keep\s+me\s+on\s+(?:it|track|task|this)|check\s+in\s+(?:on|with)\s+me)[.!]*$/i;
+  const keep = KEEP.test(text) && !/^(?:keep|check)\b/i.test(text);
+  const textE = keep ? text.replace(KEEP, '').trim() : text;
+  const bell = (s) => keep && s.end ? ' 🎯 he checks in' : ' 🔔' + (keep ? ' · 🎯 needs an end time, so no check-ins (say “' + s.start + '–…”)' : '');
 
   /* friction — the positive loop. Checked first: "fix: the reader lost my page" */
   if ((m = text.match(/^(fix|friction|bug)\s*:\s*([\s\S]+)/i))) {
@@ -279,8 +287,8 @@ export function parseIntent(input, ctx = {}) {
      dentist friday at 2:30pm", "book a call with Sam tomorrow at 3 for an hour".
      A timed entry is belled (🔔 in the preview): the point is that it reaches
      you when it starts. "add …" with no time or day is a to-do, not an entry. */
-  if ((m = text.match(/^(schedule|block(?:\s+out)?|book|put|add)\s+([\s\S]+)/i))
-      && !/^add\s+(?:a\s+)?(?:task|to-?do)\b/i.test(text) && !/\s+to\s+(?:my\s+)?(?:list|to-?dos?|tasks|today)$/i.test(text)) {
+  if ((m = textE.match(/^(schedule|block(?:\s+out)?|book|put|add)\s+([\s\S]+)/i))
+      && !/^add\s+(?:a\s+)?(?:task|to-?do)\b/i.test(textE) && !/\s+to\s+(?:my\s+)?(?:list|to-?dos?|tasks|today)$/i.test(textE)) {
     /* a length said FIRST ("block out 30 minutes for email") is the same as
        one said after ("… for 30 minutes") */
     const said = m[2].replace(/^(half an hour|(?:an?|\d{1,3}(?:\.5)?)\s*(?:m|mins?|minutes?|h|hrs?|hours?))\s+(?:for\s+)?([\s\S]+)$/i,
@@ -293,13 +301,41 @@ export function parseIntent(input, ctx = {}) {
       if (/^add$/i.test(m[1]) && !w.date) return { readings: [{ kind: 'todo', text: what, date: day0, summary: 'A to-do for ' + niceDate(day0, now) + ': “' + what + '” (give it a time to put it on the calendar)' }] };
       const date = w.date || day0;
       return { readings: [{ kind: 'event', title: what, date, start: '', end: '', remind: false,
-        summary: 'On the calendar: “' + what + '” · ' + niceDate(date, now) + ' (no set time)' }] };
+        summary: 'On the calendar: “' + what + '” · ' + niceDate(date, now) + ' (no set time)' + (keep ? ' · 🎯 needs a start and an end, so no check-ins' : '') }] };
     }
     return { readings: w.slots.slice(0, 2).map(s => {
       const date = goneToday(w, s.start) ? keyOf(plusDays(now, 1)) : (w.date || day0);
-      return { kind: 'event', title: what, date, start: s.start, end: s.end || '', remind: true,
-        summary: 'On the calendar: “' + what + '” · ' + niceDate(date, now) + ' ' + range(s) + ' 🔔' };
+      return { kind: 'event', title: what, date, start: s.start, end: s.end || '', remind: true, watch: !!(keep && s.end),
+        summary: 'On the calendar: “' + what + '” · ' + niceDate(date, now) + ' ' + range(s) + bell(s) };
     }) };
+  }
+
+  /* 🎯 keep me on an entry already on the calendar (slice C2b): "keep me on
+     it" (the block you are in, or the next one today), "keep me on writing"
+     (by name). Never grantable: marking a block always asks first. */
+  const timedFromToday = (ctx.events || []).filter(e => e && e.start && e.end && e.date >= keyOf(now));
+  const nowOrNext = (list) => {
+    const todays = list.filter(e => e.date === keyOf(now)).sort((a, b) => a.start.localeCompare(b.start));
+    return todays.filter(e => e.start <= nowHM && nowHM < e.end).pop() || todays.find(e => e.start > nowHM) || null;
+  };
+  const blockWords = (e) => '“' + e.title + '” · ' + niceDate(e.date, now) + ' ' + e.start + '–' + e.end;
+  if ((m = text.match(/^(?:keep\s+me\s+on\s+(?:(it|track|task|this)|(.+?))|check\s+in\s+on\s+me(?:\s+(?:for|during|with|about)\s+(.+?))?)[.!?]*$/i))) {
+    const named = m[2] || m[3];
+    const hits = named ? matchEvents(named, timedFromToday) : [nowOrNext(timedFromToday)].filter(Boolean);
+    if (!hits.length) return { readings: [{ kind: 'ask', text, summary: named
+      ? 'Nothing with a start and an end called “' + named + '” from today on. Give it both and I can keep you on it'
+      : 'Nothing on now or next today with an end time. Try “block 2-4pm for writing and keep me on it”' }] };
+    const open = hits.filter(e => !e.watch);
+    if (!open.length) return { readings: [{ kind: 'ask', text, summary: 'Already keeping you on ' + blockWords(hits[0]) + '. (“stop checking in on ' + hits[0].title.toLowerCase() + '” to stop)' }] };
+    return { readings: open.slice(0, 3).map(e => ({ kind: 'watch', id: e.id, title: e.title, date: e.date, start: e.start, end: e.end,
+      summary: 'Keep you on ' + blockWords(e) + ' 🎯 he checks in at the start, ' + (toMin(e.end) - toMin(e.start) >= 45 ? 'halfway ' : '') + 'and the end' })) };
+  }
+  if ((m = text.match(/^(?:stop|don'?t|do\s+not)\s+check(?:ing)?\s+in(?:\s+on\s+(?:me\s+(?:for|during|about)\s+)?(.+?))?[.!]*$/i))) {
+    const kept = timedFromToday.filter(e => e.watch);
+    const hits = m[1] && !/^me$/i.test(m[1]) ? matchEvents(m[1], kept) : [nowOrNext(kept)].filter(Boolean);
+    if (!hits.length) return { readings: [{ kind: 'ask', text, summary: 'Nothing you asked me to keep you on' + (m[1] ? ' called “' + m[1] + '”' : ' now or next today') + '. (Quiet for today is in What Sebastian has done)' }] };
+    return { readings: hits.slice(0, 3).map(e => ({ kind: 'unwatch', id: e.id, title: e.title, date: e.date,
+      summary: 'Stop checking in on ' + blockWords(e) })) };
   }
 
   /* what now — staying on topic */
@@ -341,14 +377,14 @@ export function parseIntent(input, ctx = {}) {
      first, a reminder second, asking him last, and nothing is written until
      you press. Checked before a room's name, because a time makes it a plan. */
   {
-    const w = parseWhen(text, now);
+    const w = parseWhen(textE, now);
     const what = cap1(w.rest.replace(/\s+(?:on|at|for|from|in|by)$/i, '').trim());
     if (w.slots.length && what && /[a-z]{2}/i.test(what)) {
       const dated = (s) => goneToday(w, s.start) ? keyOf(plusDays(now, 1)) : (w.date || day0);
       const s0 = w.slots[0];
       return { readings: [
-        ...w.slots.slice(0, 2).map(s => ({ kind: 'event', title: what, date: dated(s), start: s.start, end: s.end || '', remind: true,
-          summary: 'On the calendar: “' + what + '” · ' + niceDate(dated(s), now) + ' ' + range(s) + ' 🔔' })),
+        ...w.slots.slice(0, 2).map(s => ({ kind: 'event', title: what, date: dated(s), start: s.start, end: s.end || '', remind: true, watch: !!(keep && s.end),
+          summary: 'On the calendar: “' + what + '” · ' + niceDate(dated(s), now) + ' ' + range(s) + bell(s) })),
         { kind: 'remind', title: what, date: dated(s0), start: s0.start,
           summary: 'Or just a reminder: “' + what + '” · ' + niceDate(dated(s0), now) + ' ' + s0.start },
         { kind: 'ask', text, summary: 'Or ask Sebastian' }] };

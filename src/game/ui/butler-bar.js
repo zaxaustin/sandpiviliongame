@@ -38,7 +38,7 @@ import * as Today from '../systems/today/index.js';
 import * as Records from '../systems/records/index.js';
 import { parseIntent, cleanPermissions } from '../data/intents.js';
 import { PLACES } from '../data/places.js';
-import { watchSection, setWatchNotify, setWatchQuiet, checkInHTML } from './watch.js';
+import { watchSection, setWatchNotify, setWatchQuiet, checkInHTML, driftNow } from './watch.js';
 
 let deps = {};
 /** deps: { talkTo, sendCurrentChatMessage, blip, sceneName, calendarDay, afterWrite } — filled by overlays.js.
@@ -100,7 +100,10 @@ function execute(r, words) {
   let res;
   if (r.kind === 'remind') res = Today.addReminder({ date: r.date, start: r.start, title: r.title });
   else if (r.kind === 'todo') res = Today.addTask(r.text, { source: 'Sebastian', date: r.date });
-  else if (r.kind === 'event') res = Today.addEvent({ date: r.date, start: r.start, end: r.end, title: r.title, remind: !!(r.remind && r.start) });
+  else if (r.kind === 'event') res = Today.addEvent({ date: r.date, start: r.start, end: r.end, title: r.title, remind: !!(r.remind && r.start), watch: !!r.watch });
+  /* 🎯 (slice C2b): never grantable, so these always came through a card */
+  else if (r.kind === 'watch') res = Today.setWatch(r.id, true);
+  else if (r.kind === 'unwatch') res = Today.setWatch(r.id, false);
   else if (r.kind === 'reschedule') res = Today.moveEvent(r.id, { date: r.date, start: r.start, end: r.end });
   else if (r.kind === 'note') {
     const t = new Date();
@@ -260,11 +263,31 @@ export function refreshNowStrip(force) {
   const el = $('nowStrip'); if (!el) return;
   const l = nowLine();
   if (!l) { el.classList.remove('show'); return; }
-  el.textContent = (l.now ? '▶ ' : '⏭ ') + l.text;
+  /* 🎯 DRIFT (slice C2b): quietly, in the same line. No popup, no chime. */
+  const d = l.now ? driftNow() : null;
+  if (d) {
+    el.innerHTML = '<span class="nsText">▶ ' + esc(d.entry.title) + ' · until ' + esc(d.entry.end)
+      + ' <span class="nsAway">· you are away from ' + esc(d.label.replace(/^The /, 'the ')) + '</span></span>'
+      + '<button class="btn ghost nsBack" id="nowBack" onclick="nowStripBack();event.stopPropagation()">Back to it</button>';
+  } else el.textContent = (l.now ? '▶ ' : '⏭ ') + l.text;
+  el.classList.toggle('drift', !!d);
   el.classList.toggle('isNow', !!l.now);
   el.classList.add('show');
 }
 export function nowStripGo() { if (deps.openDay) deps.openDay(todayKey()); }
+/* BACK TO IT, pressed: the block's room opens. A move, so only ever on a
+   press (rule 9); the strip offers, it never takes you. */
+export function nowStripBack() {
+  const cur = Today.now().current;
+  const w = cur && Today.whereOf(cur, PLACES);
+  const p = w && w.key && PLACES[w.key];
+  const door = p && window[p.door];
+  if (typeof door !== 'function') { refreshNowStrip(true); return; }
+  closeButlerBar();
+  door();
+  logActivity('Back to "' + cur.title + '", at ' + p.label + ', at your press.');
+  refreshNowStrip(true);
+}
 function nowBlock(quietIfNothing) {
   const l = nowLine();
   if (!l) return quietIfNothing ? '' : `<div class="bbLine bbQuiet">Nothing timed is left on today's calendar.</div>`;
@@ -308,7 +331,7 @@ function render() {
     const r = ui.readings[ui.card.i];
     html += `<div class="bbCard"><div class="bbLine">${esc(r.summary)}</div>
       <div class="bbBtns"><button class="btn" id="bbDo" onclick="butlerChoose(${ui.card.i},'do')">Do it ⏎</button>
-      <button class="btn ghost" id="bbAlways" onclick="butlerChoose(${ui.card.i},'always')">Always do this for ${KIND_WORD[r.kind]}</button>
+      ${r.kind in perms() ? `<button class="btn ghost" id="bbAlways" onclick="butlerChoose(${ui.card.i},'always')">Always do this for ${KIND_WORD[r.kind]}</button>` : ''}
       <button class="btn ghost" onclick="butlerCancel()">Cancel</button></div></div>`;
   } else if (ui.readings.length) {
     html += ui.readings.map((r, i) => `<div class="bbReading${i === ui.sel ? ' sel' : ''}" onclick="butlerChoose(${i})">${i === ui.sel ? '▸' : '&nbsp;'} ${esc(r.summary)}</div>`).join('');

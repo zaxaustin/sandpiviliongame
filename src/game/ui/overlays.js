@@ -11,14 +11,14 @@ import { parseScheduleTime } from '../data/intents.js';
    the same seam as ui/daily-tasks.js. */
 import { initButlerBar, openButlerBar, closeButlerBar, butlerChoose, butlerCancel, butlerUndo,
   butlerKeepMine, butlerShowLedger, revokeButlerPermission, butlerInputChanged, butlerKey, butlerTry,
-  refreshNowStrip, nowStripGo, isButlerBarOpen, butlerSetNotify, butlerQuiet, butlerRefresh,
+  refreshNowStrip, nowStripGo, nowStripBack, isButlerBarOpen, butlerSetNotify, butlerQuiet, butlerRefresh,
   butlerShowCheckIn, butlerSay, butlerShowingCheckIn, butlerChangePlan } from './butler-bar.js';
 /* Sebastian keeps watch (slice C1): the reminder sweep, the ping card, and the
    schedule handed to the desktop clock. Same seam. main.js still imports
    sweepReminders through this file, like every other room. */
 import { initWatch, sweepReminders, dismissButlerPing, butlerPingGo, watchActive, watchAvailable, watchSettings,
   watchAnswer, watchUndoAnswer, watchQuietFromCard, watchQuietUndo, toggleEventWatch, watchDayButton, watchDayLine,
-  pushWatchSchedule } from './watch.js';
+  pushWatchSchedule, setEventWhere } from './watch.js';
 export { sweepReminders };
 /* main.js asks through this file, like every other room: Esc closes the bar
    first, wherever the focus went (see main.js). */
@@ -6069,7 +6069,7 @@ Records.initRecordsCommands({ getData:()=>data, persist, todayKey });
 initButlerBar({ talkTo, sendCurrentChatMessage, blip, sceneName:()=>(scenes[state.scene]||{}).name,
   /* the day the calendar is showing, so "block 2-4 for writing" lands on it */
   calendarDay:()=>(state.ui==='calendar' && state.calView && state.calView.mode==='day') ? state.calView.day : null,
-  afterWrite:()=>{ if(state.ui==='calendar') renderCalendar(); },
+  afterWrite:()=>{ if(state.ui==='calendar') renderCalendar(); pushWatchSchedule(true); },   // a bell or a 🎯 said in the bar reaches the clock at once
   openDay:(dk)=>calSelectDay(dk) });
 initWatch({ blip, openDay:(dk)=>calSelectDay(dk), openButlerBar, onState:()=>butlerRefresh(),
   /* 🎯 check-ins (slice C2): the bar hosts the question when a notification
@@ -14681,7 +14681,7 @@ Object.assign(window, {
   loadDemoShelf, unloadDemoShelf, demoShelfLoaded,
   openManageLibrary, movePersonalBook,
   toggleEventReminder, dismissButlerPing, butlerPingGo, butlerSetNotify, butlerQuiet,
-  watchAnswer, watchUndoAnswer, watchQuietFromCard, watchQuietUndo, toggleEventWatch,
+  watchAnswer, watchUndoAnswer, watchQuietFromCard, watchQuietUndo, toggleEventWatch, setEventWhere, nowStripBack,
   searchSuttaCentral, fetchSuttaCentralText,
   submitArchiveDocForReview, approveReviewItem, rejectReviewItem, draftSummaryForReviewItem, generateApprovedBatch, markBatchExported,
   openNoticeBoard,
