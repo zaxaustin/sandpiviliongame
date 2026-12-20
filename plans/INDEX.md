@@ -85,6 +85,7 @@ sweep.
 | RESEARCH-ROOM | partial | phases 0–1 (the Lab) · a release path, the room | KNOW |
 | RICH-COURSE-IMPORT-AND-AUTHORING-PATHWAY | partial | A, B, B¼, B½ built · C; D (packets carry titles only) | KNOW·COM |
 | RITE-OF-PASSAGE-SELF-SUFFICIENCY-COURSE | reference (course, verbatim) | the Threshold rite · to write in the format | SELF |
+| SEBASTIAN-AT-A-WORD | proposed, not approved | a JARVIS-like command bar: instant actions, standing permissions, reminders that reach you; voice next | RET·AI |
 | SCIENCE-RESEARCH-HALL | mostly built | phases 0–3 · other strands; track B needs a real sit | KNOW |
 | SELF-HOSTED-STACK | mostly superseded | phase 1 + embedded PGlite; VPS/auth belong to COMMONS-BACKEND | INFRA |
 | SELF-LEARNING-JOURNAL | partial | phase 1 (The Log) · phases 2–7 | RET |

@@ -187,8 +187,13 @@ const shown = await p.evaluate(() => {
     open: !!ov && ov.className.includes('open'),
     text: el ? el.textContent : '',
     introShown: !!intro && !!intro.textContent.trim(),
-    bodyCount: bodies.length,
-    bolds: el.querySelectorAll('.stepBody b').length,
+    /* Since 2026-09-04 a module opens as a ROOM: each labelled part is its own
+       .stepBody under its own heading. So "how many modules are open" is the
+       number of .step cards holding any body, not the number of bodies. */
+    bodyCount: [...el.querySelectorAll('.step')].filter(s => s.querySelector('.stepBody')).length,
+    /* and the author's **Objective:** labels became headings of the room */
+    bolds: el.querySelectorAll('.stepBody b').length
+         + [...el.querySelectorAll('.step .meta')].filter(m => /Objective|practice|for|first|holding|Reflection/i.test(m.textContent)).length,
     paras: el.querySelectorAll('.stepBody p').length,
     rawStars: /\*\*/.test(el.textContent || ''),
   };
@@ -337,8 +342,10 @@ console.log('\n6 · The starter shelf — read one before you write one\n');
 /* It lives under the paste box: both are ways of getting a course IN, so they
    share a screen. It was briefly its own step with no door to it at all —
    built and unreachable, caught here. */
-ok('the starter shelf is reachable from "Bring a course in"',
-   await clickText('← Other ways in', 'button') && await clickText('Bring a course in', 'button'));
+/* Since 2026-09-05 the exemplars LEAD: they are on the front screen of the
+   Receive panel, above the seven steps, and no longer under the paste box. */
+ok('the starter shelf is on the front of the Receive panel',
+   await clickText('← Other ways in', 'button'));
 const starters = await p.evaluate(() =>
   [...document.querySelectorAll('#rcStarters .card')].map(c => c.textContent.replace(/\s+/g, ' ')));
 ok('★ real courses are listed to start from', starters.length >= 2, starters.length + ' listed');
