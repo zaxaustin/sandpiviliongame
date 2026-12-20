@@ -14443,7 +14443,8 @@ function renderInventory(){
   document.getElementById('inventoryPanel').innerHTML = `
     <button class="xbtn" onclick="closeUI()">Esc ✕</button>
     <h2>🎒 Your Backpack</h2>
-    <div class="meta">${held.length ? esc(carryLine(carryList()))+' — ' : ''}read any of these from anywhere,
+    <div class="meta">${/* empty, this began mid-sentence ("read any of these…") — 2026-12-21 */
+      held.length ? esc(carryLine(carryList()))+' — read any of these from anywhere,' : 'Whatever you carry, you can read from anywhere,'}
       no walk back to the shelf required. Nothing is missing from the Library; this is just your own
       copy in hand, and <b>what you carry is what a resident can see</b> — your notes stay private
       unless you put one in here yourself.

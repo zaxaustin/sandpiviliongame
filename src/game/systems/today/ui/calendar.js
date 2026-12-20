@@ -77,6 +77,7 @@ export function openCalendar(){
      back: the "‹ <Month>" button at the top of the day. */
   state.calView={ mode:'day', ym:calYm(todayKey()), day:todayKey() }; calLast=null; calEditing=null;
   state.ui='calendar'; hideAllOv(); renderCalendar(); showOv('calendarOv');
+  const ov=document.getElementById('calendarOv'); if(ov) ov.scrollTop=0;
 }
 function renderCalendar(){
   const el=document.getElementById('calendarPanel');
@@ -187,7 +188,16 @@ function renderCalendarDay(){
     <div class="row" style="margin-top:12px"><button class="btn" onclick="addCalendarEvent('${dk}')">Add to ${esc(dk)}</button></div>`;
 }
 export function calShiftMonth(delta){ state.calView.ym=shiftMonth(state.calView.ym,delta); renderCalendar(); }
-export function calSelectDay(dk){ state.calView={ mode:'day', ym:calYm(dk), day:dk }; if(state.ui!=='calendar'){ state.ui='calendar'; hideAllOv(); showOv('calendarOv'); } renderCalendar(); }
+/* Opened FROM OUTSIDE (a ☀ Today row, the strip) it is a fresh open, like
+   openCalendar: no edit form or undo line left from last time, and the top
+   of the day, not wherever the panel was last scrolled (seen 2026-12-21,
+   when Today's rows began opening their day). */
+export function calSelectDay(dk){
+  state.calView={ mode:'day', ym:calYm(dk), day:dk };
+  if(state.ui!=='calendar'){ state.ui='calendar'; calLast=null; calEditing=null; hideAllOv(); showOv('calendarOv');
+    const ov=document.getElementById('calendarOv'); if(ov) ov.scrollTop=0; }
+  renderCalendar();
+}
 export function calBackToMonth(){ state.calView.mode='month'; state.calView.day=null; renderCalendar(); }
 export function addCalendarEvent(dk){
   const title=document.getElementById('calEvTitle').value.trim();

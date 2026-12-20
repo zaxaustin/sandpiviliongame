@@ -490,9 +490,18 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > fixed** (S1 a book opens where you left it; S2 Today offers a half-read book
 > to continue; S3 "add a note" is a note; S4 hand-added books land Unfiled
 > with 📖 Open it now; S5 "past its date", never "overdue"; S6 with no model
-> the bar says so instead of opening a failing chat). Next: the menu (one
-> "All rooms" page, one name per panel) and the small frictions, both with
-> agents; then the rest of STREAMLINE-FINDINGS, and whatever `feedback/` brings.
+> the bar says so instead of opening a failing chat). Then, the same day:
+> **✎ Edit on the calendar** (`Today.editEvent`, with an Undo; ＋ Add beside
+> the day's name); **the menu turns a page** (58 buttons → 30; the 29 rooms
+> on 🚪 All rooms, `placesSections()` unchanged; one name per panel, and
+> `npm test` now derives that rule instead of the `STATED_TWICE` list); **☀
+> Today's calendar rows** say when and open their day; **the walk brings you
+> back** after ✕ on a room it opened; the favicon no longer 404s. Next, from
+> STREAMLINE-FINDINGS: **seven places to put a thought** (merge the two
+> bullet journals; the bar as the one capture point: ROADMAP steps 3/5), the
+> 📜 icon used three ways, the menu's first page still running past 860 px,
+> then the overlays extraction under the ownership rule. And whatever
+> `feedback/` brings.
 >
 > **🐝 THE SWARM, 2026-12-20 (evening).** Five agents: an overlays census, a
 > code-health audit, two web researchers, and the golden-master builder.

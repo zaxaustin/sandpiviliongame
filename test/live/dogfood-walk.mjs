@@ -299,6 +299,7 @@ if (!(await ovOpen(p, 'tutorialOv'))) { await p.click('#menuBtn'); await wait(20
 await p.evaluate(() => document.querySelector('#tutorialPanel .xbtn').click()); await wait(250);
 ok('✕ on the walk itself is the open world, as always', !(await p.evaluate(() => !!document.querySelector('.overlay.open'))));
 await p.click('#menuBtn'); await wait(250);
+await clickText('#menuPanel .menuItem', /All rooms/); await wait(250);   // the rooms are the menu's second page (menu-all-rooms)
 await clickText('#menuPanel .menuItem', /Your Shelf/); await wait(300);
 ok('a room opened NOT from the walk…', await ovOpen(p, 'myLibOv'));
 await p.evaluate(() => document.querySelector('#myLibOv .xbtn').click()); await wait(300);

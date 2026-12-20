@@ -230,6 +230,18 @@ ok('＋ Add, at the top, puts you in the add form, on screen', await p.evaluate(
   const t = document.getElementById('calEvTitle'), r = t.getBoundingClientRect();
   return document.activeElement === t && r.top >= 0 && r.bottom <= innerHeight; }));
 await shot('9-add-jump');
+ok('(the panel really is scrolled down now, or the next check proves nothing)', await p.evaluate(() => document.getElementById('calendarOv').scrollTop > 0));
+await p.evaluate(() => window.closeUI());
+/* ☀ Today's rows open their day through calSelectDay: a fresh open lands
+   at the top of the day, not where the panel was last scrolled. */
+await p.evaluate((d) => window.calSelectDay(d), T); await wait(250);
+ok('opened again from outside (a ☀ Today row), it lands at the TOP of the day', await p.evaluate(() => document.getElementById('calendarOv').scrollTop === 0));
+await p.evaluate(() => window.closeUI());
+await p.evaluate(() => window.openCalendar()); await wait(150);
+await p.click('#calAddJump'); await wait(300);
+await p.evaluate(() => window.closeUI());
+await p.evaluate(() => window.openCalendar()); await wait(250);
+ok('and so does the desk pad (openCalendar)', await p.evaluate(() => document.getElementById('calendarOv').scrollTop === 0));
 await p.evaluate(() => window.closeUI());
 
 ok('zero page errors', errs.length === 0, errs.slice(0, 3).join(' | '));

@@ -543,3 +543,47 @@ Golden master re-recorded for the intended changes only: openTheDay (commit
 2) and openTutorial (the hidden #tutBack line, commit 3).
 Green: npm test, panel-snapshots, today-commands, dogfood-walk, every-room,
 preflight, sebastian-calendar, tutorial-stages, calm-words. Zero page errors.
+
+
+==== THE TWO AGENTS, REVIEWED AND MERGED (the lead) ====
+
+Both ran in worktrees, on their own preview ports (4176, 4177), and handed
+back a branch; neither merged or pushed. Read: every source line of both
+diffs, and each one's claims of sabotage against its own suites.
+
+menu-all-rooms: rebased onto main (my cal-edit had landed); only the dev
+log conflicted. panels.json auto-merged, and the golden master on the
+combined build was IDENTICAL on 79 doors, which is what made trusting that
+auto-merge reasonable rather than hopeful. Green on the combined build:
+every-room, sebastian-calendar, dogfood-walk, preflight, first-week,
+missions, teacher, butler-bar, calm-words.
+
+small-frictions: rebased on top; the walk commit conflicted in four
+places, all "both sides right": openMenu keeps the menu's scroll reset AND
+forgets the walk's return; the MANUAL's calendar sentence keeps Today's
+timed rows under the one name, Sebastian's Calendar; FINDINGS keeps all
+four ✅. The agents' docs named their worktree branches, which never reach
+the remote: renamed to menu-all-rooms / small-frictions.
+
+Two things the agents saw and left, done here:
+  - the calendar opened from a ☀ Today row kept its old scroll (and, since
+    ✎ Edit, could have shown a stale edit form or undo line). calSelectDay,
+    opened from outside, is now a fresh open like openCalendar, and both
+    land at the top. sebastian-calendar.mjs: two checks plus a precondition
+    that the panel really was scrolled down first; broken on purpose (both
+    resets removed): both FAIL by name.
+  - the empty backpack's description began mid-sentence ("read any of
+    these from anywhere…"). Golden master re-recorded for openInventory only.
+
+And the one place the two branches met in a way neither could see: the
+walk's own check pressed "Your Shelf" on the menu's FIRST page, which the
+other branch had just moved to 🚪 All rooms. dogfood-walk failed on the
+combined build only; it now goes through All rooms, as a person does.
+Green on the combined build: npm test, the golden master, dogfood-walk,
+every-room, sebastian-calendar, today-commands, tutorial-stages, preflight,
+calm-words, butler-bar, first-week, missions, teacher, track-record,
+book-resume, add-by-hand, save-safety.
+
+Left, as the menu agent said: 🐫 The Caravan Desk under "What you are
+carrying" reads oddly; the first page still runs past 860 px; 📜 is three
+things. Not chosen for the steward.
