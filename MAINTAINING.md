@@ -470,6 +470,16 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > only shows while another panel is open; at z 5 its button was under the
 > backdrop and clipped by the ellipsis (found in the picture). "Keep me on it"
 > is said in the bar; `watch`/`unwatch` are never grantable.
+> **STAGE 1, 2026-12-21: make your personal Pavilion dependable** (ROADMAP,
+> top; the steward: *"stop treating the Sand Pavilion primarily as a game
+> you're developing and start treating it as a product you're preparing to
+> release"*). Done: the golden master merged (`2549a0e`); **the schedule
+> mirror** (`data/schedule-mirror.js`, *This week* in the track record, and
+> "how's my week" in Sebastian's bar with no model). Next, in order: the
+> next honest step into Today's Tasks; the badge popup and the calendar's
+> judging line (it becomes `mirrorLine()`); P1 (the calendar) under the
+> ownership rule; cut 0.1.0-beta.8.1.
+>
 > **🐝 THE SWARM, 2026-12-20 (evening).** Five agents: an overlays census, a
 > code-health audit, two web researchers, and the golden-master builder.
 > Their findings and tomorrow's order are in

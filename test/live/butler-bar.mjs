@@ -212,6 +212,23 @@ for (let i = 0; i < 12 && !kept; i++) { await wait(200); kept = (await save()).n
 ok('[Keep it] keeps your version', kept);
 ok('…and the note Sebastian made is still there', (await save()).notes.some(n => n.id === nid));
 
+console.log('\n9 · "how\'s my week" — the mirror, read aloud, with no model\n');
+await p.evaluate(() => window.openButlerBar());
+await wait(200);
+await type("how's my week");
+await press('Enter');
+const wk = await out();
+ok('★ it answers in place: this week, from your calendar and your answers', /This week, .* as your calendar and your answers have it/i.test(wk), wk.split('\n')[0]);
+ok('it says what is on today, plainly', /on the calendar today/.test(wk), wk.split('\n').slice(1, 3).join(' | '));
+ok('★ no score, no rate, no judging word', !/\bscores? \d|%|per (day|week)|\bshould\b|well done|behind|\bfail/i.test(wk.replace('No score,', '')), wk);
+ok('it ends on the door to the whole of it', await p.evaluate(() => !!document.getElementById('bbWeekRoom')));
+await shot('9-week');
+await p.evaluate(() => document.getElementById('bbWeekRoom').click());
+await wait(400);
+ok('★ the press opens 📜 Your track record, and the bar steps aside', await p.evaluate(() =>
+  getComputedStyle(document.getElementById('trackRecordOv')).display !== 'none' && !document.getElementById('butlerBar').classList.contains('show')));
+ok('…and its This week section is there', await p.evaluate(() => /This week,/i.test(document.getElementById('trackRecordPanel').innerText)));
+
 ok('zero page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
 await b.close();
 console.log(failed ? `\n✗ ${failed} failed` : '\n✓ Sebastian, at a word: five commands, no model, real undo, narrow permissions');

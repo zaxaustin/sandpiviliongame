@@ -34,7 +34,7 @@ import { state, data, persist, logActivity } from '../../../entities.js';
 import { Store } from '../../../data/store.js';
 import { esc } from '../../../ui/dom.js';
 import { pathStep } from '../../../ui/tutorial.js';
-import { trackRecord } from '../index.js';
+import { trackRecord, scheduleMirror } from '../index.js';
 
 let X = {};
 export function initTrackRecord(deps) { X = deps || {}; }
@@ -142,6 +142,36 @@ function questBlock() {
     <button class="btn ghost trBtn" onclick="trackRecordGo(${door({ fn: 'openTutorial' })})">🧭 The walk — see where you are</button></div>`;
 }
 
+/* THIS WEEK — the schedule mirror (B3). Rendered only; every judgement is in
+   data/schedule-mirror.js. Names with their days, never a rate, and rested is
+   never beside "not today". */
+const WEEK_HEAD = { kept: 'Kept it', partly: 'Partly', not: 'Not today', unanswered: 'No answer yet', ahead: 'Still to come' };
+function weekSection() {
+  let m;
+  try { m = scheduleMirror(data, { now: new Date() }); }
+  catch (e) { return `<div class="meta" style="color:#d98c8c">The week could not be read: ${esc(e && e.message || e)}. Worth reporting.</div>`; }
+  const agreed = ['kept', 'partly', 'not', 'unanswered', 'ahead'].map(k => {
+    const a = m.answers[k];
+    if (!a.items.length) return '';
+    return `<div class="trHead">🎯 ${esc(WEEK_HEAD[k])}</div>` + a.items.map(r => line(r.title, r.link, r.day + ', ' + r.start + '–' + r.end)).join('')
+      + (a.more ? `<div class="trWhy">and ${a.more} more</div>` : '');
+  }).join('');
+  const days = m.days.filter(d => d.tended.length || d.rested.length).map(d =>
+    line(d.day, { fn: 'calSelectDay', arg: d.date },
+      [d.tended.length ? 'tended: ' + d.tended.join(', ') : '', d.rested.length ? 'rested, by choice: ' + d.rested.join(', ') : ''].filter(Boolean).join(' · '))).join('');
+  const toward = m.toward.map(t => `<div class="trHead">Toward ${esc(t.subject)}: ${esc(t.hours)}</div>`
+    + t.blocks.map(b => line(b.title, b.link, b.day + ' · matched “' + b.word + '”')).join('')
+    + (t.more ? `<div class="trWhy">and ${t.more} more</div>` : '')).join('')
+    + (m.toward.length && m.other ? `<div class="trWhy">Other things on the calendar: ${esc(m.other)}</div>` : '');
+  const obs = m.observations.map(o => line(o.text, o.link, o.why)).join('');
+  const unknown = m.unknown.map(u => `<div class="trWhy" style="margin:3px 0">${esc(u)}</div>`).join('');
+  const body = agreed + days + toward + obs + unknown;
+  return `<div class="menuSection" style="margin-top:16px">This week, ${esc(m.from)} – ${esc(m.to)}</div>
+    <div class="meta">From your calendar, the blocks you asked Sebastian to keep you on, and your own answers.
+      Resting is a choice and is never counted against you.</div>
+    ${body || '<div class="trWhy">Nothing on this week\'s calendar yet.</div>'}`;
+}
+
 export function renderTrackRecord() {
   const el = document.getElementById('trackRecordPanel'); if (!el) return;
   DOORS = [];
@@ -168,6 +198,8 @@ export function renderTrackRecord() {
 
     <div class="menuSection" style="margin-top:16px">Where you are on the way</div>
     ${questBlock()}
+
+    ${weekSection()}
 
     ${empty ? `<div class="card" style="cursor:default;margin-top:16px">
         <div class="t">Nothing here yet — and that is an honest start</div>

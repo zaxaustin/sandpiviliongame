@@ -40,3 +40,53 @@ safety), a test and docs. Compared against the CURRENT build on :4173:
 
 feedback/ holds only README.md: no friction file has been exported yet. Said,
 not skipped. The steward's real save is not read for content.
+
+==== 2 · THE SCHEDULE MIRROR, AND "HOW'S MY WEEK" (B3) ====
+
+src/game/data/schedule-mirror.js, Growth, pure, derived on every call and
+never stored. Its own file rather than inside track-record.js: the record
+reads your WORK, this reads your CALENDAR, and each stays small enough to
+hold in your head. Read from:
+  · 🎯 blocks (watch:true, start and end) and your end answer `kept`:
+    kept / partly / not / NO ANSWER YET / still to come, as NAMES with days;
+  · planner blocks: tended, and RESTED BY CHOICE (never beside "not today");
+  · your courses (isYourCourse: the model's and the shipped ones are not
+    yours) as subjects; a block feeds one when its title holds the subject
+    or one of its words of 5+ letters, and the word that matched is shown.
+    With no course of your own: "I don't know", said;
+  · plain observations, each with its reason: today's timed load, the
+    longest free stretch left, today's task with no time, starts at or
+    after 23:00.
+The day is counted as 08:00-22:00, the same as Today.freeSlots(). CONSTANTS,
+NOT A SETTING: a settings key nobody can set from the screen is a field that
+rots. The plan said settings.mirror; changed on purpose, said here.
+
+mirrorLine() is the one line the calendar's header will use (slice 4).
+
+Sebastian: "how's my week", "how did I do", "how was today", "week in
+review" -> kind 'week' (intents 283 checks), answered in place in the bar
+from the mirror, no model, ending on [📜 The whole of it].
+
+test/systems/schedule-mirror.mjs (in npm test), 56 checks. BROKEN ON
+PURPOSE, each caught by name: unanswered folded into "not"; a judging word
+("should"); a rested block counted as a miss; a percentage.
+
+FOUND BY LOOKING (rule 2): the room's picture read "2 entries on the
+calendar today, none of them timed" about two timed blocks at 00:00 -- the
+capacity sum only counted minutes inside 08:00-22:00. Now it says all the
+timed minutes and how many fell outside the counted day; a check was added,
+and it fails on the old code.
+
+ALSO: smoke's bare-identifier guard called overlays.js's OWN local
+dayLabel() a missing import the moment a data module exported a dayLabel().
+A local definition is what the call resolves to; the guard now skips names
+overlays.js defines itself. Re-proved: removing storageBadge from its import
+is still named. (taskFromChecklist was tried first and NOT caught -- because
+overlays.js imports it and never calls it: a dead import, not a guard hole.)
+
+Live: track-record.mjs (§1b: kept by name, no answer yet is never "not
+today", rested by choice, the matched word, the door opens the calendar on
+that day) and butler-bar.mjs (§9: typed, answered with no model, no judging
+word, the door opens the room and the bar steps aside). Pictures read:
+bar-9-week, _tr-1-top.
+

@@ -1464,6 +1464,11 @@ for (const [key, s] of Object.entries(scenes)) {
       .map(m => m[1]);
     for (const name of exports) {
       if (imported.has(name)) continue;
+      /* DEFINED IN overlays.js ITSELF is not a missing import (2026-12-21): the
+         calendar's own `function dayLabel(dk)` met a data module's exported
+         dayLabel() for the first time and this guard called it a
+         ReferenceError. A local definition is what the call resolves to. */
+      if (new RegExp('(?:^|\\n)\\s*(?:export\\s+)?(?:async\\s+)?(?:function\\s+' + name + '\\s*\\(|(?:const|let|var)\\s+' + name + '\\s*=)').test(ovSrc)) continue;
       /* Is it CALLED bare in overlays.js? Scanned rather than regexed, because
          a name preceded by a dot is a method on something else entirely and a
          false positive here would send a future session hunting a bug that

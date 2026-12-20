@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node test/smoke.mjs && node test/architecture.mjs && node test/systems/commands.mjs && node test/systems/intents.mjs && node test/systems/migrations.mjs && node test/systems/watch.mjs && node test/systems/track-record.mjs",
+    "test": "node test/smoke.mjs && node test/architecture.mjs && node test/systems/commands.mjs && node test/systems/intents.mjs && node test/systems/migrations.mjs && node test/systems/watch.mjs && node test/systems/track-record.mjs && node test/systems/schedule-mirror.mjs",
     "electron:dev": "concurrently -k -n vite,electron \"vite\" \"wait-on tcp:5173 && electron .\"",
     "electron:build": "vite build && electron-builder",
     "build:beta": "vite build --mode beta && node scripts/verify-beta-build.mjs",

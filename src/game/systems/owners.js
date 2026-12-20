@@ -98,7 +98,7 @@ export const SYSTEM_FILES = {
               'ui/tutorial.js', 'data/course-format.js', 'data/course-tree.js', 'data/tutorial.js',
               'data/course-prompt.js', 'data/starter-courses.js', 'data/plan-to-lesson.js',
               'data/lesson-doc.js', 'data/course-folder.js', 'data/module-evidence.js'],
-  growth:    ['data/growth.js', 'data/badges.js', 'data/track-record.js', 'ui/tree-canvas.js'],
+  growth:    ['data/growth.js', 'data/badges.js', 'data/track-record.js', 'data/schedule-mirror.js', 'ui/tree-canvas.js'],
   residents: ['ui/residents.js', 'ui/messages.js', 'data/messages.js', 'data/roles.js', 'data/memory.js',
               'data/intents.js', 'ui/butler-bar.js', 'ui/watch.js'],
   research:  [],

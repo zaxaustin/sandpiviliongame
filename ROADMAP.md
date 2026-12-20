@@ -360,7 +360,9 @@ Stage 1 is the steward's own Pavilion, dependable enough to live in. In their
 order, each its own branch (today's record: `archive/dev-log-2026-12-21.txt`):
 
 1. **Read the newest `feedback/` file.** *None exported yet, 2026-12-21.*
-2. **The schedule mirror and "how's my week?"** in Sebastian (B3).
+2. ✅ **The schedule mirror and "how's my week?"** in Sebastian (B3). *Built
+   2026-12-21: `data/schedule-mirror.js` (Growth, pure, 56 checks), the room's
+   This week, and the `week` intent answered in the bar with no model.*
 3. **The next honest step → Today's Tasks** (B4).
 4. **The badge popup, and Sebastian's judgemental-sounding line.**
 5. **The Today extraction, under the ownership rule** (P1, the calendar).

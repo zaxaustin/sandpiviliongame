@@ -68,6 +68,7 @@ works the same on a slow model or on none:
 | `move the dentist to 5pm` · `push stand-up to monday` · `push lunch back 30 minutes` | moves it (changing only the start keeps its length) |
 | `what's next` · `what should I be doing` | what you're on now, until when, and what comes next |
 | `when am I free` · `when am I free tomorrow` | the open stretches of the day, between 08:00 and 22:00 |
+| `how's my week` · `how did I do` · `how was today` | the week (or today) as your calendar and your own answers have it: the 🎯 blocks you **kept**, **partly** kept, did **not today**, or have **no answer yet**, by name; what you tended and rested; time toward each of your subjects; a few plain facts with their reasons. No score, and resting is never counted against you. Ends on a door to *Your track record* |
 
 Anything else goes to his chat, as your words. While you type he shows what he
 understood; when a phrase could mean two things (`at 3` is 3 am or 3 pm) he
@@ -893,7 +894,15 @@ your own standing instructions, so you can watch them take effect.
   in words, and it is **a mirror, not a judge**. At the top sits **your
   direction**: one sentence, in your own words, kept only when you press *Keep
   it* (and *change it* whenever you like). Under it, **the next thing on your
-  way**, never a count of how far along you are. Then, subject by subject:
+  way**, never a count of how far along you are. Then **this week**: the
+  blocks you asked Sebastian to keep you on, grouped by your own answer (*kept
+  it*, *partly*, *not today*, *no answer yet*, *still to come*), each a door to
+  its day; what you tended and what you **rested, by choice**; the time on your
+  calendar toward each subject, with the word in the block's title that tied it
+  there (with no course of your own, it says it cannot tell); and a few plain
+  observations, each with its reason (how much of today is timed, the longest
+  free stretch left, today's task with no time set aside, starts after 23:00).
+  Then, subject by subject:
   what you **made**; which books you **understood** (a note of your own
   written inside them, with the dates, so *"14 notes over three weeks"* can be
   seen) and which you have only **read**; the modules you **finished by their

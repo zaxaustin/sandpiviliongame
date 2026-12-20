@@ -74,6 +74,13 @@ const CASES = [
   ['what should I be doing', 'now'],
   ['when am I free tomorrow', 'free', r => r.date === '2026-12-20'],
   ['free time', 'free', r => r.date === '2026-12-19'],
+  ["how's my week", 'week', r => r.scope === 'week'],
+  ['how did I do this week', 'week', r => r.scope === 'week'],
+  ['how did I do', 'week', r => r.scope === 'week'],
+  ['week in review', 'week', r => r.scope === 'week'],
+  ['how was today', 'week', r => r.scope === 'today'],
+  ['how did my day go', 'week', r => r.scope === 'today'],
+  ['today', 'today'],
 ];
 for (const [t, kind, check] of CASES) {
   const r = one(t);

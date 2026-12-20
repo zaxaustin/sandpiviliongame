@@ -38,6 +38,7 @@ import * as Today from '../systems/today/index.js';
 import * as Records from '../systems/records/index.js';
 import { parseIntent, cleanPermissions } from '../data/intents.js';
 import { PLACES } from '../data/places.js';
+import { scheduleMirror } from '../systems/growth/index.js';
 import { watchSection, setWatchNotify, setWatchQuiet, checkInHTML, driftNow } from './watch.js';
 
 let deps = {};
@@ -134,6 +135,7 @@ export function butlerChoose(i, how) {
   ui.sel = i; ui.result = null;
   if (r.kind === 'today') { ui.result = { today: true }; $('butlerInput').value = ''; ui.readings = []; render(); return; }
   if (r.kind === 'now' || r.kind === 'free') { ui.result = { [r.kind]: true, date: r.date }; $('butlerInput').value = ''; ui.readings = []; render(); return; }
+  if (r.kind === 'week') { ui.result = { week: true, scope: r.scope }; $('butlerInput').value = ''; ui.readings = []; render(); return; }
   if (r.kind === 'open') {
     closeButlerBar();
     const door = window[r.door];
@@ -214,7 +216,7 @@ export function butlerInputChanged() {
    calendar. Pressing one fills the box and shows the preview; it writes
    nothing — the card still comes first, exactly as if you had typed it. */
 export const TRY = ['block 2-4pm for writing', 'call mum at 4 for an hour', 'push lunch back 30 minutes',
-  "what's next", 'when am I free', 'remind me at 5 to stretch', 'todo: buy milk', 'fix: what got in my way'];
+  "what's next", 'when am I free', "how's my week", 'remind me at 5 to stretch', 'todo: buy milk', 'fix: what got in my way'];
 export function butlerTry(i) {
   const t = TRY[i]; if (t == null) return;
   $('butlerInput').value = t; $('butlerInput').focus(); butlerInputChanged();
@@ -300,6 +302,38 @@ function freeBlock(date) {
   return `<div class="bbLine"><b>Free ${esc(day)}:</b> ${slots.slice(0, 6).map(s => esc(s.start + '–' + s.end)).join(' · ')}${slots.length > 6 ? ` · and ${slots.length - 6} more` : ''}</div>
     <div class="bbMore">Say “block 2-4pm for …” to claim one.</div>`;
 }
+/* "How's my week?" — the schedule mirror (B3) read aloud, with NO model.
+   Names and days, never a rate; rested blocks are not mentioned as misses;
+   an unanswered block is "no answer yet". The judging is all in
+   data/schedule-mirror.js, held by test/systems/schedule-mirror.mjs; this
+   only says it, and ends on the door to the whole of it. */
+const ANSWER_WORDS = { kept: 'Kept', partly: 'Partly', not: 'Not today', unanswered: 'No answer yet' };
+function weekBlock(scope) {
+  let m;
+  try { m = scheduleMirror(data, { now: new Date() }); }
+  catch (e) { return `<div class="bbLine bad">I could not read the week: ${esc(e && e.message || e)}. Worth reporting.</div>`; }
+  const only = scope === 'today' ? (r) => r.date === m.today : () => true;
+  const lines = [];
+  for (const k of ['kept', 'partly', 'not', 'unanswered']) {
+    const items = m.answers[k].items.filter(only);
+    if (!items.length) continue;
+    const more = scope === 'today' ? 0 : m.answers[k].more;
+    lines.push(`<div class="bbLine"><b>🎯 ${ANSWER_WORDS[k]}:</b> ${items.map(r => esc(r.title) + (scope === 'today' ? '' : ' <span class="bbQuiet">(' + esc(r.day.split(' ')[0]) + ')</span>')).join(', ')}${more ? ` · and ${more} more` : ''}</div>`);
+  }
+  const days = m.days.filter(d => (scope === 'today' ? d.isToday : true) && (d.tended.length || d.rested.length));
+  for (const d of days.slice(0, 3)) {
+    lines.push(`<div class="bbLine">${esc(scope === 'today' ? 'Today' : d.day)}: ${d.tended.length ? 'tended ' + esc(d.tended.join(', ')) : ''}${d.tended.length && d.rested.length ? ' · ' : ''}${d.rested.length ? 'rested ' + esc(d.rested.join(', ')) : ''}</div>`);
+  }
+  if (scope !== 'today') {
+    for (const t of m.toward.slice(0, 3)) lines.push(`<div class="bbLine">Toward <b>${esc(t.subject)}</b>: ${esc(t.hours)} on the calendar</div>`);
+    if (m.toward.length && m.other) lines.push(`<div class="bbLine bbQuiet">Other things: ${esc(m.other)}</div>`);
+  }
+  for (const o of m.observations.slice(0, 2)) lines.push(`<div class="bbLine">${esc(o.text)}</div>`);
+  const head = scope === 'today' ? 'Today, as your calendar and your answers have it' : 'This week, ' + esc(m.from) + ' – ' + esc(m.to) + ', as your calendar and your answers have it';
+  return `<div class="bbHead2">${head}</div>`
+    + (lines.length ? lines.join('') : '<div class="bbLine bbQuiet">Nothing on the calendar to read yet, and no blocks you asked me to keep you on.</div>')
+    + `<div class="bbMore">No score, and resting counts as a choice. <button class="btn ghost bbSmall" id="bbWeekRoom" onclick="closeButlerBar();openTrackRecord()">📜 The whole of it</button></div>`;
+}
 function ledgerView() {
   const p = perms();
   const granted = Object.keys(p).filter(k => p[k]);
@@ -341,9 +375,10 @@ function render() {
     if (ui.result.today) html += todayBlock();
     else if (ui.result.now) html += nowBlock();
     else if (ui.result.free) html += freeBlock(ui.result.date);
+    else if (ui.result.week) html += weekBlock(ui.result.scope);
     else html += `<div class="bbResult${ui.result.bad ? ' bad' : ''}">${esc(ui.result.text)}${ui.result.undo ? ` <button class="btn ghost bbSmall" id="bbUndoLast" onclick="butlerUndo('${ui.result.undo}')">Undo</button>` : ''}${ui.result.answerUndo ? ` <button class="btn ghost bbSmall" id="bbCiUndo" onclick="watchUndoAnswer()">Undo</button>` : ''}</div>`;
   }
-  if (!ui.readings.length && !ui.card && !ui.conflict && !(ui.result && (ui.result.today || ui.result.now || ui.result.free))) {
+  if (!ui.readings.length && !ui.card && !ui.conflict && !(ui.result && (ui.result.today || ui.result.now || ui.result.free || ui.result.week))) {
     html += nowBlock(true) + todayBlock();
     if (!ui.result) html += `<div class="bbTry"><span class="bbQuiet">Try:</span> ${TRY.map((t, i) => `<button class="bbEx" onclick="butlerTry(${i})">${esc(t)}</button>`).join(' ')}</div>`;
   }

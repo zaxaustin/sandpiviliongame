@@ -33,6 +33,11 @@ const walden = { id: 7001, title: 'Walden, slowly', track: 'Nature writing', lev
       body: '**Practice:** Write one page on where you live, and what you live for.' },
     { title: 'Reading', done: false, body: '**Practice:** Read for an hour with the phone in another room.' }] };
 const EMMA = 'personal-emma';
+/* THIS WEEK (B3, 2026-12-21): two 🎯 blocks in the small hours of the REAL
+   today (so they have ended unless this runs before 00:20), one answered and
+   one not, and a planner day with a block rested by choice. */
+const now0 = new Date();
+const TODAY = now0.getFullYear() + '-' + String(now0.getMonth() + 1).padStart(2, '0') + '-' + String(now0.getDate()).padStart(2, '0');
 const SAVE = {
   seenWelcome: true, aiConnections: [], pos: { scene: 'study', x: 5, y: 4 },
   personalLibrary: [inlineBook(), inlineBook(EMMA, 'Emma')],
@@ -48,6 +53,11 @@ const SAVE = {
       { id: 'e1', stage: 'IR LED straight off the pin', predicted: 'it will reach across the room', why: '',
         opened: '2026-12-06', did: 'tried it', measured: 'about a metre', outcome: 'failed', next: 'add a transistor driver', closed: '2026-12-07' }] }] },
   notes: [{ id: 'n1', title: 'What I want the remote for', body: 'One thing to turn off everything at night.', created: '2026-12-08' }],
+  calendar: [
+    { id: 901, date: TODAY, start: '00:00', end: '00:10', title: 'Nature writing hour', note: '', remind: false, watch: true, kept: 'kept' },
+    { id: 902, date: TODAY, start: '00:10', end: '00:20', title: 'Inbox sweep', note: '', remind: false, watch: true } ],
+  planner: { [TODAY]: { intention: '', ember: '', sparks: [],
+    blocks: [{ name: 'Morning Sit', state: 'tended' }, { name: 'Midday Rest', state: 'rested' }] } },
 };
 
 async function boot(save) {
@@ -152,6 +162,24 @@ ok('it says what it cannot see', /What this record cannot see/i.test(text) && /n
 await p.evaluate(() => document.querySelector('#trackRecordPanel .trSubject')?.scrollIntoView({ block: 'start' }));
 await wait(300);
 await p.screenshot({ path: SHOTS + '/_tr-2-subjects.png' });
+
+console.log('\n1b · This week: your answers, by name, and resting is a choice\n');
+{
+  const t = await panel(p);
+  ok('★ there is a "This week" section', /This week, \w{3} \d+ \w{3} – \w{3} \d+ \w{3}/i.test(t), (t.match(/This week[^\n]*/i) || [''])[0]);
+  ok('the block you answered is under "Kept it", by name', /Kept it\s*\n\s*Nature writing hour/i.test(t));
+  ok('★ the one you did not answer is "No answer yet", never "Not today"', /No answer yet\s*\n\s*Inbox sweep/i.test(t) && !/Not today/i.test(t));
+  ok('★ the rested block is named as rested BY CHOICE, and nowhere near an answer', /rested, by choice: Midday Rest/.test(t));
+  ok('time toward your subject, with the word that matched', /Toward Nature writing: 10 min/i.test(t) && /matched “Nature writing”/.test(t));
+  const weekDoor = await p.evaluate(() => [...document.querySelectorAll('#trackRecordPanel .trDoor')].findIndex(b => /Inbox sweep/.test(b.textContent)));
+  ok('the unanswered block is a door', weekDoor >= 0);
+  await p.evaluate(i => document.querySelectorAll('#trackRecordPanel .trDoor')[i].click(), weekDoor);
+  await wait(400);
+  ok('★ pressing it opens the calendar on that day', await ovOpen(p, 'calendarOv')
+    && await p.evaluate(() => /Inbox sweep/.test((document.getElementById('calendarOv') || {}).innerText || '')));
+  await p.evaluate(() => window.closeUI()); await wait(200);
+  await p.evaluate(() => window.openTrackRecord()); await wait(300);
+}
 /* ⚠ THE PANEL IS NOT THE SCROLLER (module-checklist.mjs's gotcha, met again:
    the first run's "bottom" shot was the middle one twice). Scroll the last
    line into view and let the browser find the scroller. */

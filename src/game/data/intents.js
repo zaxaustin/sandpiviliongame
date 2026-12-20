@@ -358,6 +358,12 @@ export function parseIntent(input, ctx = {}) {
     return { readings: [{ kind: 'todo', text: what, date, summary: 'A to-do for ' + niceDate(date, now) + ': “' + what + '”' }] };
   }
 
+  /* how's my week — the schedule mirror (B3), read aloud with no model */
+  if ((m = low.match(/^(?:how(?:'s| is| was| did)\s+(?:my|the|this)\s+(week|day)(?:\s+go)?|how\s+did\s+i\s+do(?:\s+(?:this\s+week|today))?|how\s+(?:is|was|did)\s+today(?:\s+go)?|my\s+week|week\s+in\s+review|(?:weekly|week)\s+review|review\s+(?:my|the|this)\s+week)[?.!]*$/i))) {
+    const scope = /day|today/.test(low) ? 'today' : 'week';
+    return { readings: [{ kind: 'week', scope, summary: scope === 'today' ? 'How today went, from your calendar and your answers' : 'How your week is going, from your calendar and your answers' }] };
+  }
+
   /* today's plan */
   if (/^(?:today|my day|agenda|plan|today'?s plan|what'?s (?:on )?(?:for )?today|what(?:'s| is) (?:my|the) (?:plan|day|agenda)(?: today)?|read (?:me )?(?:my |today'?s |the )?(?:plan|day))[?.!]*$/i.test(low)) {
     return { readings: [{ kind: 'today', summary: "Read you today's plan" }] };
