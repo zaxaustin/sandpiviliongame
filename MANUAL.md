@@ -501,7 +501,10 @@ your own standing instructions, so you can watch them take effect.
   what you got to are both written into that day's log, honestly, and the board
   is clear again. Anything can be taken up again with **↻ Do this again today**.
   Finish everything you set for a day and it counts — there are badges for days
-  finished and for days in a row.
+  finished and for days in a row. A new badge is said in a small strip at the
+  bottom-left for a couple of seconds, never over a panel's title, and never
+  while you are typing: it waits until you leave the box, and several are
+  said together. All of them are in 🏅 Badges, in the menu.
 
 - **Carry a book:** 🎒 takes it with you, readable from anywhere via the
   pause menu's Backpack.
@@ -1065,9 +1068,13 @@ of the day, not three.
 
 - **Sebastian's Calendar** (the red-banded desk pad by his desk, or **📅
   Calendar** in the menu's *Your day*) — opens on today; the month grid is
-  one press back. At its top sits his **advisory read** of the day
-  ("three things on the books — something may have to give"), computed the
-  moment you open it, never on a timer. Add events with times; they fold
+  one press back. At its top sits **one plain fact** about today, computed
+  the moment you open it, never on a timer: a 🎯 block that ended with no
+  answer yet (with an **Answer it** press that brings Kept it / Partly / Not
+  today on screen), today's task with no time set, or how much of the day is
+  timed and the longest free stretch. It never grades the day: no "well
+  done", no "something may have to give". Passed dates and unplanted sparks
+  have their own places, Upcoming and Still Open. Add events with times; they fold
   into the same Upcoming spine as everything else.
 - **Reminders — the butler taps your shoulder.** Tick 🔔 on any timed
   event (schedules Sebastian drafts for you come with the bell already on)
