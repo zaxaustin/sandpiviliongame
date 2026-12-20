@@ -406,6 +406,17 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 
 ## What's next
 
+> ## ▶ START HERE: [`plans/HANDOFF-2026-12-21.md`](plans/HANDOFF-2026-12-21.md)
+>
+> The approved, self-contained plan for the next sessions (2026-12-20,
+> evening): migrations → Sebastian's clock and Windows notifications →
+> **Your track record** → check-ins and drift (the steward's JARVIS ask: *"interrupt
+> me … help me get back on track"*) → beta.8.1 → tray and hotkey (both opt-in)
+> → the schedule mirror → **the Atlas** (free tools and knowledge, "where to
+> look") → agents on overlays.js, one at a time, behind a panel-snapshot golden
+> master. The steward's decisions are recorded in it as binding; do not re-ask.
+> Tick its slices in ROADMAP as they land.
+>
 > ## 🧭 THE ORDER OF WORK NOW LIVES IN [`ROADMAP.md`](ROADMAP.md) — 2026-12-19
 >
 > After a pause (last code 2026-09-30), the steward asked for the codebase to be

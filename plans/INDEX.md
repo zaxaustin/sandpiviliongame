@@ -60,6 +60,7 @@ sweep.
 | CYBERSECURITY | not started | defensive track (a planned stub in the Learning Tree) | SELF |
 | DAILY-HEAVY-LIFTING | reference | the July order of the daily loop, largely realised | RET |
 | FOUNDATION-AND-EXTRAS | reference | core vs extras | INFRA |
+| HANDOFF-2026-12-21 | **active — start here** | the approved plan for the next sessions: migrations, Sebastian keeps watch (notifications, check-ins, tray, hotkey), Your track record, the Atlas, agents on overlays.js | ALL |
 | HIGH-STANDARD-COURSE-CREATION-GUIDE | reference | the standard for writing a course | KNOW |
 | HOPES-AND-DREAMS-ROADS | reference | long-range roads | — |
 | INDEPENDENT-COURSE-GRADUATION | partial | `readyChecks`, stage 5, `missionGate` · the "walk one with your notes" route | SELF·RET |

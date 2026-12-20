@@ -299,6 +299,13 @@ fails at step 1.
 
 ## Tomorrow (2026-12-21), in order — each its own branch
 
+> **Superseded the same evening by the approved, more detailed
+> [plans/HANDOFF-2026-12-21.md](plans/HANDOFF-2026-12-21.md)** — same spine
+> (feedback → migrations → the track record), with Sebastian's clock and
+> notifications moved up (a minimized window delivers no reminder today), the
+> check-ins, the Atlas and the agent pilots added. The list below is kept as
+> the record of the first ordering.
+
 **Re-ordered 2026-12-20, evening, at the steward's word:** *"what we really need
 for the Sand Pavilion right now is a credibility system … for me personally"*.
 The track record (step 4½ below) goes ahead of the overlays work. Migrations
