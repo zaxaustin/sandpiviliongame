@@ -227,7 +227,7 @@ export function recordCheckIn(id, { point, answer, at = Date.now() } = {}) {
 /* ---- undo ------------------------------------------------------------------ */
 /* The ops whose undo puts the entry BACK as it was (they changed one, not
    added one). One set, so a new command cannot be half-registered. */
-const RESTORES = new Set(['moveEvent', 'markReminded', 'setWatch', 'markRung', 'recordCheckIn', 'setWhere', 'setRemind']);
+const RESTORES = new Set(['moveEvent', 'markReminded', 'setWatch', 'markRung', 'recordCheckIn', 'setWhere', 'setRemind', 'editEvent']);
 export function revert(r, { force = false } = {}) {   // force: the person saw both versions and chose to remove it anyway
   const { data } = need();
   if (!r || r.system !== 'today') return { ok: false, why: 'not-today' };
@@ -285,6 +285,41 @@ export function moveEvent(id, { date, start, end } = {}) {
   save();
   return { ok: true, id, entry: e,
     revert: { system: 'today', op: 'moveEvent', field: 'calendar', id, before, after: snap(e) } };
+}
+
+/* ---- ✎ editing an entry by hand (2026-12-21, STREAMLINE-FINDINGS) -------------
+   The day view had Remove and no Edit: a typo in a title, or a block that
+   should have been 2–4 and not 2–3, meant remove-and-retype. Every field you
+   pass is replaced ('' clears a time or the note); fields you leave out stay.
+   A changed day or time is a new agreement about time, as with moveEvent:
+   `reminded` and `rung` are cleared, what you ANSWERED stays.
+
+   NOTHING IS DROPPED SILENTLY. Clearing the start takes the 🔔 off (a bell
+   needs a time) and a block that no longer has a start and an end cannot
+   carry 🎯; both come back in `dropped` so the panel can say so, and Undo
+   puts everything back. */
+export function editEvent(id, { title, note, date, start, end } = {}) {
+  const { data } = need();
+  const e = (data.calendar || []).find(x => x && x.id === id);
+  if (!e) return { ok: false, why: 'no-such-entry' };
+  const next = { ...e };
+  if (title !== undefined) { next.title = String(title).trim(); if (!next.title) return { ok: false, why: 'no-title' }; }
+  if (note !== undefined) next.note = String(note || '').trim();
+  if (date !== undefined) { if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, why: 'no-date' }; next.date = date; }
+  if (start !== undefined) { if (start && !TIME.test(start)) return { ok: false, why: 'bad-time' }; next.start = start || ''; }
+  if (end !== undefined) { if (end && !TIME.test(end)) return { ok: false, why: 'bad-time' }; next.end = end || ''; }
+  if (next.end && next.start && next.end < next.start) return { ok: false, why: 'end-before-start' };
+  if (['title', 'note', 'date', 'start', 'end'].every(k => (next[k] || '') === (e[k] || ''))) return { ok: true, id, already: true, entry: e, dropped: [] };
+  const before = snap(e);
+  const dropped = [];
+  const timeMoved = next.date !== e.date || (next.start || '') !== (e.start || '') || (next.end || '') !== (e.end || '');
+  Object.assign(e, { title: next.title, note: next.note || '', date: next.date, start: next.start || '', end: next.end || '' });
+  if (timeMoved) { delete e.reminded; delete e.rung; }
+  if (e.remind && !e.start) { e.remind = false; dropped.push('bell'); }
+  if (e.watch && !canWatch(e)) { delete e.watch; dropped.push('watch'); }
+  save();
+  return { ok: true, id, entry: e, dropped,
+    revert: { system: 'today', op: 'editEvent', field: 'calendar', id, before, after: snap(e) } };
 }
 
 /* ---- queries for staying on topic (read-only, no model) ----------------------- */

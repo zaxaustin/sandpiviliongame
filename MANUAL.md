@@ -1086,9 +1086,14 @@ of the day, not three.
   timed and the longest free stretch. It never grades the day: no "well
   done", no "something may have to give". Passed dates and unplanted sparks
   have their own places, Upcoming and Still Open. Add events with times; they fold
-  into the same Upcoming spine as everything else. **Remove** takes one off
-  the day, and an **↶ Undo** waits at the top of that day (until you remove
-  another, or close the calendar) to put it back exactly where it was.
+  into the same Upcoming spine as everything else (**＋ Add**, beside the
+  day's name, takes you straight to the form). **✎ Edit** turns an entry into
+  a small form in place: its name, day, start, end and note. **Remove** takes
+  one off the day. Either way an **↶ Undo** waits at the top of that day
+  (until you change another, or close the calendar) to put it back exactly
+  as it was. If an edit had to take something off, it says so there:
+  clearing the time turns the 🔔 off (a bell needs a start time), and a
+  🎯 block needs a start and an end.
 - **Reminders — the butler taps your shoulder.** Tick 🔔 on any timed
   event (schedules Sebastian drafts for you come with the bell already on)
   and, at that hour, a small card appears by the pocket phone — a two-note

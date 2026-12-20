@@ -183,6 +183,55 @@ ok('Undo puts it back exactly, in its old place', JSON.stringify(await ev('Denti
 ok('and the Undo line is gone', !(await p.evaluate(() => !!document.getElementById('calRemoved'))));
 await p.evaluate(() => window.closeUI());
 
+console.log('\n9 · ✎ Edit by mouse, with an Undo; ＋ Add reaches the form\n');
+/* STREAMLINE-FINDINGS 2026-12-21: "calendar blocks have no ✎ edit by mouse;
+   the add form is below the fold at 800 px". A time input is the browser's
+   own widget, so its value is set directly; everything of ours is clicked. */
+await p.evaluate(() => window.openCalendar());
+await wait(250);
+const deepWas = JSON.stringify(await ev('Deep work'));
+h = await btnIn(11, /Edit/);
+ok('every entry has ✎ Edit', !!h);
+await h.click(); await wait(200);
+ok('it becomes a form in place, holding what is there now', await p.evaluate(() =>
+  document.getElementById('calEdTitle')?.value === 'Deep work' && document.getElementById('calEdStart').value === '09:30'
+  && document.getElementById('calEdEnd').value === '11:00' && document.activeElement?.id === 'calEdTitle'));
+await shot('7-edit-form');
+await p.keyboard.type('Deep work on chapter 2');            // the title is selected: typing replaces it
+await p.evaluate(() => { document.getElementById('calEdEnd').value = '12:00'; });
+await p.click('#calEdSave'); await wait(200);
+let dw = await ev('Deep work on chapter 2');
+ok('Save changes the title and the end, and nothing else', !!dw && dw.end === '12:00' && dw.start === '09:30' && dw.id === 11 && dw.date === T, JSON.stringify(dw));
+const chg = await p.evaluate(() => document.getElementById('calChanged')?.innerText || '');
+ok('and says so, with an Undo, at the top of the day', /Changed “Deep work on chapter 2”/.test(chg) && /Undo/.test(chg), chg);
+await shot('8-changed');
+await p.click('#calUndoChange'); await wait(200);
+ok('Undo puts it back exactly', JSON.stringify(await ev('Deep work')) === deepWas);
+
+h = await btnIn(12, /Edit/); await h.click(); await wait(200);
+await p.evaluate(() => { document.getElementById('calEdStart').value = '16:00'; });   // after its 15:30 end
+await p.click('#calEdSave'); await wait(200);
+const msg = await p.evaluate(() => document.getElementById('calEdMsg')?.innerText || '');
+ok('an end before the start is refused in a sentence, the form stays open, nothing written',
+  /end is before the start/.test(msg) && (await ev('Dentist')).start === '14:30', msg);
+await p.evaluate(() => { document.getElementById('calEdStart').value = ''; document.getElementById('calEdEnd').value = ''; });
+await p.click('#calEdSave'); await wait(200);
+const den = await ev('Dentist');
+const said = await p.evaluate(() => document.getElementById('calChanged')?.innerText || '');
+ok('clearing its time takes the bell off AND SAYS SO (never silently)', den.start === '' && den.remind === false && /bell needs a start time/.test(said), said);
+await p.click('#calUndoChange'); await wait(200);
+ok('and Undo brings the time and the bell back', (await ev('Dentist')).start === '14:30' && (await ev('Dentist')).remind === true);
+h = await btnIn(13, /Edit/); await h.click(); await wait(200);
+await p.click('#calEdCancel'); await wait(200);
+ok('Cancel closes the form and writes nothing', !(await p.evaluate(() => !!document.getElementById('calEdTitle'))) && (await ev('Call with Sam')).title === 'Call with Sam');
+
+await p.click('#calAddJump'); await wait(400);
+ok('＋ Add, at the top, puts you in the add form, on screen', await p.evaluate(() => {
+  const t = document.getElementById('calEvTitle'), r = t.getBoundingClientRect();
+  return document.activeElement === t && r.top >= 0 && r.bottom <= innerHeight; }));
+await shot('9-add-jump');
+await p.evaluate(() => window.closeUI());
+
 ok('zero page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
 await b.close();
 console.log(failed ? `\n✗ ${failed} failed` : '\n✓ Sebastian and the calendar: now, next, block, move, undo, free — with no model');

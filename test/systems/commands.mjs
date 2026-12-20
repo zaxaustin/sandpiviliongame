@@ -287,5 +287,34 @@ const json = (x) => JSON.stringify(x);
   void s; void u;
 }
 
+/* ---- ✎ Edit, from the calendar's day view (2026-12-21) ---- */
+{
+  const s = freshStore();
+  const a = Today.addEvent({ date: '2026-12-21', start: '14:00', end: '15:00', title: 'Writnig', note: 'ch 2', remind: true });
+  Today.markReminded(a.id, 789);
+  const before = json(s.data);
+  const t = Today.editEvent(a.id, { title: 'Writing' });
+  const cur = () => s.data.calendar[0];   // revert REPLACES the object, so never hold it
+  ok(t.ok && cur().title === 'Writing' && cur().reminded === 789 && cur().start === '14:00', 'a title fix changes the title and nothing else (a bell that rang stays rung)');
+  ok(Today.revert(t.revert).ok && json(s.data) === before, 'undo puts the old title back exactly (editEvent is in RESTORES)');
+  const w = Today.editEvent(a.id, { end: '16:00', note: '' });
+  ok(w.ok && cur().end === '16:00' && cur().note === '' && !('reminded' in cur()) && cur().remind === true && !w.dropped.length, 'a longer block: the end moves, the note clears, the bell stays on and may ring again');
+  ok(Today.editEvent(a.id, { end: '16:00' }).already, 'an edit that changes nothing is a no-op, said');
+  ok(Today.editEvent(a.id, { title: '  ' }).why === 'no-title' && cur().title === 'Writnig', 'an empty title is refused, nothing written');
+  ok(Today.editEvent(a.id, { start: '17:00' }).why === 'end-before-start' && cur().start === '14:00', 'an end before the start is refused, nothing written');
+  ok(Today.editEvent(a.id, { start: '9am' }).why === 'bad-time', 'a time that is not HH:MM is refused');
+  ok(Today.editEvent(999, { title: 'x' }).why === 'no-such-entry', 'editing nothing says so');
+  Today.setWatch(a.id, true);
+  const beforeClear = json(s.data);
+  const c = Today.editEvent(a.id, { start: '', end: '' });
+  ok(c.ok && !cur().start && cur().remind === false && !('watch' in cur()) && c.dropped.includes('bell') && c.dropped.includes('watch'),
+     'clearing the time takes the 🔔 and the 🎯 off, and SAYS so in dropped (never silently)');
+  ok(Today.revert(c.revert).ok && json(s.data) === beforeClear, 'and undo puts the time, the bell and the 🎯 back');
+  const d = Today.editEvent(a.id, { date: '2026-12-22' });
+  ok(d.ok && cur().date === '2026-12-22' && cur().start === '14:00', 'moving it to another day keeps the time');
+  cur().title = 'changed by hand since';
+  ok(Today.revert(d.revert).conflict, 'undo after a later change is a conflict, said, not guessed');
+}
+
 if (failures) { console.error(`✗ commands: ${failures} of ${checks} failed`); process.exit(1); }
 console.log(`✓ commands: ${checks} checks — every write returns its undo, undo is exact, a hand edit is a conflict`);

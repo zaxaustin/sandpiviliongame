@@ -93,7 +93,8 @@ import { initTrackRecord, openTrackRecord, trackRecordGo, trackRecordEditDirecti
          trackRecordKeepDirection, trackRecordTake } from '../systems/growth/ui/track-record.js';
 /* Sebastian's Calendar, moved 2026-12-21 (Today's room). */
 import { initCalendar, eventsOn, openCalendar, calShiftMonth, calSelectDay, calBackToMonth,
-         addCalendarEvent, removeCalendarEvent, calUndoRemove, toggleEventReminder, renderCalendar } from '../systems/today/ui/calendar.js';
+         addCalendarEvent, removeCalendarEvent, calUndoLast, calEditEvent, calCancelEdit, calSaveEdit, calAddJump,
+         toggleEventReminder, renderCalendar } from '../systems/today/ui/calendar.js';
 export { openCalendar };   // main.js opens it through this file, like every other room
 /* ⚠ ALIASED. `canTake` is already a local const inside renderGrove() — legal
    shadowing, and exactly the kind of thing that reads as a bug at 3am. */
@@ -14565,7 +14566,8 @@ Object.assign(window, {
   closeDialog, sendCurrentChatMessage, askSebastianWhereIAm, toggleChatSpeak, skipChatTyping, toggleRevealPause, minimizeChat, restoreChat,
   openBadges, openRecordsHall, recordOpen, openIndex, setIndexCategory, setIndexSearch, clearIndexSearch, openIndexItem,
   openCatalog, catalogOpen,
-  openCalendar, calShiftMonth, calSelectDay, calBackToMonth, addCalendarEvent, removeCalendarEvent, calUndoRemove,
+  openCalendar, calShiftMonth, calSelectDay, calBackToMonth, addCalendarEvent, removeCalendarEvent, calUndoLast,
+  calEditEvent, calCancelEdit, calSaveEdit, calAddJump,
   openNotesLog, openNotesWhileListening, returnToBook, setNotesLogSource, setNotesLogFolder, setNotesLogSearch, toggleNotesLogItem,
   openNotesForBook, setNotesLogBook,
   openBookAtNote, bookNoteToToday, bookNoteToLesson, bookNoteToDissection,

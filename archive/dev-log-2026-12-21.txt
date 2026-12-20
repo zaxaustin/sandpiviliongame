@@ -384,3 +384,33 @@ sebastian-calendar, sebastian-watch, today-commands, ai-diagnosis,
 speaking-pace, dogfood-walk, preflight; golden master identical (78 doors).
 
 All six scout bugs (S1-S6) are now fixed.
+
+
+==== ✎ EDIT ON THE CALENDAR, AND ＋ ADD WITHIN REACH ====
+
+The scout's "calendar blocks have no ✎ edit by mouse; the add form is below
+the fold at 800 px". A typo in a title, or a block that should run an hour
+longer, meant Remove and type it all again.
+
+Today.editEvent(id, {title, note, date, start, end}) in
+systems/today/commands.js: fields you pass are replaced ('' clears), fields
+you leave out stay. Same refusals as addEvent (no title, bad time, end before
+start), each a sentence in the panel. A changed day or time clears reminded
+and rung, as moveEvent does; what you answered stays. NOTHING DROPPED
+SILENTLY: clearing the start turns the bell off and a block without a start
+and an end loses 🎯, and both come back in `dropped`, which the undo line
+says aloud. In RESTORES, so Undo puts the entry back exactly.
+
+The day view (systems/today/ui/calendar.js): ✎ Edit on every entry turns its
+card into a form in place, focused on the title. Save, Cancel. One undo line
+for the last Remove OR change (calLast; calUndoRemove became calUndoLast;
+a conflict on undo is said, not guessed). ＋ Add beside the day's name
+scrolls to the add form and puts the cursor in it.
+
+commands.mjs +14 (105). sebastian-calendar.mjs §9, by mouse. Broken on
+purpose three ways: editEvent out of RESTORES (9 fails), the bell dropped
+without saying so (named), the ✎ button removed (named). Pictures read:
+cal-7-edit-form, cal-8-changed, cal-9-add-jump. Golden master re-recorded for
+openCalendar only (the ✎ buttons and ＋ Add). Green: npm test,
+sebastian-calendar, today-commands, sebastian-watch, calm-words,
+dogfood-walk, preflight, butler-bar, track-record.

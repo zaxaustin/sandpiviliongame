@@ -75,7 +75,7 @@ export function openCalendar(){
      manage the day and landing on a grid of 31 squares, one click away from
      ▶ now, the free stretches and 🎩 Tell Sebastian. The month is one press
      back: the "‹ <Month>" button at the top of the day. */
-  state.calView={ mode:'day', ym:calYm(todayKey()), day:todayKey() }; calRemoved=null;
+  state.calView={ mode:'day', ym:calYm(todayKey()), day:todayKey() }; calLast=null; calEditing=null;
   state.ui='calendar'; hideAllOv(); renderCalendar(); showOv('calendarOv');
 }
 function renderCalendar(){
@@ -138,7 +138,7 @@ function renderCalendarDay(){
     ? `<div class="meta" id="calFree" style="margin:6px 0 2px">${free.length
         ? '🕊 Free'+(dk===today?' from now':'')+': '+free.slice(0,6).map(f=>esc(f.start+'–'+f.end)).join(' · ')+(free.length>6?' · and '+(free.length-6)+' more':'')
         : '🕊 No free stretch left between 08:00 and 22:00.'}</div>` : '';
-  const list = evs.length ? evs.map(e=>`
+  const list = evs.length ? evs.map(e=> e.id===calEditing ? calEditForm(e) : `
     <div class="card" data-cal="${e.id}" style="cursor:default${e.id===nowId?';border-color:#e0a43c;box-shadow:0 0 0 1px #e0a43c':''}">
       <div class="t">${e.id===nowId?'<span style="color:#f0c46a">▶ now</span>  ':''}${e.start?`<span style="color:#e0a43c">${esc(e.start)}${e.end?'–'+esc(e.end):''}</span>  `:''}${esc(e.title)}${e.remind&&!e.watch?' <span title="Sebastian will remind you">🔔</span>':''}${e.watch?' <span title="Sebastian checks in">🎯</span>':''}</div>
       ${e.note?`<div class="s">${esc(e.note)}</div>`:''}
@@ -146,6 +146,7 @@ function renderCalendarDay(){
       <div class="row" style="margin-top:8px">
         ${e.start&&!e.watch?`<button class="btn ghost" onclick="toggleEventReminder(${e.id})">${e.remind?'🔕 Turn the bell off':'🔔 Ring me at the start'}</button>`:''}${/* a 🎯 block's start check-in IS its bell (data/watch.js: one tap, not two), so the bell switch steps aside while it is on */''}
         ${watchDayButton(e)}${/* was "🔕 No reminder" beside a row showing 🔔 — read as a status, not a switch (the morning walk, 2026-12-20) */''}
+        <button class="btn ghost" id="calEdit-${e.id}" onclick="calEditEvent(${e.id})">✎ Edit</button>
         <button class="btn ghost" onclick="removeCalendarEvent(${e.id})">Remove</button>
       </div>
     </div>`).join('') : `<p style="color:#9c8b74">Nothing scheduled on this day yet.</p>`;
@@ -158,9 +159,10 @@ function renderCalendarDay(){
   return `${calendarHeader()}
     <div class="row" style="justify-content:space-between;align-items:center;margin:4px 0 8px">
       <button class="btn ghost" onclick="calBackToMonth()">‹ ${esc(monthLabel(calYm(dk)))}</button>
-      <b style="color:#e0a43c;font-size:14px;text-align:right">${esc(dayLabel(dk))}${dk===today?' · today':''}</b>
+      <b style="color:#e0a43c;font-size:14px;text-align:right">${esc(dayLabel(dk))}${dk===today?' · today':''}
+        <button class="btn ghost" id="calAddJump" style="font-size:11.5px;padding:3px 9px;margin-left:6px" onclick="calAddJump()">＋ Add</button></b>
     </div>
-    ${calRemoved&&calRemoved.date===dk?`<div class="meta" id="calRemoved" style="margin:0 0 8px">Removed “${esc(calRemoved.title)}”. <button class="btn ghost" id="calUndoRemove" style="font-size:11.5px;padding:3px 9px" onclick="calUndoRemove()">↶ Undo</button></div>`:''}
+    ${calLastLine(dk)}
     ${list}
     ${freeLine}
     ${todos}
@@ -211,16 +213,76 @@ export function addCalendarEvent(dk){
    with an Undo, until you remove something else or close the calendar. Both
    now hand the desktop clock the new list at once, so a bell you took off
    cannot ring while the window is minimized. */
-let calRemoved = null;   // { r, title, date }: the last Remove, and its undo
+let calLast = null;   // { kind:'removed'|'changed', r, title, date, said? }: the last Remove or ✎ change, and its undo
 export function removeCalendarEvent(id){
   const r=Today.removeEvent(id); if(!r.ok) return;
-  calRemoved={ r:r.revert, title:r.entry.title, date:r.entry.date };
+  calLast={ kind:'removed', r:r.revert, title:r.entry.title, date:r.entry.date }; calEditing=null;
   renderCalendar(); refreshNowStrip(true); pushWatchSchedule(true);
 }
-export function calUndoRemove(){
-  if(!calRemoved) return;
-  Today.revert(calRemoved.r); calRemoved=null;
+export function calUndoLast(){
+  if(!calLast||!calLast.r) return;
+  const u=Today.revert(calLast.r);
+  /* a conflict is said, never guessed: it was changed again since */
+  calLast = u.conflict ? { kind:'conflict', title:calLast.title, date:calLast.date } : null;
   renderCalendar(); refreshNowStrip(true); pushWatchSchedule(true);
+}
+function calLastLine(dk){
+  if(!calLast||calLast.date!==dk) return '';
+  const undo=`<button class="btn ghost" id="${calLast.kind==='removed'?'calUndoRemove':'calUndoChange'}" style="font-size:11.5px;padding:3px 9px" onclick="calUndoLast()">↶ Undo</button>`;
+  if(calLast.kind==='removed') return `<div class="meta" id="calRemoved" style="margin:0 0 8px">Removed “${esc(calLast.title)}”. ${undo}</div>`;
+  if(calLast.kind==='conflict') return `<div class="meta" id="calChanged" style="margin:0 0 8px">“${esc(calLast.title)}” has changed again since, so nothing was undone.</div>`;
+  return `<div class="meta" id="calChanged" style="margin:0 0 8px">Changed “${esc(calLast.title)}”.${calLast.said?' '+esc(calLast.said):''} ${undo}</div>`;
+}
+
+/* ✎ EDIT BY HAND (2026-12-21, STREAMLINE-FINDINGS "calendar blocks have no ✎
+   edit by mouse"). A typo or a block that should run an hour longer used to
+   mean Remove and type it again. The card becomes a small form in place;
+   Save goes through Today.editEvent, which returns its undo, and anything the
+   change had to take off (a bell with no time, 🎯 with no end) is SAID in the
+   undo line, never dropped quietly. One entry at a time. */
+let calEditing = null;   // the id whose card is a form right now
+function calEditForm(e){
+  return `<div class="card" data-cal="${e.id}" id="calEditCard" style="cursor:default;border-color:#8a6f4a">
+    <label>What is it?</label><input type="text" id="calEdTitle" value="${esc(e.title)}">
+    <div class="row" style="gap:14px">
+      <div style="flex:1"><label>Day</label><input type="date" id="calEdDate" value="${esc(e.date)}"></div>
+      <div style="flex:1"><label>Start</label><input type="time" id="calEdStart" value="${esc(e.start||'')}"></div>
+      <div style="flex:1"><label>End</label><input type="time" id="calEdEnd" value="${esc(e.end||'')}"></div>
+    </div>
+    <label>Note</label><input type="text" id="calEdNote" value="${esc(e.note||'')}">
+    <div id="calEdMsg" class="meta"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="calEdSave" onclick="calSaveEdit(${e.id})">Save</button>
+      <button class="btn ghost" id="calEdCancel" onclick="calCancelEdit()">Cancel</button>
+    </div>
+  </div>`;
+}
+export function calEditEvent(id){
+  calEditing=id; renderCalendar();
+  const t=document.getElementById('calEdTitle'); if(t){ t.focus(); t.select(); }
+}
+export function calCancelEdit(){ calEditing=null; renderCalendar(); }
+const EDIT_WHY={ 'no-title':'Give it a name.', 'end-before-start':'The end is before the start: worth a second look.',
+  'bad-time':'That time does not read as a time.', 'no-date':'Pick a day for it.', 'no-such-entry':'That entry is no longer on the calendar.' };
+export function calSaveEdit(id){
+  const v=k=>(document.getElementById(k)||{}).value;
+  const dk=state.calView.day;
+  const r=Today.editEvent(id,{ title:v('calEdTitle'), date:v('calEdDate'), start:v('calEdStart'), end:v('calEdEnd'), note:v('calEdNote') });
+  if(!r.ok){ const m=document.getElementById('calEdMsg'); if(m) m.textContent=EDIT_WHY[r.why]||('That could not be saved ('+r.why+').'); return; }
+  calEditing=null;
+  if(!r.already){
+    const said=[ r.entry.date!==dk ? 'It is on '+r.entry.date+' now.' : '',
+      r.dropped.includes('bell') ? 'The 🔔 is off: a bell needs a start time.' : '',
+      r.dropped.includes('watch') ? 'The 🎯 check-ins are off: they need a start and an end.' : '' ].filter(Boolean).join(' ');
+    calLast={ kind:'changed', r:r.revert, title:r.entry.title, date:dk, said };
+    logActivity('Changed on the calendar: "'+r.entry.title+'" on '+r.entry.date+'.'); blip(700,.06);
+  }
+  renderCalendar(); refreshNowStrip(true); pushWatchSchedule(true);
+}
+/* the add form sits below the fold at 800 px; this is one press to it */
+export function calAddJump(){
+  const t=document.getElementById('calEvTitle'); if(!t) return;
+  t.scrollIntoView({ block:'center' }); t.focus();
 }
 export function toggleEventReminder(id){
   const e=(data.calendar||[]).find(x=>x.id===id); if(!e||!e.start) return;

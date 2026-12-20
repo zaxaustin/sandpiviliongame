@@ -82,7 +82,7 @@ Today's "🖥 The index" opens the Computer, not The Index.
 
 - The **badge toast covers panel titles**: seen in six or more shots and in today's track-record picture. This is Stage 1 item 4.
 - Calendar rows in ☀ Today have **no times**, and clicking one opens Upcoming rather than the calendar day.
-- Calendar blocks have no ✎ edit by mouse; the add form is below the fold at 800 px.
+- ✅ *Fixed 2026-12-21 (`Today.editEvent`; `sebastian-calendar.mjs` §9).* ~~Calendar blocks have no ✎ edit by mouse; the add form is below the fold at 800 px.~~ ✎ Edit in place with an Undo; ＋ Add beside the day's name.
 - **The walkthrough doesn't bring you back:** Walk → "Bring a book in" → ✕ lands you in the world.
 - `favicon.ico` 404s on every load.
 
