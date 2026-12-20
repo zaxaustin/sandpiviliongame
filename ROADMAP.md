@@ -368,7 +368,13 @@ works with no model.** It is CREDIT-AND-COMMONS S2, expanded and moved first,
 because the record a person trusts about themselves is the one worth sharing
 later (S3).
 → [plans/CREDIT-AND-COMMONS-FRAMEWORK.md](plans/CREDIT-AND-COMMONS-FRAMEWORK.md), Part 2½
-- [ ] S2a `data/track-record.js` (pure, Growth's door), in `npm test`
+- [x] S2a `data/track-record.js` (pure, Growth's door), in `npm test` — ✅ 2026-12-20:
+  `trackRecord()` + `courseEvidence()`; 100 checks in `test/systems/track-record.mjs`,
+  15 breakages in `test/sabotage/track-record.mjs`. **And it fixed a shipped lie on
+  the way:** the Board's checklist ticked *"Write notes as you read"* on a note the
+  MODEL wrote. One evidence gatherer now (`data/module-evidence.js`, Learning) for
+  the Board, the desk and the record; it counts only your notes and names the
+  model's.
 - [ ] S2b *📜 Your track record* in *Your day*
 - [ ] S2c the schedule mirror, and *"how's my week"* in Sebastian's bar
 - [ ] S2d the next honest step → Today's Tasks, with a press

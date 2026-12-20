@@ -20,6 +20,7 @@ export * from '../../data/course-prompt.js';
 export * from '../../data/plan-to-lesson.js';
 export * from '../../data/lesson-doc.js';
 export * from '../../data/course-folder.js';
+export * from '../../data/module-evidence.js';
 
 export const SYSTEM = 'learning';
 export const OWNS = Object.freeze(Object.keys(OWNERS).filter(f => OWNERS[f] === SYSTEM));

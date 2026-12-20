@@ -361,7 +361,9 @@ Sebastian's `today` only if you ask *"how's my week"*.
 
 ### Built in slices (this replaces S2 below)
 
-- **S2a — the derivation, pure.** `data/track-record.js`, owned by **Growth**,
+- **S2a — the derivation, pure.** ✅ **Built 2026-12-20** — the shape as built is
+  recorded in `plans/HANDOFF-2026-12-21.md` §B1 and the header of
+  `data/track-record.js`. `data/track-record.js`, owned by **Growth**,
   exported through `systems/growth/index.js`: `trackRecord(data, {today})` →
   per subject `{made, understood, read, finished, corrected, nextLevel,
   nextReads, gaps}`, each item carrying its artifact link. Tested in `npm test`

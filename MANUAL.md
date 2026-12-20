@@ -705,7 +705,10 @@ your own standing instructions, so you can watch them take effect.
       homework and keep what you got to · keep it up for the days the course
       asks for. **There is nothing to tick.** A row goes green because you
       actually marked the book read, actually wrote a note on it, actually kept
-      an attempt, actually sat on that many separate days. Nothing about it is
+      an attempt, actually sat on that many separate days. **A note the model
+      wrote does not count as yours** — the row says so (*"none of yours yet —
+      the model wrote 1, which is not counted"*) rather than ticking on a
+      summary you did not write. Nothing about it is
       stored, so it cannot go stale and there is no second list to maintain.
       Then *✓ Mark this module done* means something when you press it.
     - **And it says what it cannot see.** Whether you can rebuild the theory

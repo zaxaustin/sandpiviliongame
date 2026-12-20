@@ -293,3 +293,52 @@ BROKEN ON PURPOSE:
   that lies about what it does is rule 5. It now says what the bell will
   really do on this machine today (card / card-or-notification / quiet), and
   sebastian-watch checks the words.
+
+================================================================
+Later again: slice B1 -- Your track record, the derivation (ROADMAP 4.5, S2a)
+================================================================
+FOCUS: one pure function that says, per subject, what your own work shows --
+made, understood, read, finished BY EVIDENCE, the next honest level, what to
+read -- and that cannot be flattered.
+
+BUILT:
+- src/game/data/track-record.js (Growth): trackRecord(data, {books, user}) and
+  courseEvidence(). Subjects are a course's track (a course with none stands
+  alone under its own title), the shelf YOU put a book on, or a Hall track;
+  `from` is part of the key, so they never merge. Corrections come from the
+  Bench only: a guess written down first, then surprised or failed. A note
+  edit is NOT counted as a correction -- it cannot tell a typo from a change
+  of mind -- and the record says so in `unknown`, which is where everything it
+  cannot see is written as a sentence. Capped, remainder named, every line a
+  door, never stored. settings.direction (owner growth) is read; B2 writes it.
+- src/game/data/module-evidence.js (Learning): the one evidence gatherer.
+
+FOUND WHILE MEASURING, AND FIXED: the Board's checklist counted
+data.bookNotes[slug].length -- every note on the book, the model's included --
+so "Write notes as you read" ticked on a summary the model wrote. Rule 9's
+subject, shipped. checklistFor() now calls moduleEvidence(), which counts only
+!isAiNote(n). And the row NAMES the model's notes ("none of yours yet -- the
+model wrote 1, which is not counted"): a bare "none yet" beside a summary the
+person can see in the book reads as broken.
+
+TESTED:
+- test/systems/track-record.mjs, 100 checks, in npm test. Real Walden from
+  _books.mjs; three real courses from courses/ through parseCourse. First run:
+  one red that was the GUARD's -- "no points field in freshData()" matched
+  `waypoints`. Anchored.
+- test/live/module-checklist.mjs section 7, a second page (the
+  evaluateOnNewDocument gotcha): Walden read, one AI note -> the row is
+  unticked and says why. Picture read.
+- Rebuilt and green: module-checklist, study-chain 39/39, preflight,
+  study-table, dogfood-walk, every-room, tutorial-stages, course-format,
+  note-authorship.
+BROKEN ON PURPOSE:
+- test/sabotage/track-record.mjs, 15 cases, all fail for the reason they name.
+  FIRST RUN, ONE MISS: dropping the `continue` that keeps a model-drafted
+  course out changed nothing visible, because isYourCourse() also refuses it.
+  Two guards, and breaking either alone was invisible -- so each got its own
+  check (a drafted course WITH evidence in it adds no subject; isYourCourse on
+  a drafted course under your own name) and its own sabotage case.
+- a throwaway build with the old count restored: section 7 FAILS with
+  "Write notes as you read -- 1 note on this book". The bug was real, and the
+  live check sees it.

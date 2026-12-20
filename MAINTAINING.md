@@ -429,8 +429,19 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > doesn't watch" is in DESIGN-PRINCIPLES objective 1. The main process keeps
 > time in `electron/watch.cjs`; `data/watch.js` (Today) decides what;
 > `ui/watch.js` (Residents) hands it over, and holds the sweep and the ping
-> card, moved out of overlays.js. **Next: B1**, the track record's pure
-> derivation (`data/track-record.js`), then B2, the room.
+> card, moved out of overlays.js.
+>
+> **✅ Slice B1, Your track record's derivation, landed 2026-12-20**
+> (ROADMAP step 4½, S2a). `trackRecord(data, {books, user})` in
+> `data/track-record.js` (Growth): per subject, made · understood · read ·
+> finished by evidence · the next honest level · what to read; plus the Bench's
+> corrections, the model's work (shown as the model's), and `unknown` — what it
+> cannot see, in sentences. No score, no rate, every line a door, never stored.
+> **It found and fixed a shipped lie:** the Board's checklist ticked *"Write
+> notes as you read"* on a note the model wrote; `data/module-evidence.js`
+> (Learning) is now the one gatherer, counting only yours.
+> **Next: B2**, the room (*📜 Your track record* in *Your day*), passing
+> `books: Store.allDocs()`.
 >
 > ## 🧭 THE ORDER OF WORK NOW LIVES IN [`ROADMAP.md`](ROADMAP.md) — 2026-12-19
 >

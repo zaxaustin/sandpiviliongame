@@ -755,7 +755,9 @@ export function repeatSpec(text) {
      days        how many DISTINCT DATES those attempts fall on
      bookRead    true if the book is marked read
      bookPage    furthest page reached in it, 0/undefined for none
-     bookNotes   how many notes you have written on that book
+     bookNotes   how many notes YOU have written on that book (never the model's)
+     modelNotes  how many the model wrote there — not counted, but NAMED, so
+                 "none yet" is never said beside a summary the person can see
      haveBook    whether the module's book is on your shelf at all       */
 export function moduleChecklist(step, ev) {
   const s = step || {}, e = ev || {};
@@ -790,7 +792,9 @@ export function moduleChecklist(step, ev) {
       done: (e.bookNotes || 0) > 0,
       how: (e.bookNotes || 0) > 0
         ? (e.bookNotes + ' note' + (e.bookNotes === 1 ? '' : 's') + ' on this book')
-        : 'none yet',
+        : (e.modelNotes || 0) > 0
+          ? ('none of yours yet — the model wrote ' + e.modelNotes + ', which ' + (e.modelNotes === 1 ? 'is' : 'are') + ' not counted')
+          : 'none yet',
       door: e.haveBook ? 'read' : null });
   } else if (p.resources) {
     /* THE OLDER SHAPE, AND IT IS A LINE RATHER THAN A ROW.

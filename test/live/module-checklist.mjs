@@ -263,6 +263,48 @@ const afterReload = (await checklist() || []).join(' \n ');
 ok('★ and after a reload the ticks are still right — recomputed, not remembered',
    /1 attempt kept/.test(afterReload) && /✓/.test(afterReload));
 
+/* ★ 7 · THE MODEL'S NOTE IS NOT YOURS (2026-12-20, slice B1). The Board used
+   to count `data.bookNotes[slug].length`, which includes notes saveAiBookNote()
+   writes, so "Write notes as you read" ticked on a summary the model wrote.
+   A SECOND PAGE, so §1–6's seed cannot re-fire over this one (the
+   evaluateOnNewDocument gotcha). The book is the player's Walden, inline. */
+console.log('\n7 · A note the model wrote does not tick "Write notes as you read"\n');
+{
+  const { inlineBook, A_BOOK } = await import('./_books.mjs');
+  const course = { id: 9101, title: 'Walden, slowly', track: 'Nature writing', level: 101, begun: '2026-12-01',
+    archived: false, category: 'personal', due: null,
+    steps: [{ title: 'Where I lived', reading: 'Walden', bookSlug: A_BOOK, done: false,
+              body: '**Practice:** Write one page on where you live, and what you live for.' }] };
+  const p2 = await b.newPage();
+  p2.on('pageerror', e => errs.push('p2: ' + e.message));
+  await p2.evaluateOnNewDocument(s => localStorage.setItem('sandPavilionSave.v2', s), JSON.stringify({
+    seenWelcome: true, aiConnections: [], dailyTasks: [], pos: { scene: 'study', x: 5, y: 4 },
+    personalLibrary: [inlineBook()], courses: [course], read: { [A_BOOK]: '2026-12-02' },
+    bookNotes: { [A_BOOK]: [{ ts: '2026-12-03', text: '✨ Summary (AI)\nThoreau went to the woods to live simply.',
+                              by: { who: 'ai', user: 'user 1', model: 'llama3.1:8b' } }] } }));
+  await p2.goto('http://localhost:4173', { waitUntil: 'networkidle2' });
+  await p2.click('#startBtn');
+  await wait(1500);
+  await p2.evaluate(id => (window.openCourses(), window.setCourseTab('list'), window.openCourse(id)), course.id);
+  await wait(800);
+  await p2.evaluate(() => { const el = [...document.querySelectorAll('.modChecklist')].find(e => e.offsetParent !== null);
+                            if (el) el.scrollIntoView({ block: 'center' }); });
+  await wait(400);
+  const rows2 = await p2.evaluate(() => {
+    const box = [...document.querySelectorAll('.modChecklist')].find(e => e.offsetParent !== null);
+    return box ? [...box.children].map(c => (c.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean) : null;
+  });
+  const notesRow = (rows2 || []).find(r => /Write notes as you read/.test(r)) || '';
+  const readRow = (rows2 || []).find(r => /Read Walden/.test(r)) || '';
+  ok('the module\'s checklist is there, with a reading row (the fixture is the right one)', !!readRow, readRow || JSON.stringify(rows2));
+  ok('the book you marked read is ticked as read', /✓/.test(readRow) && /you marked it read/.test(readRow), readRow);
+  ok('★ "Write notes as you read" is NOT ticked by the model\'s note', !!notesRow && !/✓/.test(notesRow) && /none of yours yet/.test(notesRow), notesRow);
+  ok('…and it SAYS the model wrote one, rather than a bare "none yet" beside a summary you can see',
+     /the model wrote 1, which is not counted/.test(notesRow), notesRow);
+  await p2.screenshot({ path: 'test/live/_ck-4-model-note.png' });
+  await p2.close();
+}
+
 console.log('\n' + (errs.length ? '⚠ page errors: ' + errs.join(' | ') : 'no page errors'));
 if (errs.length) failed++;
 console.log(failed ? `\n✗ ${failed} failure(s)` : '\n✓ the checklist holds');

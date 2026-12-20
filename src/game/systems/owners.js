@@ -68,6 +68,7 @@ export const SETTINGS_OWNERS = {
   showThinking: 'residents',
   sebPermissions: 'residents',
   sebWatch: 'residents',          // how Sebastian reaches you: Windows notifications, quiet for today (C1)
+  direction: 'growth',            // one sentence, yours: where you are going (Your track record, B1/B2)
 };
 
 /* Read by the code but NOT in the save yet, each with the reason. A field
@@ -96,8 +97,8 @@ export const SYSTEM_FILES = {
   learning:  ['ui/course-board.js', 'ui/course-tree.js', 'ui/learning-desk.js', 'ui/lesson-tree.js',
               'ui/tutorial.js', 'data/course-format.js', 'data/course-tree.js', 'data/tutorial.js',
               'data/course-prompt.js', 'data/starter-courses.js', 'data/plan-to-lesson.js',
-              'data/lesson-doc.js', 'data/course-folder.js'],
-  growth:    ['data/growth.js', 'data/badges.js', 'ui/tree-canvas.js'],
+              'data/lesson-doc.js', 'data/course-folder.js', 'data/module-evidence.js'],
+  growth:    ['data/growth.js', 'data/badges.js', 'data/track-record.js', 'ui/tree-canvas.js'],
   residents: ['ui/residents.js', 'ui/messages.js', 'data/messages.js', 'data/roles.js', 'data/memory.js',
               'data/intents.js', 'ui/butler-bar.js', 'ui/watch.js'],
   research:  [],

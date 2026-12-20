@@ -52,6 +52,7 @@ import { esc, jsq, courseProse, checklistHTML } from './dom.js';
 import { visBadge } from '../data/visibility.js';
 import { parseCourse, courseFromLesson, courseStanding,
          courseSyllabus, moduleParts, moduleChecklist } from '../data/course-format.js';
+import { moduleEvidence } from '../data/module-evidence.js';
 import { BASELINE_QUESTIONS, buildDraftingPrompt, buildReadingPrompt, promptGaps, PROTOCOL_STEPS }
   from '../data/course-prompt.js';
 import { STARTER_COURSES, starterCourse } from '../data/starter-courses.js';
@@ -1409,32 +1410,23 @@ function openModuleOf(c){
 export function openCourseModule(id,i){ stopSpeaking(); state.courseModule=i; renderCourses(); }
 
 /* ★ THE ONE PLACE THAT COUNTS THE EVIDENCE for a module's checklist.
-   moduleChecklist() is pure and takes what it is told; this is what walks the
-   save to tell it. One gatherer, handed to the Learning Desk over the seam
-   too, because the Board and the desk showing different numbers for the same
-   module is the drift that has already bitten this file twice (the syllabus
-   and the shelf predicate, both on the same day).
+   moduleChecklist() is pure and takes what it is told; moduleEvidence()
+   (data/module-evidence.js, Learning) is what walks the save to tell it. One
+   gatherer, handed to the Learning Desk over the seam too, because the Board
+   and the desk showing different numbers for the same module is the drift
+   that has already bitten this file twice (the syllabus and the shelf
+   predicate, both on the same day).
 
-   EVERY FIGURE IS SOMETHING THE VISITOR ACTUALLY DID:
-     data.read[slug]        you pressed "mark as read"
-     data.readingPos[slug]  the page you reached, saved as you read
-     data.bookNotes[slug]   notes you wrote on that book
-     attemptsFor()          attempts you kept at the desk
-     distinct `at` dates    days, not presses — the repeatRow rule, and the
-                            reason it is a Set here as well                */
+   ⚠ 2026-12-20: the count moved to data/ so the track record reads the SAME
+   one, and it stopped counting the model's notes as yours on the way: the old
+   `data.bookNotes[slug].length` ticked "Write notes as you read" on a note
+   saveAiBookNote() wrote. The only thing left here is whether the book is on
+   the shelf, because that is the Library's to say, not the save's. */
 export function checklistFor(c, i){
   const s = (c && c.steps && c.steps[i]) || null;
   if(!s) return { rows:[], done:0, total:0, any:false };
   const slug = s.bookSlug || '';
-  const at = attemptsFor(c.id, i);
-  return moduleChecklist(s, {
-    attempts: at.length,
-    days: new Set(at.map(a=>a.at)).size,
-    haveBook: !!(slug && Store.getDoc(slug)),
-    bookRead: !!(slug && data.read && data.read[slug]),
-    bookPage: (slug && data.readingPos && data.readingPos[slug]) || 0,
-    bookNotes: (slug && data.bookNotes && data.bookNotes[slug] || []).length,
-  });
+  return moduleChecklist(s, moduleEvidence(data, c, i, { haveBook: !!(slug && Store.getDoc(slug)) }));
 }
 
 /* ★ A MODULE, TAKEN INTO TODAY. The join that never existed between a course

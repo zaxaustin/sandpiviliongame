@@ -15,6 +15,7 @@ import { OWNERS, SETTINGS_OWNERS } from '../owners.js';
 
 export * from '../../data/growth.js';
 export * from '../../data/badges.js';
+export * from '../../data/track-record.js';
 
 export const SYSTEM = 'growth';
 export const OWNS = Object.freeze(Object.keys(OWNERS).filter(f => OWNERS[f] === SYSTEM));
