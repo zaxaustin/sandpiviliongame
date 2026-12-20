@@ -210,7 +210,7 @@ export function upcomingItems(){
   // "overdue" the way a missed course deadline honestly should (the
   // archived-course precedent — only surface what should truly nag).
   const today=todayKey();
-  for(const e of (data.calendar||[])) if(e.date && e.date>=today) items.push({kind:'event',id:e.id,title:e.title,due:e.date,start:e.start||''});
+  for(const e of (data.calendar||[])) if(e.date && e.date>=today) items.push({kind:'event',id:e.id,title:e.title,due:e.date,start:e.start||'',end:e.end||''});
   return items.sort((a,b)=>{
     if(a.due!==b.due) return a.due<b.due?-1:1;
     return (a.start||'').localeCompare(b.start||''); // same day: earlier time first

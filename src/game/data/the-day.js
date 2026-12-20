@@ -146,6 +146,15 @@ export function theDayItems(ctx = {}) {
   for (const u of dated) {
     const d = daysBetween(u.due, today);
     if (d > 0) setDown.push({ u, d });
+    /* A CALENDAR ENTRY SAYS WHEN, AND OPENS ITS DAY (2026-12-21). Found by
+       mouse: "Dentist" with no time is half a fact, and pressing it opened
+       Upcoming, a list of everything dated, instead of the day it sits in.
+       `time` is its own field rather than glued to the title, so anything
+       else that reads these items still gets the plain title. A course or a
+       grant has a date and no day view, and keeps going to Upcoming. */
+    else if (d === 0 && u.kind === 'event') push({ key: 'due-' + u.id, icon: '📌', title: u.title,
+      time: u.start ? u.start + (u.end ? '–' + u.end : '') : '',
+      note: 'today · on your calendar', fn: 'calSelectDay', arg: u.due });
     else if (d === 0) push({ key: 'due-' + u.id, icon: '📌', title: u.title, note: 'today', fn: 'openUpcoming' });
   }
 

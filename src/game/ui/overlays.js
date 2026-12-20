@@ -7704,7 +7704,10 @@ function renderTheDay(){
           ? it.fn+'(\''+esc(String(it.arg)).replace(/'/g,'')+'\')'
           : it.fn+'()';
         return '<div class="card" style="cursor:pointer" onclick="'+act+'">'
-          + '<div class="t">'+it.icon+' '+esc(it.title)+'</div>'
+          /* a calendar entry's time, in the calendar's own amber (data/the-day.js) */
+          + '<div class="t">'+it.icon+' '
+          + (it.time ? '<span class="dayTime" style="color:#e0a43c">'+esc(it.time)+'</span> ' : '')
+          + esc(it.title)+'</div>'
           + '<div class="s" style="margin-top:4px">'+esc(it.note)+'</div></div>';
       }).join('')
     + '<div class="meta" style="margin-top:14px;opacity:.85">Five at most, on purpose. A list of everything '

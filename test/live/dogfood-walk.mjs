@@ -222,6 +222,32 @@ await shot('13-ledger');
 await p.keyboard.press('Escape'); await wait(200);
 await p.keyboard.press('Escape'); await wait(200);
 
+console.log('\n8½ · ☀ Today says when, and a calendar row opens its day\n');
+/* Found by the scout, 2026-12-21: Today's calendar rows had no times, and
+   pressing one opened Upcoming (everything dated) instead of the day. */
+await p.click('#menuBtn'); await wait(250);
+ok('☀ Today is in the menu, by mouse', await clickText('#menuPanel .menuItem', /☀ Today/));
+await wait(300);
+ok('☀ Today opened', await ovOpen(p, 'thedayOv'));
+/* the waiting items only: "Written today" below them is cursor:default, a record and not a door */
+const rows = await p.evaluate(() => [...document.querySelectorAll('#thedayPanel .card[onclick] .t')].map(e => e.innerText.trim()));
+ok('a timed calendar row shows its start and end: "13:00–14:00 Lunch with Ana"', rows.some(r => /13:00–14:00\s+Lunch with Ana/.test(r)), rows.join(' / '));
+ok('every calendar row today carries its time', ['Stand-up', 'Lunch with Ana', 'Inbox to zero'].every(t => rows.some(r => new RegExp('\\d\\d:\\d\\d–\\d\\d:\\d\\d\\s+' + t).test(r))));
+ok('the cap of five and its reason are untouched', rows.length <= 5 && /Five at most, on purpose/.test(await p.evaluate(() => document.getElementById('thedayPanel').innerText)), rows.length + ' rows');
+await shot('13c-today');
+await clickText('#thedayPanel .card', /Lunch with Ana/); await wait(350);
+ok('pressing the calendar row opens the CALENDAR, not Upcoming', await ovOpen(p, 'calendarOv') && !(await ovOpen(p, 'upcomingOv')));
+const dayOf = await p.evaluate(() => document.getElementById('calendarPanel').innerText);
+ok('…on THAT day (its own add form says so), with the entry in it', !!(await p.$('#calEvTitle')) && /Lunch with Ana/.test(dayOf) && new RegExp('Add to ' + D).test(dayOf), (/Add to [\d-]+/.exec(dayOf) || ['no day form'])[0]);
+await shot('13d-today-to-day');
+await p.evaluate(() => document.querySelector('#calendarPanel .xbtn').click()); await wait(200);
+await p.click('#menuBtn'); await wait(250);
+await clickText('#menuPanel .menuItem', /☀ Today/); await wait(300);
+const bookRow = await clickText('#thedayPanel .card', /📚/);
+await wait(400);
+ok('a row that is NOT a calendar entry still goes where it went (📚 → the reader)', bookRow && await ovOpen(p, 'readerOv') && !(await ovOpen(p, 'calendarOv')));
+await p.keyboard.press('Escape'); await wait(250);
+
 console.log('\n9 · every panel the walk opened closes by its ✕\n');
 await p.click('#menuBtn'); await wait(250);
 await p.evaluate(() => document.querySelector('#menuPanel .xbtn').click()); await wait(250);

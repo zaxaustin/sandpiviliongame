@@ -2389,6 +2389,21 @@ const UI_SOURCE = readdirSync(new URL('../src/game/ui/', import.meta.url))
   const dueToday = theDayItems({ today: TODAY, upcoming: [{ kind: 'course', id: 'c2', title: 'Today thing', due: TODAY }] });
   if (dueToday[0].icon !== '📌') fail('the-day: a thing due TODAY is what is in front of you and should come first');
   if (!/today/.test(dueToday[0].note)) fail('the-day: a thing due today should say so');
+  if (dueToday[0].fn !== 'openUpcoming') fail(`the-day: a COURSE due today opens ${dueToday[0].fn}() — it has no calendar day, so it keeps going to Upcoming`);
+
+  /* A CALENDAR ENTRY SAYS WHEN AND OPENS ITS DAY (2026-12-21, found by mouse:
+     no times, and the press opened Upcoming instead of the day). */
+  const evToday = theDayItems({ today: TODAY, upcoming: [
+    { kind: 'event', id: 7, title: 'Dentist', due: TODAY, start: '14:30', end: '15:30' },
+    { kind: 'event', id: 8, title: 'Call home', due: TODAY, start: '', end: '' }] });
+  const dentist = evToday.find(i => i.title === 'Dentist');
+  if (!dentist) fail('the-day: a calendar entry due today is missing from Today');
+  else {
+    if (dentist.time !== '14:30–15:30') fail(`the-day: a timed calendar entry shows time "${dentist.time}", not its start and end`);
+    if (dentist.fn !== 'calSelectDay' || dentist.arg !== TODAY) fail(`the-day: a calendar entry opens ${dentist.fn}(${dentist.arg}) — it should open its own day in the calendar`);
+  }
+  const untimed = evToday.find(i => i.title === 'Call home');
+  if (untimed && untimed.time) fail(`the-day: an entry with no start time shows "${untimed.time}" — say nothing rather than invent one`);
 
   // a past-due thing is still offered — but as a pick-up, never as a clock
   const late = theDayItems({ today: TODAY, upcoming: [{ kind: 'course', id: 'c1', title: 'Late thing', due: '2026-07-26' }] });
