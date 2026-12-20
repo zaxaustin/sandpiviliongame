@@ -107,6 +107,17 @@ body { font-family:var(--font-mono); touch-action:none; }
 }
 #butlerBtn:hover { background:#4a6a8a; }
 
+/* what you are on now — under the HUD, quiet, one line */
+#nowStrip {
+  position:fixed; top:46px; left:10px; z-index:5; display:none; cursor:pointer;
+  max-width:min(520px,70vw); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  background:rgba(26,19,12,.85); border:1px solid #4a6a8a; border-radius:6px;
+  color:#c9d8e8; font-size:12px; padding:3px 9px; font-family:inherit;
+}
+#nowStrip.show { display:block; }
+#nowStrip.isNow { border-color:#e0a43c; color:#f5e9d4; }
+#butlerOut .bbNow { color:#f0c46a; }
+
 /* Sebastian, at a word — floats ABOVE any open panel (overlays are 9–12) and
    never replaces it. */
 #butlerBar {

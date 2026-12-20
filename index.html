@@ -15,6 +15,9 @@
 <button id="menuBtn" title="Menu (Esc)">☰</button>
 <button id="ideaBtn" title="Got an idea? Jot it down — one click, back to what you were doing" onclick="openIdeaCapture()">💡</button>
 <button id="inventoryBtn" title="Your Inventory — carried books and fish caught" onclick="openInventory()">🎒</button>
+<!-- What you are on now, and what is next (ui/butler-bar.js refreshNowStrip).
+     Passive: never pops or chimes; hidden when nothing timed is left today. -->
+<div id="nowStrip" onclick="nowStripGo()" title="Today's calendar"></div>
 <button id="butlerBtn" title="Sebastian, at a word ( ` ) — a reminder, a note, a to-do, today's plan, any room" onclick="openButlerBar()">🎩</button>
 
 <!-- SEBASTIAN, AT A WORD (plans/SEBASTIAN-AT-A-WORD.md, ROADMAP step 4).

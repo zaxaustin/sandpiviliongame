@@ -25,12 +25,11 @@ const ok = (name, cond, detail) => {
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const BOOK = readFileSync(new URL('../fixtures/chapters/numerals-discourses.txt', import.meta.url), 'utf8');
 
-/* A list with no preamble. ⚠ KNOWN WART, kept on purpose by this step (keep
-   behaviour; never move and redesign at once): a preamble line such as
-   "Here is a plan for today:" ALSO becomes a to-do, because the old filter
-   drops only lines ending in "?". Found by this suite's first run; it was
-   true before step 3a too. Fix it in the bar slice, with its own test. */
-const PLAN = '- 9:00 Stand-up\n- buy milk\n- call the bank\n- 2:30pm Dentist';
+/* WITH a preamble and a bold heading, the way a model actually writes. Until
+   2026-12-19 "Here is a plan for today:" became a to-do (found by this
+   suite's first run, kept for one step on purpose, then fixed with the
+   calendar slice). Lines ending ":" or bold headings are not things to do. */
+const PLAN = 'Here is a plan for today:\n\n**Morning:**\n- 9:00 Stand-up\n- buy milk\n- call the bank\n- 2:30pm Dentist\n\nShall I adjust anything?';
 const server = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Headers', '*');

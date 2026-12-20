@@ -96,6 +96,62 @@ const json = (x) => JSON.stringify(x);
   ok(Today.plan({ date: '2027-01-01' }).lines.length === 0, 'an empty day reads as empty');
 }
 
+/* ---- moving an entry, and its undo ---- */
+{
+  const s = freshStore();
+  const a = Today.addEvent({ date: '2026-12-19', start: '14:00', end: '15:00', title: 'Writing', remind: true });
+  s.data.calendar[0].reminded = 123;                       // it already rang once
+  const before = json(s.data.calendar[0]);
+  const mv = Today.moveEvent(a.id, { start: '16:00' });
+  const e = s.data.calendar[0];
+  ok(mv.ok && e.start === '16:00' && e.end === '17:00', `moving the start keeps the length (got ${e.start}–${e.end})`);
+  ok(!('reminded' in e), 'a moved reminder may ring again');
+  ok(Today.moveEvent(a.id, { date: '2026-12-20' }).ok && e.date === '2026-12-20' && e.start === '16:00', 'moving only the day keeps the time');
+  const third = Today.moveEvent(a.id, { start: '09:00', end: '08:00' });
+  ok(third.why === 'end-before-start' && e.start === '16:00', 'a move that ends before it starts is refused, and changes nothing');
+  ok(Today.moveEvent(999, { start: '10:00' }).why === 'no-such-entry', 'moving nothing says so');
+  /* undo the second move, then the first: back exactly as it was */
+  const second = Today.moveEvent(a.id, { start: '18:00' });
+  ok(Today.revert(second.revert).ok && s.data.calendar[0].start === '16:00' && s.data.calendar[0].end === '17:00', 'undoing a move puts it back');
+  const m2 = s.data.calendar[0];
+  m2.title = 'Writing, renamed by hand';
+  const r = Today.revert(mv.revert);
+  ok(r.conflict === true, 'undoing a move after a hand edit is a conflict');
+  const s2 = freshStore();
+  const b2 = Today.addEvent({ date: '2026-12-19', start: '14:00', end: '15:00', title: 'Read', remind: true });
+  s2.data.calendar[0].reminded = 5;
+  const snap0 = json(s2.data.calendar[0]);
+  const mv2 = Today.moveEvent(b2.id, { start: '16:30' });
+  ok(Today.revert(mv2.revert).ok && json(s2.data.calendar[0]) === snap0, 'undoing a move restores the entry EXACTLY, reminded and all');
+  ok(before.length > 0, 'fixture sane');
+}
+
+/* ---- now / next / free: staying on topic, read-only ---- */
+{
+  const s = freshStore();
+  Today.addEvent({ date: '2026-12-19', start: '09:00', end: '10:30', title: 'Deep work' });
+  Today.addEvent({ date: '2026-12-19', start: '11:00', title: 'Call' });              // no end: half an hour
+  Today.addEvent({ date: '2026-12-19', start: '14:00', end: '16:00', title: 'Writing' });
+  Today.addEvent({ date: '2026-12-20', start: '10:00', end: '11:00', title: 'Tomorrow thing' });
+  const before = json(s.data);
+  const at = (h, m) => new Date(2026, 11, 19, h, m);
+  let n = Today.now({ at: at(9, 45) });
+  ok(n.current && n.current.title === 'Deep work' && n.untilEnd === 45 && n.endsAt === '10:30', 'at 09:45: on Deep work, 45 min left');
+  ok(n.next && n.next.title === 'Call' && n.minutesToNext === 75, 'and Call is next, in 75 min');
+  n = Today.now({ at: at(11, 20) });
+  ok(n.current && n.current.title === 'Call' && n.endsAt === '11:30', 'an entry with no end lasts half an hour');
+  n = Today.now({ at: at(12, 0) });
+  ok(!n.current && n.next.title === 'Writing', 'between entries: nothing now, Writing next');
+  n = Today.now({ at: at(17, 0) });
+  ok(!n.current && !n.next, 'after the last entry: nothing, and nothing from tomorrow');
+  const free = Today.freeSlots({ at: at(8, 2) });
+  ok(JSON.stringify(free) === JSON.stringify([
+    { start: '08:05', end: '09:00' }, { start: '10:30', end: '11:00' }, { start: '11:30', end: '14:00' }, { start: '16:00', end: '22:00' }]),
+    'free today runs from now (rounded to 5 min) between entries: ' + JSON.stringify(free));
+  ok(Today.freeSlots({ date: '2026-12-20' }).length === 2, 'another day is measured from 08:00');
+  ok(json(s.data) === before, 'the queries write nothing');
+}
+
 /* ---- the positive loop: friction notes → one markdown file ---- */
 {
   const notes = [

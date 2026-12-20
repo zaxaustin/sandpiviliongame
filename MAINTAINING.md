@@ -421,7 +421,7 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > commands, each write returning its own undo; four old doors now write
 > through them; ratchet **151 → 145**). **Next: step 4, Sebastian slice 1**
 > (the bar, five commands, the ledger with real undo, narrow permissions) **— BUILT the same night; press ` in the app**,
-> then the positive loop (friction capture and export are BUILT; the personal
+> then the positive loop (friction capture and export are BUILT, and slice 2, Sebastian and the calendar, is BUILT: the now strip, block/move/free by typing; the personal
 > installer 0.1.0-beta.8 waits on the steward's word) — a personal build lived in for a
 > week). The order changed on purpose; ROADMAP says why. Day account in
 > [`archive/dev-log-2026-12-19.txt`](archive/dev-log-2026-12-19.txt). The

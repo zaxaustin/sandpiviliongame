@@ -260,6 +260,28 @@ ledger with real undo, and narrow permissions; desktop notifications are slice 2
 - Deferred to slice 2: desktop notifications, `find`, voice, redo of an undo,
   and the plan-preamble wart from step 3a.
 
+**Slice 2 ✅ built 2026-12-19/20: Sebastian and the calendar** (the steward:
+*"managing a schedule … staying on topic … something I need to immediately
+fix"*). Still no model.
+- [x] Intents: `event` (block / schedule / book, with ranges like "2-4pm",
+  "11-1pm", "9 to 11" and lengths like "for an hour"), `reschedule` (move to a
+  time or day, or "back 30 minutes"), `now`, `free`. An undated phrase lands
+  on the day the calendar is showing. 53 phrasings, 235 checks.
+- [x] Today commands: `moveEvent` (keeps the length; undo restores the entry
+  exactly), and read-only `now()`, `freeSlots()`, `upcomingEvents()`.
+  Matching a typed name is ONE function, `matchEvents` in `data/intents.js`.
+- [x] **The now strip** under the HUD: what you're on, until when, what's
+  next. Passive: no popup, no chime, absent when nothing timed is left.
+- [x] The day view: ▶ now, the free stretches, **🎩 Tell Sebastian**.
+- [x] Permissions gain `event` and `reschedule`, one kind each.
+- [x] The step-3a wart is fixed: a preamble or a bold heading in Sebastian's
+  plan is no longer a to-do.
+- [x] `test/live/sebastian-calendar.mjs` (24 checks, the page clock pinned so
+  it means the same at any hour). Broken on purpose: a bar that forgets which
+  day the calendar shows fails it three ways.
+- Next for the schedule: desktop notifications (reminders with the app in the
+  background), then `.ics` export to the phone's calendar.
+
 ### Step 5 · Records (objectives 2, 3)
 - `systems/records/`: notes, noteMeta, noteReach, bookNotes, chatNotes,
   activityLog, carrying. Every room that writes a note calls

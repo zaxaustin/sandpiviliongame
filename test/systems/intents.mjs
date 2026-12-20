@@ -9,7 +9,13 @@ import { PLACES } from '../../src/game/data/places.js';
 let failures = 0, checks = 0;
 const ok = (cond, msg) => { checks++; if (!cond) { failures++; console.error('✗ intents: ' + msg); } };
 const now = new Date(2026, 11, 19, 10, 0);          // a Saturday
-const R = (t) => parseIntent(t, { now, places: PLACES }).readings;
+const EVENTS = [
+  { id: 1, date: '2026-12-19', start: '14:30', end: '15:30', title: 'Dentist' },
+  { id: 2, date: '2026-12-20', start: '09:00', end: '09:15', title: 'Stand-up' },
+  { id: 3, date: '2026-12-19', start: '16:00', end: '', title: 'Call with Sam' },
+  { id: 4, date: '2026-12-22', start: '16:00', end: '', title: 'Call with Ana' },
+];
+const R = (t, extra = {}) => parseIntent(t, { now, places: PLACES, events: EVENTS, ...extra }).readings;
 const one = (t) => { const r = R(t); return r.length === 1 ? r[0] : { kind: 'MANY:' + r.map(x => x.kind + '/' + (x.start || x.place || '')).join(',') }; };
 
 /* [phrase, expected kind, extra checks] */
@@ -49,6 +55,25 @@ const CASES = [
   ['what should I study next?', 'ask'],
   ['how do I bring a book in', 'ask'],
   ['open the moon', 'ask'],
+  /* ---- the calendar (slice 2, 2026-12-19) ---- */
+  ['block 2-4pm for writing', 'event', r => r.title === 'Writing' && r.start === '14:00' && r.end === '16:00' && r.date === '2026-12-19' && r.remind],
+  ['schedule the dentist friday at 2:30pm', 'event', r => r.title === 'The dentist' && r.date === '2026-12-25' && r.start === '14:30'],
+  ['book a call with Sam tomorrow at 3pm for an hour', 'event', r => r.title === 'A call with Sam' && r.date === '2026-12-20' && r.start === '15:00' && r.end === '16:00'],
+  ['block 14:00-15:30 deep work', 'event', r => r.title === 'Deep work' && r.start === '14:00' && r.end === '15:30'],
+  ['block 11-1pm for focus', 'event', r => r.start === '11:00' && r.end === '13:00'],
+  ['add lunch with Ana at noon', 'event', r => r.title === 'Lunch with Ana' && r.start === '12:00'],
+  ['schedule the review on monday', 'event', r => r.date === '2026-12-21' && r.start === '' && !r.remind],
+  ['block out 30 minutes for email at 4pm', 'event', r => r.title === 'Email' && r.start === '16:00' && r.end === '16:30'],
+  ['add milk', 'todo', r => r.text === 'Milk'],
+  ['move the dentist to 4pm', 'reschedule', r => r.id === 1 && r.start === '16:00' && r.end === undefined && r.date === '2026-12-19'],
+  ['push stand-up to monday', 'reschedule', r => r.id === 2 && r.date === '2026-12-21' && r.start === undefined],
+  ['push dentist back 30 minutes', 'reschedule', r => r.id === 1 && r.start === '15:00' && r.end === '16:00'],
+  ['move dentist earlier by an hour', 'reschedule', r => r.start === '13:30' && r.end === '14:30'],
+  ['move the moon to 3pm', 'ask'],
+  ["what's next", 'now'],
+  ['what should I be doing', 'now'],
+  ['when am I free tomorrow', 'free', r => r.date === '2026-12-20'],
+  ['free time', 'free', r => r.date === '2026-12-19'],
 ];
 for (const [t, kind, check] of CASES) {
   const r = one(t);
@@ -71,15 +96,32 @@ for (const [t, kind, check] of CASES) {
   ok(h.length === 2 && h.every(x => x.kind === 'open'), `"open the stone" matches two stones and offers both (${h.map(x => x.place)})`);
 }
 
+/* ---- the calendar's own ambiguity, and the day you are looking at ---- */
+{
+  const y = R('schedule yoga 9 to 10');
+  ok(y.length === 2 && y[0].start === '21:00' && y[0].date === '2026-12-19', `"9 to 10" at 10:00: tonight first (got ${y.map(x => x.date + ' ' + x.start)})`);
+  ok(y[1].start === '09:00' && y[1].date === '2026-12-20', '…and 09:00 is offered as tomorrow, never as gone');
+  const c = R('move call to 5pm');
+  ok(c.length === 2 && c.every(x => x.kind === 'reschedule') && c[0].id === 3 && c[1].id === 4, 'two calls match: both offered, soonest first');
+  const f = R('block 2-4pm for writing', { defaultDate: '2026-12-25' });
+  ok(f[0].date === '2026-12-25', 'with Friday open in the calendar, an undated entry goes on Friday');
+  const g = R('remind me at 9am to stretch', { defaultDate: '2026-12-25' });
+  ok(g[0].date === '2026-12-25', 'a time already gone TODAY is not pushed to tomorrow when another day is open');
+  const d = R('book dentist friday 2-3:30pm');
+  ok(d[0].start === '14:00' && d[0].end === '15:30', `"2-3:30pm" borrows the pm (got ${d[0].start}–${d[0].end})`);
+  const n = R('block noon to 1pm for lunch');
+  ok(n[0] && n[0].kind === 'event', '"noon to 1pm" still makes an entry');
+}
+
 /* ---- nothing here can move or write without the bar's press ---- */
 ok(R('').length === 0, 'empty input has no readings');
 for (const [t] of CASES) for (const r of R(t)) ok(!('run' in r) && typeof r !== 'function', 'a reading is data, never an action');
 
 /* ---- permissions: narrow by construction ---- */
-ok(JSON.stringify(GRANTABLE) === '["remind","note","todo"]', 'only three kinds can ever be granted');
+ok(JSON.stringify(GRANTABLE) === '["remind","note","todo","event","reschedule"]', 'only five kinds can ever be granted');
 const p = cleanPermissions({ remind: true, publish: true, delete: true, move: true, open: true, all: true, note: 'yes' });
-ok(JSON.stringify(p) === '{"remind":true,"note":false,"todo":false}', `publish/delete/move/open/all cannot be stored, and only true is true (got ${JSON.stringify(p)})`);
-ok(JSON.stringify(cleanPermissions(undefined)) === '{"remind":false,"note":false,"todo":false}', 'permissions default to all off');
+ok(JSON.stringify(p) === '{"remind":true,"note":false,"todo":false,"event":false,"reschedule":false}', `publish/delete/move/open/all cannot be stored, and only true is true (got ${JSON.stringify(p)})`);
+ok(Object.values(cleanPermissions(undefined)).every(v => v === false), 'permissions default to all off');
 
 /* ---- every room word points at a real room ---- */
 for (const [w, k] of Object.entries(ROOM_WORDS)) ok(k in PLACES, `ROOM_WORDS['${w}'] → '${k}', which is not in PLACES`);

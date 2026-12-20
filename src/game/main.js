@@ -374,6 +374,7 @@ function update(dt){
      exactly when you need it. Still a clock comparison against reminders the
      visitor set themselves, throttled inside to ~every 20s; never an AI call. */
   sweepReminders();
+  window.refreshNowStrip();   // what you are on now; throttled inside, writes nothing, opens nothing
   if(state.ui){ clearKeys(); return; }
   updateFishing(dt);
 

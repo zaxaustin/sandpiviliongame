@@ -124,7 +124,8 @@ await p.evaluate(() => document.getElementById('bbAlways').click());
 await wait(200);
 s = await save();
 ok('[Always] writes this one', s.calendar.some(e => e.title === 'Walk'));
-ok('and stores exactly one permission', JSON.stringify(s.settings.sebPermissions) === '{"remind":true,"note":false,"todo":false}', JSON.stringify(s.settings.sebPermissions));
+ok('and stores exactly one permission', s.settings.sebPermissions.remind === true
+  && Object.values(s.settings.sebPermissions).filter(v => v === true).length === 1, JSON.stringify(s.settings.sebPermissions));
 await type('remind me at 6pm to read');
 await press('Enter');
 ok('the next reminder is written with no card', (await save()).calendar.some(e => e.title === 'Read') && !(await p.evaluate(() => !!document.getElementById('bbDo'))));

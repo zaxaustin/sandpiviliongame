@@ -10,7 +10,8 @@ import { parseScheduleTime } from '../data/intents.js';
 /* Sebastian, at a word (ROADMAP step 4): the bar lives in its own module, on
    the same seam as ui/daily-tasks.js. */
 import { initButlerBar, openButlerBar, closeButlerBar, butlerChoose, butlerCancel, butlerUndo,
-  butlerKeepMine, butlerShowLedger, revokeButlerPermission, butlerInputChanged, butlerKey } from './butler-bar.js';
+  butlerKeepMine, butlerShowLedger, revokeButlerPermission, butlerInputChanged, butlerKey,
+  refreshNowStrip, nowStripGo } from './butler-bar.js';
 import { GATE_BEQUESTS } from '../data/bequests.js';
 import { COMMONS_PACKETS, PACKET_KINDS } from '../data/commons-packets.js';
 import { VIS, visBadge, visLine, DATA_MAP } from '../data/visibility.js';
@@ -1299,9 +1300,18 @@ function renderCalendarMonth(){
 }
 function renderCalendarDay(){
   const dk=state.calView.day, evs=eventsOn(dk), today=todayKey();
+  /* STAYING ON TOPIC (2026-12-19): on today, the entry you are in is marked
+     ▶ now, and the open stretches of the day are named so there is somewhere
+     to put the next thing. Both read-only, both derived on every draw. */
+  const nowId = dk===today ? ((Today.now().current||{}).id) : null;
+  const free = Today.freeSlots({ date:dk });
+  const freeLine = evs.some(e=>e.start)
+    ? `<div class="meta" id="calFree" style="margin:6px 0 2px">${free.length
+        ? '🕊 Free'+(dk===today?' from now':'')+': '+free.slice(0,6).map(f=>esc(f.start+'–'+f.end)).join(' · ')+(free.length>6?' · and '+(free.length-6)+' more':'')
+        : '🕊 No free stretch left between 08:00 and 22:00.'}</div>` : '';
   const list = evs.length ? evs.map(e=>`
-    <div class="card" style="cursor:default">
-      <div class="t">${e.start?`<span style="color:#e0a43c">${esc(e.start)}${e.end?'–'+esc(e.end):''}</span>  `:''}${esc(e.title)}${e.remind?' <span title="Sebastian will remind you">🔔</span>':''}</div>
+    <div class="card" style="cursor:default${e.id===nowId?';border-color:#e0a43c;box-shadow:0 0 0 1px #e0a43c':''}">
+      <div class="t">${e.id===nowId?'<span style="color:#f0c46a">▶ now</span>  ':''}${e.start?`<span style="color:#e0a43c">${esc(e.start)}${e.end?'–'+esc(e.end):''}</span>  `:''}${esc(e.title)}${e.remind?' <span title="Sebastian will remind you">🔔</span>':''}</div>
       ${e.note?`<div class="s">${esc(e.note)}</div>`:''}
       <div class="row" style="margin-top:8px">
         ${e.start?`<button class="btn ghost" onclick="toggleEventReminder(${e.id})">${e.remind?'🔕 No reminder':'🔔 Remind me'}</button>`:''}
@@ -1320,8 +1330,11 @@ function renderCalendarDay(){
       <b style="color:#e0a43c;font-size:14px;text-align:right">${esc(dayLabel(dk))}${dk===today?' · today':''}</b>
     </div>
     ${list}
+    ${freeLine}
     ${todos}
-    <h3 style="margin-top:16px">Add to this day</h3>
+    <div class="row" style="margin-top:14px"><button class="btn" id="calTellSeb" onclick="openButlerBar()">🎩 Tell Sebastian</button>
+      <span class="meta" style="align-self:center">“block 2-4pm for writing” · “move the dentist to 4pm” · “when am I free” — lands on this day</span></div>
+    <h3 style="margin-top:16px">Or add it by hand</h3>
     <label>What is it?</label><input type="text" id="calEvTitle" placeholder="e.g. Dentist, or Call with the grant office">
     <div class="row" style="gap:14px">
       <div style="flex:1"><label>Start (optional)</label><input type="time" id="calEvStart"></div>
@@ -1351,11 +1364,11 @@ export function addCalendarEvent(dk){
   const r=Today.addEvent({ date:dk, start, end, title, note, remind });
   if(!r.ok){ document.getElementById('calEvMsg').textContent='That could not go on the day ('+r.why+').'; return; }
   logActivity('Added to the calendar: "'+title+'" on '+dk+'.'); blip(700,.06);
-  renderCalendar();
+  renderCalendar(); refreshNowStrip(true);
 }
 export function removeCalendarEvent(id){
   data.calendar=data.calendar.filter(e=>e.id!==id);
-  persist(); renderCalendar();
+  persist(); renderCalendar(); refreshNowStrip(true);
 }
 export function toggleEventReminder(id){
   const e=data.calendar.find(x=>x.id===id); if(!e||!e.start) return;
@@ -6035,7 +6048,11 @@ initDailyTasks({ hideAllOv, showOv, closeUI, plannerDayFor, setHud });
    two files import each other), so `data` itself is undefined here. */
 Today.initTodayCommands({ getData:()=>data, persist, todayKey, defaultBlocks:()=>DEFAULT_BLOCKS });
 Records.initRecordsCommands({ getData:()=>data, persist, todayKey });
-initButlerBar({ talkTo, sendCurrentChatMessage, blip, sceneName:()=>(scenes[state.scene]||{}).name });
+initButlerBar({ talkTo, sendCurrentChatMessage, blip, sceneName:()=>(scenes[state.scene]||{}).name,
+  /* the day the calendar is showing, so "block 2-4 for writing" lands on it */
+  calendarDay:()=>(state.ui==='calendar' && state.calView && state.calView.mode==='day') ? state.calView.day : null,
+  afterWrite:()=>{ if(state.ui==='calendar') renderCalendar(); },
+  openDay:(dk)=>calSelectDay(dk) });
 initStudyTable({
   deskBook,
   getDoc: (slug) => { try { return Store.getDoc(slug); } catch(e){ return null; } },
@@ -8269,9 +8286,12 @@ export function sendSebastianPlanToToday(){
   const k=todayKey();
   // strip list decoration first — bullets always, numbering only when a space
   // follows the "1." so it can't swallow a "9:00" time.
-  const lines=last.text.split('\n').map(l=>l.trim())
+  const lines=last.text.split('\n').map(l=>l.replace(/\*\*/g,'').trim())   // **bold** marks off first, so "**Morning:**" reads as "Morning:"
     .map(l=>l.replace(/^[-*•]\s*/,'').replace(/^\d+[.)]\s+/,'').trim())
-    .filter(l=>l.length>2 && l.length<160 && !/[?]$/.test(l));
+    /* a line ending in ":" is a heading or a preamble ("Here is a plan for
+       today:"), never a thing to do — it used to land on the to-do list
+       (fixed 2026-12-19; test/live/today-commands.mjs holds it) */
+    .filter(l=>l.length>2 && l.length<160 && !/[?:]$/.test(l));
   if(!lines.length) return;
   const newSparks=[]; let events=0;
   Today.batch(()=>{  // one save for the whole plan
@@ -14561,6 +14581,7 @@ Object.assign(window, {
   /* ui/butler-bar.js — Sebastian, at a word */
   openButlerBar, closeButlerBar, butlerChoose, butlerCancel, butlerUndo, butlerKeepMine,
   butlerShowLedger, revokeButlerPermission, butlerInputChanged, butlerKey, exportFriction,
+  refreshNowStrip, nowStripGo,
   closeUI, openReader, markRead, backToShelf, addBookNote, sendNoteToToday, removeSpark, toggleBookNotesFilter,
   aiSummariseChapter,
   openFullText, backToSummary, fullTextNextPage, fullTextPrevPage, toggleFullTextReadAloud, skipReadAloud,

@@ -1,0 +1,45 @@
+DEV LOG 2026-12-20 (the session began late on 12-19)
+
+----------------------------------------------------------------------
+Sebastian and the calendar (ROADMAP step 4, slice 2)
+----------------------------------------------------------------------
+The steward: "One of the main things I wanna do … integrating him into the
+calendar and having a streamline process of dealing with managing a schedule
+this is one of my biggest problems personally with staying on topic and
+something I need to immediately fix if I want to start eating my own dog food."
+
+Built, all with no model:
+- Typing: "block 2-4pm for writing", "book a call with Sam tomorrow at 3 for
+  an hour", "move the dentist to 5pm", "push lunch back 30 minutes",
+  "what's next", "when am I free tomorrow". Ranges, lengths and ambiguous
+  hours ("9 to 11") give readings, never a guess.
+- Today.moveEvent keeps the length; its undo restores the entry exactly
+  (including whether it already rang). now(), freeSlots(), upcomingEvents().
+- The NOW STRIP under the HUD: "▶ Now: Deep work · until 11:00 · then
+  Dentist 14:30". Passive by the standing rule: no popup, no chime.
+- The day view: ▶ now on the current entry, the free stretches, and
+  "🎩 Tell Sebastian", where an undated phrase lands on the day shown.
+- Permissions: event and reschedule, one kind each.
+- The step-3a wart fixed: a plan's preamble ("Here is a plan for today:") or
+  bold heading is no longer a to-do. The suite now feeds it both.
+
+Caught on the way:
+- findEvents (commands) and matchEvents (intents) were two matchers for one
+  question; the commands' copy was deleted (rule 4).
+- "**Morning:**" survived the first fix: the bullet-stripper ate one "*" so
+  the line no longer ended in ":". Bold is stripped first now.
+- The old butler-bar suite compared permissions to a three-key JSON string;
+  it now asserts "exactly one true", which is what it meant.
+- The new suite pins the PAGE's clock to Sat 2026-12-19 10:00: the first
+  sessions' runs crossed midnight, and a schedule test that means different
+  things at different hours is not a test.
+- Broken on purpose: a bar that forgets which day the calendar shows fails
+  three checks. The node sabotage ran from a scratch script; the privacy
+  plugin refused the same steps as a one-line shell command (false positive).
+
+Green: npm test (commands 53, intents 235), build:beta, today-commands,
+butler-bar, sebastian-calendar, preflight, every-room, writing-desk,
+speaking-pace, study-chain. Screens read: the strip, the day view, free time.
+
+NEXT: the personal installer (0.1.0-beta.8) so the steward can live in it;
+then desktop notifications, then .ics export to the phone.

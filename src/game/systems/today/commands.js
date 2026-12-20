@@ -111,9 +111,86 @@ export function revert(r, { force = false } = {}) {   // force: the person saw b
   if (i < 0) return { ok: true, already: true };            // already gone: nothing to undo
   const now = snap(list[i]);
   if (now !== r.after && !force) return { ok: false, conflict: true, now: list[i], then: JSON.parse(r.after) };
-  list.splice(i, 1);
+  /* a MOVE is undone by putting the entry back exactly as it was; an ADD by
+     taking it out */
+  if (r.op === 'moveEvent') list[i] = JSON.parse(r.before);
+  else list.splice(i, 1);
   save();
   return { ok: true };
+}
+
+/* ---- moving an entry ---------------------------------------------------------
+   "move the dentist to 4pm", "push stand-up to tomorrow". Changing only the
+   start keeps the length (a 14:00–15:00 moved to 16:00 becomes 16:00–17:00).
+   A moved reminder may ring again: `reminded` is cleared. Undo puts the
+   whole entry back as it was, or reports a conflict if it was edited since. */
+const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0); };
+const fromMin = (n) => { n = Math.max(0, Math.min(23 * 60 + 59, n)); return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); };
+export function moveEvent(id, { date, start, end } = {}) {
+  const { data } = need();
+  const e = (data.calendar || []).find(x => x && x.id === id);
+  if (!e) return { ok: false, why: 'no-such-entry' };
+  if (date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, why: 'no-date' };
+  if (start && !TIME.test(start)) return { ok: false, why: 'bad-time' };
+  if (end && !TIME.test(end)) return { ok: false, why: 'bad-time' };
+  const before = snap(e);
+  let newEnd = end;
+  if (start && end === undefined && e.start && e.end) newEnd = fromMin(toMin(start) + (toMin(e.end) - toMin(e.start)));
+  const nextStart = start || e.start;
+  if (newEnd && nextStart && newEnd < nextStart) return { ok: false, why: 'end-before-start' };
+  if (date) e.date = date;
+  if (start) e.start = start;
+  if (newEnd !== undefined) e.end = newEnd || '';
+  delete e.reminded;
+  save();
+  return { ok: true, id, entry: e,
+    revert: { system: 'today', op: 'moveEvent', field: 'calendar', id, before, after: snap(e) } };
+}
+
+/* ---- queries for staying on topic (read-only, no model) ----------------------- */
+const DEFAULT_LEN = 30;   // an entry with a start and no end counts as half an hour
+const hmOf = (d) => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+const clockNow = () => (need().now ? need().now() : new Date());
+
+/** What is happening now, and what is next, today. */
+export function now({ at } = {}) {
+  const { data } = need();
+  const d = at || clockNow();
+  const k = need().todayKey(), hm = hmOf(d), m = toMin(hm);
+  const timed = (data.calendar || []).filter(e => e.date === k && e.start).sort((a, b) => a.start.localeCompare(b.start));
+  const endOf = (e) => e.end ? toMin(e.end) : toMin(e.start) + DEFAULT_LEN;
+  const current = timed.filter(e => toMin(e.start) <= m && m < endOf(e)).pop() || null;
+  const next = timed.find(e => toMin(e.start) > m) || null;
+  return { at: hm, current, next,
+    untilEnd: current ? endOf(current) - m : null,
+    minutesToNext: next ? toMin(next.start) - m : null,
+    endsAt: current ? (current.end || fromMin(endOf(current))) : null };
+}
+
+/** The open stretches of a day between timed entries. Today starts from now. */
+export function freeSlots({ date, from = '08:00', to = '22:00', min = 15, at } = {}) {
+  const { data } = need();
+  const k = date || need().todayKey();
+  let lo = toMin(from); const hi = toMin(to);
+  if (k === need().todayKey()) { const n = toMin(hmOf(at || clockNow())); lo = Math.max(lo, Math.ceil(n / 5) * 5); }
+  const busy = (data.calendar || []).filter(e => e.date === k && e.start)
+    .map(e => [toMin(e.start), e.end ? toMin(e.end) : toMin(e.start) + DEFAULT_LEN]).sort((a, b) => a[0] - b[0]);
+  const out = []; let cur = lo;
+  for (const [s, e] of busy) {
+    if (s - cur >= min) out.push({ start: fromMin(cur), end: fromMin(Math.min(s, hi)) });
+    cur = Math.max(cur, e);
+    if (cur >= hi) break;
+  }
+  if (hi - cur >= min) out.push({ start: fromMin(cur), end: fromMin(hi) });
+  return out.filter(s => s.start < s.end);
+}
+
+/** The calendar from a day on: what a typed name is matched against
+    (matching itself is data/intents.js matchEvents — one matcher). */
+export function upcomingEvents({ from } = {}) {
+  const { data } = need();
+  const k = from || need().todayKey();
+  return (data.calendar || []).filter(e => e && e.date >= k);
 }
 
 /* ---- the query: today's plan, capped -----------------------------------------

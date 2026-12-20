@@ -126,7 +126,7 @@ column counts places in `src/game/` outside `data/` that mention the field
 | field | what it is |
 |---|---|
 | `saveVersion` | **exists and nothing reads it.** Becomes the migration key (§5) |
-| `settings` | a bag of keys. **Each key gets an owner:** `carryForwardSparks` → Today, `localBookCap` → Library, `sebPermissions` → Residents (`{remind, note, todo}`, all false until you say "always"; `cleanPermissions()` in `data/intents.js` makes anything else unstorable), and any new key names its owner in `OWNERS` |
+| `settings` | a bag of keys. **Each key gets an owner:** `carryForwardSparks` → Today, `localBookCap` → Library, `sebPermissions` → Residents (`{remind, note, todo, event, reschedule}`, all false until you say "always"; `cleanPermissions()` in `data/intents.js` makes anything else unstorable), and any new key names its owner in `OWNERS` |
 
 **Two stray reads to resolve in step 1:** `data.profile` (read by
 `initNoteAuthor` in `overlays.js`, absent from `freshData()`) and `data.hits`

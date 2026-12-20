@@ -40,11 +40,12 @@ import { parseIntent, cleanPermissions } from '../data/intents.js';
 import { PLACES } from '../data/places.js';
 
 let deps = {};
-/** deps: { talkTo, sendCurrentChatMessage, blip, sceneName } — filled by overlays.js */
+/** deps: { talkTo, sendCurrentChatMessage, blip, sceneName, calendarDay, afterWrite } — filled by overlays.js.
+    calendarDay(): the day the calendar is showing, or null. afterWrite(): redraw what is open. */
 export function initButlerBar(d) { deps = d || {}; }
 
 export const LEDGER_CAP = 200;
-const KIND_WORD = { remind: 'reminders', note: 'notes', todo: 'to-dos' };
+const KIND_WORD = { remind: 'reminders', note: 'notes', todo: 'to-dos', event: 'calendar entries', reschedule: 'moves on the calendar' };
 const ui = { open: false, readings: [], sel: 0, card: null, view: 'main', result: null, conflict: null };
 const $ = (id) => document.getElementById(id);
 
@@ -78,6 +79,8 @@ export function butlerUndo(id, force) {
   e.undone = Date.now();
   record({ kind: 'undo', words: '', summary: 'Undid: ' + e.summary, undoOf: e.id });
   logActivity('Undid what Sebastian did: ' + e.summary);
+  if (deps.afterWrite) deps.afterWrite();
+  refreshNowStrip(true);
   ui.result = { text: 'Undone. ' + (r.already ? '(It was already gone.)' : '') };
   render();
 }
@@ -91,6 +94,8 @@ function execute(r, words) {
   let res;
   if (r.kind === 'remind') res = Today.addReminder({ date: r.date, start: r.start, title: r.title });
   else if (r.kind === 'todo') res = Today.addTask(r.text, { source: 'Sebastian', date: r.date });
+  else if (r.kind === 'event') res = Today.addEvent({ date: r.date, start: r.start, end: r.end, title: r.title, remind: !!(r.remind && r.start) });
+  else if (r.kind === 'reschedule') res = Today.moveEvent(r.id, { date: r.date, start: r.start, end: r.end });
   else if (r.kind === 'note') {
     const t = new Date();
     const stamp = r.friction ? '\n\n— friction, noted in ' + where() + ' at ' + todayKey() + ' '
@@ -108,6 +113,8 @@ function execute(r, words) {
   ui.card = null;
   ui.result = { text: 'Done — ' + r.summary, undo: data.butlerLog[0].id };
   $('butlerInput').value = ''; ui.readings = [];
+  if (deps.afterWrite) deps.afterWrite();
+  refreshNowStrip(true);
   render();
 }
 
@@ -117,6 +124,7 @@ export function butlerChoose(i, how) {
   const words = $('butlerInput').value.trim();
   ui.sel = i; ui.result = null;
   if (r.kind === 'today') { ui.result = { today: true }; $('butlerInput').value = ''; ui.readings = []; render(); return; }
+  if (r.kind === 'now' || r.kind === 'free') { ui.result = { [r.kind]: true, date: r.date }; $('butlerInput').value = ''; ui.readings = []; render(); return; }
   if (r.kind === 'open') {
     closeButlerBar();
     const door = window[r.door];
@@ -159,7 +167,8 @@ export function butlerShowLedger(on) { ui.view = on ? 'ledger' : 'main'; ui.card
 
 export function butlerInputChanged() {
   const t = $('butlerInput').value;
-  ui.readings = parseIntent(t, { places: PLACES }).readings;
+  ui.readings = parseIntent(t, { places: PLACES, events: Today.upcomingEvents(),
+    defaultDate: (deps.calendarDay && deps.calendarDay()) || null }).readings;
   ui.sel = 0; ui.card = null; ui.result = null; ui.conflict = null;
   render();
 }
@@ -183,6 +192,46 @@ function todayBlock() {
   const empty = !p.lines.length && !p.intention
     ? `<div class="bbLine bbQuiet">Nothing on today yet. Try “remind me at 4 to stretch” or “todo: buy milk”.</div>` : '';
   return head + lines + more + empty;
+}
+/* What you are on now, and what is next — the staying-on-topic line. */
+export function nowLine() {
+  const n = Today.now();
+  const mins = (x) => x >= 60 ? Math.floor(x / 60) + ' h' + (x % 60 ? ' ' + (x % 60) + ' min' : '') : x + ' min';
+  if (n.current) return { now: true, text: 'Now: ' + n.current.title + ' · until ' + n.endsAt
+    + (n.next ? ' · then ' + n.next.title + ' ' + n.next.start : '') };
+  if (n.next) return { now: false, text: 'Next: ' + n.next.title + ' ' + n.next.start + ' · in ' + mins(n.minutesToNext) };
+  return null;
+}
+/* THE NOW STRIP (2026-12-19): one quiet line under the HUD — what you are on,
+   until when, and what comes next. The steward's own problem was staying on
+   topic; this answers "what was I meant to be doing?" without asking anyone.
+   Passive by design (the standing rule on nudges): it never pops, chimes or
+   blocks, and it is absent when nothing timed is left today. Refreshed from
+   main.js's frame loop, throttled here; clicking it opens today's calendar. */
+let lastStrip = 0;
+export function refreshNowStrip(force) {
+  const t = Date.now();
+  if (!force && t - lastStrip < 15000) return;
+  lastStrip = t;
+  const el = $('nowStrip'); if (!el) return;
+  const l = nowLine();
+  if (!l) { el.classList.remove('show'); return; }
+  el.textContent = (l.now ? '▶ ' : '⏭ ') + l.text;
+  el.classList.toggle('isNow', !!l.now);
+  el.classList.add('show');
+}
+export function nowStripGo() { if (deps.openDay) deps.openDay(todayKey()); }
+function nowBlock(quietIfNothing) {
+  const l = nowLine();
+  if (!l) return quietIfNothing ? '' : `<div class="bbLine bbQuiet">Nothing timed is left on today's calendar.</div>`;
+  return `<div class="bbLine bbNow">${l.now ? '▶' : '⏭'} ${esc(l.text)}</div>`;
+}
+function freeBlock(date) {
+  const slots = Today.freeSlots({ date });
+  const day = date === todayKey() ? 'today' : date;
+  if (!slots.length) return `<div class="bbLine">Nothing free between 08:00 and 22:00 ${esc(day)}.</div>`;
+  return `<div class="bbLine"><b>Free ${esc(day)}:</b> ${slots.slice(0, 6).map(s => esc(s.start + '–' + s.end)).join(' · ')}${slots.length > 6 ? ` · and ${slots.length - 6} more` : ''}</div>
+    <div class="bbMore">Say “block 2-4pm for …” to claim one.</div>`;
 }
 function ledgerView() {
   const p = perms();
@@ -218,9 +267,11 @@ function render() {
   }
   if (ui.result) {
     if (ui.result.today) html += todayBlock();
+    else if (ui.result.now) html += nowBlock();
+    else if (ui.result.free) html += freeBlock(ui.result.date);
     else html += `<div class="bbResult${ui.result.bad ? ' bad' : ''}">${esc(ui.result.text)}${ui.result.undo ? ` <button class="btn ghost bbSmall" id="bbUndoLast" onclick="butlerUndo('${ui.result.undo}')">Undo</button>` : ''}</div>`;
   }
-  if (!ui.readings.length && !ui.card && !ui.conflict && !(ui.result && ui.result.today)) html += todayBlock();
+  if (!ui.readings.length && !ui.card && !ui.conflict && !(ui.result && (ui.result.today || ui.result.now || ui.result.free))) html += nowBlock(true) + todayBlock();
   html += `<div class="bbFoot"><button class="btn ghost bbSmall" onclick="butlerShowLedger(true)">What Sebastian has done (${data.butlerLog.filter(e => e.revert && !e.undone).length})</button> <span class="bbQuiet">Esc closes · works with no AI at all</span></div>`;
   out.innerHTML = html;
 }

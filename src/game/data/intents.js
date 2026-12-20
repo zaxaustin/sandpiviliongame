@@ -13,7 +13,16 @@
                "fix: …" / "friction: …" / "bug: …" → a note tagged friction
      todo      "todo: …", "add task …", "add … to my list"
      remind    "remind me to stretch at 4", "remind me in 20 minutes to …"
+     event     "block 2-4pm for writing", "book a call with Sam tomorrow at 3
+               for an hour", "schedule the dentist friday at 2:30pm"
+     reschedule "move the dentist to 4pm", "push stand-up to monday",
+               "push writing back 30 minutes"   (matched in ctx.events)
+     now       "what's next", "what should I be doing"
+     free      "when am I free tomorrow"
      ask       anything else
+
+   ctx: { now, places, events (the calendar from today on), defaultDate
+   (the day the calendar is showing, so an undated phrase lands there) }
 
    RIGHT VIEW, not a guess: parseIntent returns READINGS. One reading means
    it is sure. More than one ("at 3" is 03:00 or 15:00; "open the desk" is
@@ -57,7 +66,7 @@ export function parseScheduleTime(raw) {
    when the clock is ambiguous ("at 3"), nearest-future first. */
 export function parseWhen(text, now = new Date()) {
   let rest = ' ' + text + ' ';
-  let date = null, times = [], relative = false;
+  let date = null, times = [], slots = [], duration = 0, relative = false;
   const cut = (re) => { const m = rest.match(re); if (m) rest = rest.replace(m[0], ' '); return m; };
 
   /* "in 20 minutes", "in an hour", "in 2 hours" — a moment, date and time both */
@@ -77,8 +86,35 @@ export function parseWhen(text, now = new Date()) {
       date = keyOf(plusDays(now, n));
     } else if ((m = cut(/\s(?:on\s+)?(\d{4})-(\d{2})-(\d{2})\b/))) date = m[1] + '-' + m[2] + '-' + m[3];
 
+    /* a LENGTH first, so "for 2 hours" is never read as a clock:
+       "for an hour", "for 90 minutes", "for 2 hours", "for half an hour" */
+    if ((m = cut(/\sfor\s+(?:(half an hour)|(an?|\d{1,3}(?:\.5)?)\s*(m|mins?|minutes?|h|hrs?|hours?)\b)/i))) {
+      duration = m[1] ? 30 : Math.round((/^an?$/i.test(m[2]) ? 1 : parseFloat(m[2])) * (/^h/i.test(m[3]) ? 60 : 1));
+    }
+    /* a RANGE: "2-4pm", "from 9 to 11", "14:00–15:30", "11-1pm" */
+    if ((m = cut(/\s(?:from\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:-|–|—|to|until|till)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?(?=\s)/i))) {
+      const h1 = +m[1], m1 = +(m[2] || 0), h2 = +m[4], m2 = +(m[5] || 0);
+      let a1 = (m[3] || '').toLowerCase(), a2 = (m[6] || '').toLowerCase();
+      if (h1 <= 23 && h2 <= 23 && m1 <= 59 && m2 <= 59) {
+        const conv = (h, ap) => (ap === 'pm' && h < 12 ? h + 12 : ap === 'am' && h === 12 ? 0 : h);
+        if (a2 && !a1) a1 = (h1 === 12 || h1 <= h2) ? a2 : (a2 === 'pm' ? 'am' : 'pm');   // 2-4pm → 2pm; 11-1pm → 11am
+        if (a1 && !a2) a2 = a1;
+        const mk = (s1, s2) => { let e = s2; if (e <= s1) e += 12 * 60; return e < 24 * 60 ? { start: fromMin(s1), end: fromMin(e) } : null; };
+        if (a1 || h1 > 12 || h2 > 12 || h1 === 0) {
+          const s = mk(conv(h1, a1) * 60 + m1, conv(h2, a2) * 60 + m2);
+          if (s) slots = [s];
+        } else {
+          /* AMBIGUOUS, like "at 3": "9 to 11" is morning or night. Both. */
+          const am = mk((h1 % 12) * 60 + m1, (h2 % 12) * 60 + m2);
+          const pm = mk((h1 % 12 + 12) * 60 + m1, (h2 % 12 + 12) * 60 + m2);
+          slots = [am, pm].filter(Boolean);
+          if (pmFirst(h1, am && am.start, pm && pm.start)) slots.reverse();
+        }
+      }
+    }
     /* the clock: "at 3", "at 3pm", "3:30 pm", "15:30", "noon" */
-    if (cut(/\s(?:at\s+)?noon\b/i)) times = ['12:00'];
+    if (slots.length) { /* a range already set the clock */ }
+    else if (cut(/\s(?:at\s+)?noon\b/i)) times = ['12:00'];
     else if ((m = cut(/\s(?:at\s+)?(\d{1,2}):(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?(?=\s)/i))
           || (m = cut(/\s(?:at\s+)?(\d{1,2})()\s*(am|pm|a\.m\.|p\.m\.)(?=\s)/i))
           || (m = cut(/\sat\s+(\d{1,2})()(?=\s)/i))) {
@@ -92,16 +128,26 @@ export function parseWhen(text, now = new Date()) {
           /* AMBIGUOUS: "at 3" is 03:00 or 15:00 (and "at 12" is noon or
              midnight). Both readings, the next one still ahead first. */
           const am = hhmm(h === 12 ? 0 : h, min), pm = hhmm(h === 12 ? 12 : h + 12, min);
-          const nowHM = hhmm(now.getHours(), now.getMinutes());
-          const sameDay = !date || date === keyOf(now);
-          times = (sameDay && am <= nowHM && pm > nowHM) || (!sameDay && h < 7) || (sameDay && am > nowHM && h < 7)
-            ? [pm, am] : [am, pm];
+          times = pmFirst(h, am, pm) ? [pm, am] : [am, pm];
         }
       }
     }
   }
-  return { rest: rest.replace(/\s+/g, ' ').trim(), date, times, relative };
+  if (!slots.length) slots = times.map(t => ({ start: t }));
+  if (duration) slots = slots.map(s => s.end ? s : { ...s, end: fromMin(Math.min(23 * 60 + 59, toMin(s.start) + duration)) });
+  times = slots.map(s => s.start);
+  return { rest: rest.replace(/\s+/g, ' ').trim(), date, times, slots, duration, relative };
+
+  /* which reading of an ambiguous hour comes first: the next one still ahead
+     today; on another day, afternoon for 1–6 ("at 3" is rarely 3 a.m.) */
+  function pmFirst(h, am, pm) {
+    const nowHM = hhmm(now.getHours(), now.getMinutes());
+    const sameDay = !date || date === keyOf(now);
+    return !!((sameDay && am && am <= nowHM && pm > nowHM) || (!sameDay && h < 7) || (sameDay && am > nowHM && h < 7));
+  }
 }
+const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0); };
+const fromMin = (n) => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
 
 /* ---- rooms ---------------------------------------------------------------- */
 /* Words people use for a room that are not its label. Small on purpose;
@@ -156,6 +202,13 @@ export function parseIntent(input, ctx = {}) {
   text = text.replace(/^(?:sebastian|seb)\s*[,:]?\s+/i, '').replace(/^(?:please|could you|can you|would you)\s+/i, '').trim();
   const low = text.toLowerCase();
   let m;
+  /* The day a phrase means when it names none: today, or the day the calendar
+     is showing (ctx.defaultDate) — so "block 2-4 for writing" typed while
+     looking at Friday goes on Friday. The preview always names the day. */
+  const day0 = ctx.defaultDate || keyOf(now);
+  const nowHM = hhmm(now.getHours(), now.getMinutes());
+  const goneToday = (w, t) => !w.date && !w.relative && day0 === keyOf(now) && t <= nowHM;
+  const range = (s) => s.start + (s.end ? '–' + s.end : '');
 
   /* friction — the positive loop. Checked first: "fix: the reader lost my page" */
   if ((m = text.match(/^(fix|friction|bug)\s*:\s*([\s\S]+)/i))) {
@@ -176,18 +229,88 @@ export function parseIntent(input, ctx = {}) {
     if (!what) return { readings: [{ kind: 'ask', text, summary: 'Ask Sebastian' }] };
     if (!w.times.length) {
       /* no time: never invent one. Offer it as a to-do, or ask for a time. */
-      return { readings: [{ kind: 'todo', text: cap1(what), date: w.date || keyOf(now), needsTime: true,
-        summary: 'No time given, so: a to-do for ' + niceDate(w.date || keyOf(now), now) + ': “' + cap1(what) + '” (add “at 4” to make it a reminder)' }] };
+      return { readings: [{ kind: 'todo', text: cap1(what), date: w.date || day0, needsTime: true,
+        summary: 'No time given, so: a to-do for ' + niceDate(w.date || day0, now) + ': “' + cap1(what) + '” (add “at 4” to make it a reminder)' }] };
     }
-    const nowHM = hhmm(now.getHours(), now.getMinutes());
     return { readings: w.times.map(t => {
-      let date = w.date || keyOf(now);
+      let date = w.date || day0;
       /* a clock time already gone today, with no day said, means tomorrow —
          and the preview says "tomorrow" so you see it (Right View) */
-      if (!w.date && !w.relative && t <= nowHM) date = keyOf(plusDays(now, 1));
+      if (goneToday(w, t)) date = keyOf(plusDays(now, 1));
       return { kind: 'remind', title: cap1(what), date, start: t,
         summary: 'Remind you: “' + cap1(what) + '” · ' + niceDate(date, now) + ' ' + t };
     }) };
+  }
+
+  /* moving an entry — "move the dentist to 4pm", "push stand-up to tomorrow",
+     "push writing back 30 minutes". Matched against ctx.events (the calendar
+     from today on); more than one match → every one is a reading. */
+  const VERB_MOVE = '(?:move|push|reschedule|shift|bump)';
+  if ((m = text.match(new RegExp('^' + VERB_MOVE + '\\s+(.+?)\\s+(back|later|forward|earlier|up)\\s+(?:by\\s+)?(?:(half an hour)|(an?|\\d{1,3})\\s*(m|mins?|minutes?|h|hrs?|hours?))[.!]*$', 'i')))) {
+    const delta = (m[3] ? 30 : (/^an?$/i.test(m[4]) ? 1 : +m[4]) * (/^h/i.test(m[5] || 'h') ? 60 : 1)) * (/back|later/i.test(m[2]) ? 1 : -1);
+    const hits = matchEvents(m[1], ctx.events).filter(e => e.start);
+    const readings = hits.slice(0, 4).map(e => {
+      const s = toMin(e.start) + delta;
+      if (s < 0 || s >= 24 * 60) return null;
+      const start = fromMin(s), end = e.end ? fromMin(Math.min(23 * 60 + 59, toMin(e.end) + delta)) : undefined;
+      return { kind: 'reschedule', id: e.id, title: e.title, date: e.date, start, end,
+        summary: 'Move “' + e.title + '” ' + niceDate(e.date, now) + ' ' + e.start + ' → ' + start + (end ? '–' + end : '') };
+    }).filter(Boolean);
+    if (readings.length) return { readings };
+    return { readings: [{ kind: 'ask', text, summary: 'Nothing timed on the calendar called “' + m[1] + '” from today on. Ask Sebastian instead' }] };
+  }
+  if ((m = text.match(new RegExp('^' + VERB_MOVE + '\\s+(.+?)\\s+(?:to|until|till)\\s+(.+?)[.!]*$', 'i')))) {
+    const w = parseWhen(m[2], now);
+    const hits = matchEvents(m[1], ctx.events);
+    if (!hits.length) return { readings: [{ kind: 'ask', text, summary: 'Nothing on the calendar called “' + m[1] + '” from today on. Ask Sebastian instead' }] };
+    if (!w.date && !w.slots.length) return { readings: [{ kind: 'ask', text, summary: 'Move it to when? Try “to 4pm” or “to tomorrow”' }] };
+    const readings = [];
+    for (const e of hits.slice(0, 3)) {
+      for (const s of (w.slots.length ? w.slots.slice(0, 2) : [null])) {
+        const date = w.date || e.date;
+        readings.push({ kind: 'reschedule', id: e.id, title: e.title, date, start: s ? s.start : undefined, end: s ? s.end : undefined,
+          summary: 'Move “' + e.title + '” ' + niceDate(e.date, now) + (e.start ? ' ' + e.start : '') + ' → ' + niceDate(date, now) + (s ? ' ' + range(s) : (e.start ? ' ' + e.start : '')) });
+      }
+    }
+    return { readings };
+  }
+
+  /* an entry on the calendar — "block 2-4pm for writing", "schedule the
+     dentist friday at 2:30pm", "book a call with Sam tomorrow at 3 for an hour".
+     A timed entry is belled (🔔 in the preview): the point is that it reaches
+     you when it starts. "add …" with no time or day is a to-do, not an entry. */
+  if ((m = text.match(/^(schedule|block(?:\s+out)?|book|put|add)\s+([\s\S]+)/i))
+      && !/^add\s+(?:a\s+)?(?:task|to-?do)\b/i.test(text) && !/\s+to\s+(?:my\s+)?(?:list|to-?dos?|tasks|today)$/i.test(text)) {
+    /* a length said FIRST ("block out 30 minutes for email") is the same as
+       one said after ("… for 30 minutes") */
+    const said = m[2].replace(/^(half an hour|(?:an?|\d{1,3}(?:\.5)?)\s*(?:m|mins?|minutes?|h|hrs?|hours?))\s+(?:for\s+)?([\s\S]+)$/i,
+      (all, len, rest) => rest + ' for ' + len);
+    const w = parseWhen(said, now);
+    const what = cap1(w.rest.replace(/^(?:time\s+)?(?:for|in|on)\s+/i, '').replace(/\s+(?:on|at|for|from|in)$/i, '')
+      .replace(/\s+(?:on|in)\s+(?:the\s+|my\s+)?calendar$/i, '').trim());
+    if (!what) return { readings: [{ kind: 'ask', text, summary: 'Ask Sebastian' }] };
+    if (!w.slots.length) {
+      if (/^add$/i.test(m[1]) && !w.date) return { readings: [{ kind: 'todo', text: what, date: day0, summary: 'A to-do for ' + niceDate(day0, now) + ': “' + what + '” (give it a time to put it on the calendar)' }] };
+      const date = w.date || day0;
+      return { readings: [{ kind: 'event', title: what, date, start: '', end: '', remind: false,
+        summary: 'On the calendar: “' + what + '” · ' + niceDate(date, now) + ' (no set time)' }] };
+    }
+    return { readings: w.slots.slice(0, 2).map(s => {
+      const date = goneToday(w, s.start) ? keyOf(plusDays(now, 1)) : (w.date || day0);
+      return { kind: 'event', title: what, date, start: s.start, end: s.end || '', remind: true,
+        summary: 'On the calendar: “' + what + '” · ' + niceDate(date, now) + ' ' + range(s) + ' 🔔' };
+    }) };
+  }
+
+  /* what now — staying on topic */
+  if (/^(?:now|next|focus|what'?s next|what(?:'s| is) now|what(?:'s| is) on now|what should i (?:be )?(?:do|doing|work on|working on)(?: now)?|what am i (?:supposed to be )?doing(?: now)?)[?.!]*$/i.test(low)) {
+    return { readings: [{ kind: 'now', summary: 'What you are on now, and what is next' }] };
+  }
+  /* free time */
+  if ((m = low.match(/^(?:when am i free|am i free|free time|what(?:'s| is) free|free slots?|when do i have time|gaps)\b\s*(.*?)[?.!]*$/i))) {
+    const w = parseWhen(m[1], now);
+    const date = w.date || day0;
+    return { readings: [{ kind: 'free', date, summary: 'Your free time ' + niceDate(date, now) }] };
   }
 
   /* to-do */
@@ -195,7 +318,7 @@ export function parseIntent(input, ctx = {}) {
    || (m = text.match(/^add\s+([\s\S]+?)\s+to\s+(?:my\s+)?(?:list|to-?dos?|tasks|today)$/i))) {
     const w = parseWhen(m[1], now);
     const what = cap1(w.rest || m[1].trim());
-    const date = w.date || keyOf(now);
+    const date = w.date || day0;
     return { readings: [{ kind: 'todo', text: what, date, summary: 'A to-do for ' + niceDate(date, now) + ': “' + what + '”' }] };
   }
 
@@ -226,7 +349,18 @@ export function parseIntent(input, ctx = {}) {
 /* The kinds a standing permission may name — ONE kind each, nothing implies
    another, and there is no "all". Publishing, deleting and moving you are
    not here and can never be stored (plans/SEBASTIAN-AT-A-WORD.md §0½.2). */
-export const GRANTABLE = Object.freeze(['remind', 'note', 'todo']);
+export const GRANTABLE = Object.freeze(['remind', 'note', 'todo', 'event', 'reschedule']);
+
+/* Calendar entries matching what someone typed ("the dentist", "stand-up"):
+   every word must appear in the title. Soonest first. */
+export function matchEvents(query, events) {
+  const stop = new Set(['the', 'my', 'a', 'an', 'with', 'to']);
+  const words = String(query || '').toLowerCase().split(/[\s-]+/).filter(w => w.length > 1 && !stop.has(w));
+  if (!words.length) return [];
+  const flat = (s) => String(s).toLowerCase().replace(/-/g, ' ');
+  return (events || []).filter(e => e && e.title && words.every(w => flat(e.title).includes(w)))
+    .sort((a, b) => (a.date + (a.start || '99')).localeCompare(b.date + (b.start || '99')));
+}
 export function cleanPermissions(p) {
   const out = {};
   for (const k of GRANTABLE) out[k] = !!(p && p[k] === true);

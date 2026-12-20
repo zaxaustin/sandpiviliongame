@@ -60,12 +60,16 @@ works the same on a slow model or on none:
 | `note: …` · `jot down …` | a note in Your Notes, in your name |
 | `fix: the reader lost my page` (or `bug:` / `friction:`) | a note tagged **friction**, stamped with where you were — so what annoyed you can be found and fixed |
 | `open the calendar` · `go to the lab` · `the library` | opens that room |
+| `block 2-4pm for writing` · `book a call with Sam tomorrow at 3 for an hour` · `schedule the dentist friday at 2:30pm` | an entry on the calendar, belled so it reaches you when it starts |
+| `move the dentist to 5pm` · `push stand-up to monday` · `push lunch back 30 minutes` | moves it (changing only the start keeps its length) |
+| `what's next` · `what should I be doing` | what you're on now, until when, and what comes next |
+| `when am I free` · `when am I free tomorrow` | the open stretches of the day, between 08:00 and 22:00 |
 
 Anything else goes to his chat, as your words. While you type he shows what he
 understood; when a phrase could mean two things (`at 3` is 3 am or 3 pm) he
 shows both and you pick with ↑ ↓. **Nothing is written until you press.** The
 first time, each kind shows a card: **Do it**, **Always do this for
-reminders** (or notes, or to-dos, one kind at a time), or **Cancel**. Opening a
+reminders** (or notes, to-dos, calendar entries, or moves: one kind at a time), or **Cancel**. Opening a
 room is always your own Enter.
 
 **Everything he does can be undone.** *What Sebastian has done* lists it,
@@ -73,6 +77,14 @@ newest first, each with **Undo**; undoing is recorded too, so the history is
 never rewritten. If you changed the thing yourself since, Undo shows you both
 versions and asks. The same list shows which kinds he may do without asking,
 each with **Ask me first** to take it back.
+
+**Staying on topic.** Under the top-left corner, a quiet line says what you're
+on and what's next, for example *▶ Now: Deep work · until 11:00 · then Dentist
+14:30*. It never pops up or chimes, it disappears when nothing timed is left
+today, and clicking it opens today's calendar. The calendar's day view marks the
+entry you're in with **▶ now**, lists your free stretches, and has a **🎩 Tell
+Sebastian** button: anything you type there without a day lands on the day
+you're looking at.
 
 **Reminders reach you while you work.** A reminder you set taps you on the
 shoulder even with a panel open: a small card by the phone, once, never a
