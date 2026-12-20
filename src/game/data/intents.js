@@ -224,8 +224,10 @@ export function parseIntent(input, ctx = {}) {
       summary: 'Note the friction: “' + m[2].trim().slice(0, 80) + '”' })] };
   }
 
-  /* note */
-  if ((m = text.match(/^(?:note|jot(?:\s+down)?|write\s+down|make\s+a\s+note(?:\s+of)?|take\s+a\s+note)\s*(?::|that\b|-)?\s*([\s\S]+)/i))) {
+  /* note. "add a note" / "new note" (S3, 2026-12-21): the scout typed "add a
+     note: …" and got a TO-DO titled "A note: …", because the calendar's
+     "add …" below caught it first and, with no time, made a to-do. */
+  if ((m = text.match(/^(?:note|jot(?:\s+down)?|write\s+down|make\s+a\s+note(?:\s+of)?|take\s+a\s+note|(?:add|new|save)\s+(?:a\s+)?note)\s*(?::|that\b|-)?\s*([\s\S]+)/i))) {
     const n = noteFrom(m[1]);
     return { readings: [{ ...n, summary: 'A note: “' + n.title + '”' }] };
   }

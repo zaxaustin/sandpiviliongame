@@ -60,7 +60,7 @@ works the same on a slow model or on none:
 | `today` · `what's on today` · `agenda` | reads you today's calendar and to-dos, four lines at most |
 | `remind me at 4pm to stretch` · `remind me in 20 minutes to check the oven` · `remind me tomorrow at 9am to pay rent` | a reminder on the calendar, with the bell on |
 | `todo: buy milk` · `add call the bank to my list` | a to-do on today |
-| `note: …` · `jot down …` | a note in Your Notes, in your name |
+| `note: …` · `add a note: …` · `jot down …` | a note in Your Notes, in your name |
 | `fix: the reader lost my page` (or `bug:` / `friction:`) | a note tagged **friction**, stamped with where you were — so what annoyed you can be found and fixed |
 | `open the calendar` · `go to the lab` · `the library` | opens that room |
 | `block 2-4pm for writing` · `book a call with Sam tomorrow at 3 for an hour` · `schedule the dentist friday at 2:30pm` | an entry on the calendar, belled so it reaches you when it starts |

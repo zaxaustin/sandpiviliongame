@@ -33,6 +33,12 @@ const CASES = [
   ['note: the reader should remember my page', 'note', r => r.title.startsWith('The reader') && !r.friction],
   ['jot down call the plumber about the leak', 'note', r => r.body === 'call the plumber about the leak'],
   ['write down that the lab needs a scope', 'note', r => /lab needs a scope/.test(r.body)],
+  /* S3, 2026-12-21: the scout typed this and got a TO-DO titled "A note: …"
+     (the calendar's "add …" caught it first) */
+  ['add a note: the reader should remember my page', 'note', r => r.body === 'the reader should remember my page' && !/^A note/i.test(r.title)],
+  ['add note the lab needs a scope', 'note', r => r.body === 'the lab needs a scope'],
+  ['new note: call the plumber', 'note', r => r.body === 'call the plumber'],
+  ['add milk to my list', 'todo', r => r.text === 'Milk'],
   ['fix: the reader lost my page', 'note', r => r.friction && r.tags[0] === 'friction' && r.title === 'The reader lost my page'],
   ['bug: calendar add button did nothing', 'note', r => r.friction],
   ['friction: too many clicks to reach notes', 'note', r => r.friction],

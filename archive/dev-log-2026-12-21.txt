@@ -312,3 +312,13 @@ block -> "a row whose press is continueBook(), which is not a window export".
 book-resume.mjs §4: Today names Walden with its page, never "unopened", and
 one click lands in the TEXT at page 4. Picture read: resume-2-today.
 
+
+==== S3 · "add a note: x" IS A NOTE ====
+
+The scout typed "add a note: x" and got a to-do titled "A note: x": the
+calendar's "add …" pattern caught it, and with no time made a to-do. The note
+pattern now takes "add a note", "add note", "new note", "save a note" (it is
+checked before entries). intents.mjs +4 cases (incl. "add milk to my list" still
+a to-do); the three note cases failed on the old code before the fix (3 of 293).
+MANUAL's command table names it. Pure parse; the bar renders a note reading the
+same way whatever words made it (butler-bar.mjs drives a note end to end).
