@@ -349,6 +349,28 @@ for an hour") offers an entry, a reminder, or asking; the calendar opens on
 today; the empty bar shows clickable examples. Broken on purpose: no 🎩 →
 fails at step 1.
 
+## Stage 1 — make your personal Pavilion dependable *(2026-12-21)*
+
+The steward, after taking advice on what the project is for:
+
+> *"stop treating the Sand Pavilion primarily as a game you're developing and
+> start treating it as a product you're preparing to release."*
+
+Stage 1 is the steward's own Pavilion, dependable enough to live in. In their
+order, each its own branch (today's record: `archive/dev-log-2026-12-21.txt`):
+
+1. **Read the newest `feedback/` file.** *None exported yet, 2026-12-21.*
+2. **The schedule mirror and "how's my week?"** in Sebastian (B3).
+3. **The next honest step → Today's Tasks** (B4).
+4. **The badge popup, and Sebastian's judgemental-sounding line.**
+5. **The Today extraction, under the ownership rule** (P1, the calendar).
+6. **A fresh beta installer** (0.1.0-beta.8.1), used as the daily environment.
+
+**Stage 2, recorded so it is not lost and not built yet:** the missions and
+badges standard ([plans/MISSIONS-AND-BADGES-STANDARD.md](plans/MISSIONS-AND-BADGES-STANDARD.md)),
+the code-health backlog (plans/OVERLAYS-TOMORROW-2026-12-21.md §4), the
+deterministic mover, the tray, the hotkey, the Atlas.
+
 ## Tomorrow (2026-12-21), in order — each its own branch
 
 > **Superseded the same evening by the approved, more detailed

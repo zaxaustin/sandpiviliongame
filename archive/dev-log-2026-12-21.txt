@@ -1,0 +1,42 @@
+SAND PAVILION — DEV LOG 2026-12-21
+
+==== STAGE 1: MAKE YOUR PERSONAL PAVILION DEPENDABLE ====
+
+The steward, having taken advice on what the project is for:
+
+  "stop treating the Sand Pavilion primarily as a game you're developing and
+   start treating it as a product you're preparing to release."
+
+  Stage 1 — Make your personal Pavilion dependable. Immediate priority:
+   1. Read the newest feedback/ file.
+   2. Finish the schedule mirror and "how's my week?" in Sebastian.
+   3. Finish the next-honest-step connection to Today's Tasks.
+   4. Address the badge popup and Sebastian's judgemental-sounding line.
+   5. Continue the Today extraction, following the new ownership rule.
+   6. Produce a fresh beta installer and use it as your daily environment.
+
+And mid-turn: "there is much work to fix the codebase lets not get distracted
+and remember to update the logs and mark down the work we are doing." So
+today is those six and nothing else. The missions/badges standard the steward
+decided earlier the same evening is RECORDED (plans/MISSIONS-AND-BADGES-
+STANDARD.md), not built.
+
+==== 0 · THE GOLDEN MASTER, MERGED ====
+
+test/live/panel-snapshots.mjs + test/snapshots/panels.json, built by an agent
+in its own worktree (E1). Reviewed: the list of doors is derived (places.js +
+the window export block's open* names), the clock frozen, Math.random reseeded
+per door, network refused, every skip kept in the master. The agent proved it
+red three ways (a changed label named the panel and the line; a renamed export
+block refused to run; a doctored master named both doors).
+
+The worktree was cut from 8a278d4; main had moved by store/entities (save
+safety), a test and docs. Compared against the CURRENT build on :4173:
+"every panel identical to the master (78 doors)". Default port moved to 4173
+(the live suites' convention); its known limits written into its header
+(whitespace collapsed; 20 bare doors skipped; no listeners seen; one page).
+
+==== 1 · FEEDBACK ====
+
+feedback/ holds only README.md: no friction file has been exported yet. Said,
+not skipped. The steward's real save is not read for content.

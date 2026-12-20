@@ -143,6 +143,23 @@ Each session's region is named in MAINTAINING.md "What's next". The steward's
 daily use comes first: a `feedback/` file with real friction outranks the
 next region (CLAUDE.md, orientation 2½).
 
+## The golden master — how a move is proved to be only a move (2026-12-21)
+
+`test/live/panel-snapshots.mjs` opens every panel on one fixed save at one
+frozen moment and compares each panel's HTML with `test/snapshots/panels.json`
+(78 doors; built by an agent in a worktree, reviewed and merged by the lead).
+
+1. `npm run build:beta`, with `npm run preview` running (:4173).
+2. `node test/live/panel-snapshots.mjs`. **After a verbatim move it must say
+   "every panel identical".** Any difference stops the move.
+3. `--record` only for a change to what a panel shows that was **meant**, in
+   its own commit that says so, **before** any move in the same area, so the
+   move itself compares clean.
+4. Skips are part of the master: a door that starts throwing is a difference.
+
+Proved red on purpose: a changed button label named the panel and the line;
+a renamed export block refused to run; a doctored master named both doors.
+
 ## Where it stands — update this each session
 
 | date | `overlays.js` | write ratchet | moved / owned that session |
