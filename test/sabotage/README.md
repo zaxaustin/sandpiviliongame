@@ -11,7 +11,7 @@ point.** Every one of them found a dead guard on its first run:
 | `course-calm.mjs` | A guard allowed 300 chars between `function syllabusOwned(step){` and `shelfMatches(` — and the **next function in the file** calls `shelfMatches()` on its second line. Deleting the real call left the suite green against a completely different function. |
 | `desk-reachable.mjs` | Nothing wrong with the guards; wrong with the runner. A literal multi-line search matched nothing against the **CRLF working copy** and reported "the line to break is not there" — the same shape as the 2026-08-13 scrape that found zero residents on a CRLF checkout. |
 | `learning-desk.py` | All seven caught first time, which is only believable because the other two were not. |
-| `architecture.mjs` | 2026-12-19, the modular-monolith guards (`test/architecture.mjs`). 14 planted violations caught for the right reason, plus 2 legal changes that must stay green. Its first run skipped a case whose target line did not exist, which is why a skipped case now counts as a failure unless it is marked optional. |
+| `architecture.mjs` | 2026-12-19, the modular-monolith guards (`test/architecture.mjs`). 20 planted violations caught for the right reason (6 of them for the front doors, check F), plus 2 legal changes that must stay green. Its first run skipped a case whose target line did not exist, which is why a skipped case now counts as a failure unless it is marked optional. |
 
 ## How to run them
 

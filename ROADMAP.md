@@ -155,16 +155,24 @@ So the order of Phase 1 and step 4 is now:
 Nothing in the structural steps is dropped; Sebastian simply becomes the first
 customer of the commands earlier, which is what step 4 always said he was.
 
-### Step 1½ · The nine front doors (Phase B)
-- `src/game/systems/<name>/index.js` for all nine systems. At first each only
-  **re-exports** what already exists (for Today: the daily-tasks commands, the
-  day queries).
-- A guard: code outside a system that reaches a system's internals directly,
-  when a front door exists for it, counts against a second ratchet.
-- No code moves and nothing visible changes.
-
-**Done when:** nine front doors exist, each documented with what it will own,
-and `npm test` knows about them.
+### Step 1½ · The nine front doors (Phase B) ✅ *done 2026-12-19*
+- [x] `src/game/systems/<name>/index.js` for all nine. Each **re-exports** the
+  pure `data/` modules of its own system and derives `OWNS` / `OWNS_SETTINGS`
+  from `owners.js`. Research's door is empty on purpose (every research write
+  is still in `overlays.js`; step 8 fills it). `data/starter-courses.js` stays
+  out of Learning's door: it uses Vite's `import.meta.glob`.
+- [x] A file inside `systems/<name>/` belongs to that system **by its path**
+  (derived in `test/architecture.mjs`, never listed).
+- [x] **Check F**: every system has a door; a door re-exports only its own
+  system's files; it loads in plain node (no DOM, no `ui/`); and **no name is
+  lost**, since `export *` silently drops a name two modules both export.
+- [x] Broken on purpose: 6 new sabotage cases, 22 of 22 behave.
+- [ ] **Deferred to Phase C, stated:** the second ratchet (imports that bypass
+  a door). Nothing imports through the doors yet, so today it would only count
+  every existing import; it starts meaning something when the first system
+  moves its callers onto its door (step 3a).
+- No code moved and nothing visible changed: the app does not import the doors
+  yet, so the shipped bundle is byte-for-byte the same code.
 
 ### Step 2 · The storage service and real migrations
 - `saveVersion` becomes the migration key; the ~30 lazy lines become

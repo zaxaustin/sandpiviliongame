@@ -3,7 +3,7 @@
    checks it failed FOR THE RIGHT REASON, and puts the file back. The last
    two cases are the other direction: changes that must stay GREEN, because a
    guard that fails on legal code gets switched off. */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 
 const run = () => {
@@ -61,6 +61,24 @@ const CASES = [
   { f: OV, name: 'removing a write without lowering the baseline',
     find: '  data.waypoints.unshift(', with: '  [].unshift(',
     expect: /data\.waypoints fell from 2 to 1 outside writes/ },
+  // ---- F · the front doors ----
+  { f: 'src/game/systems/research/index.js', name: 'a system loses its front door', remove: true,
+    expect: /system 'research' has no front door/ },
+  { f: 'src/game/systems/today/index.js', name: 'a door reaches into another system',
+    find: "export const SYSTEM", with: "export * from '../../data/growth.js';\nexport const SYSTEM",
+    expect: /reaches 'data\/growth\.js', which belongs to growth/ },
+  { f: 'src/game/systems/today/index.js', name: 'a door that touches the DOM does not load in node',
+    find: "export const SYSTEM", with: "document.title;\nexport const SYSTEM",
+    expect: /systems\/today\/index\.js does not load in plain node/ },
+  { f: 'src/game/data/records.js', name: 'two modules behind one door export the same name',
+    find: '/*', with: 'export const byLine = 1;\n/*',
+    expect: /lost 'byLine'/ },
+  { f: 'src/game/data/the-day.js', name: 'a module exports a name the door keeps for itself',
+    find: '/*', with: 'export const OWNS = 1;\n/*',
+    expect: /exports 'OWNS', which the today door uses for itself/ },
+  { f: 'src/game/systems/growth/index.js', name: 'a door types what it owns instead of deriving it',
+    find: "Object.keys(OWNERS).filter(f => OWNERS[f] === SYSTEM)", with: "['badges', 'trophies']",
+    expect: /growth\/index\.js OWNS does not match owners\.js/ },
   // ---- must stay GREEN ----
   { f: OV, name: 'GREEN: a write hidden in a comment is not a write',
     find: ANCHOR, with: '/* data.notes.push({}) */ // data.notes = []\n' + ANCHOR, green: true },
@@ -74,12 +92,12 @@ const asRe = s => new RegExp(esc(s).replace(/\\?\n/g, '\\r?\\n'));
 let bad = 0;
 for (const c of CASES) {
   const original = readFileSync(c.f, 'utf8');
-  const re = asRe(c.find);
+  const re = c.remove ? /^/ : asRe(c.find);
   if (!re.test(original)) {
     if (c.maybeAbsent) { console.log('  --   ' + c.name + '  (pattern not present; skipped)'); continue; }
     console.log('  ??   ' + c.name + '  (the line to break is not there)'); bad++; continue;
   }
-  writeFileSync(c.f, original.replace(re, c.with), 'utf8');
+  if (c.remove) unlinkSync(c.f); else writeFileSync(c.f, original.replace(re, c.with), 'utf8');
   const r = run();
   writeFileSync(c.f, original, 'utf8');
   if (c.green) {

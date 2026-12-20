@@ -58,6 +58,15 @@ for (const [o, list] of Object.entries(SYSTEM_FILES)) {
   }
 }
 for (const s of SYSTEMS) if (!(s in SYSTEM_FILES)) fail(`system '${s}' has no SYSTEM_FILES entry (an empty list is fine)`);
+/* A file inside systems/<name>/ belongs to that system BY ITS PATH. Derived,
+   never listed: a hand list that must match a directory is rule 4's shape. */
+for (const f of files) {
+  const m = f.match(/^systems\/([a-z]+)\//);
+  if (!m) continue;
+  if (!SYSTEMS.includes(m[1])) { fail(`'${f}' sits in systems/${m[1]}/, which is not one of the nine systems`); continue; }
+  if (fileOwner.has(f) && fileOwner.get(f) !== m[1]) fail(`'${f}' is in systems/${m[1]}/ but SYSTEM_FILES gives it to ${fileOwner.get(f)}`);
+  fileOwner.set(f, m[1]);
+}
 
 /* ---------- B · settings keys, both directions ---------- */
 const settingsUsed = new Set();
@@ -173,6 +182,41 @@ for (const f of files.filter(f => f.startsWith('data/'))) {
 }
 if (/(^|\n)\s*import\b|\bimport\s*\(|\bfrom\s*['"]/.test(code['systems/owners.js'] ?? 'import x')) {
   fail('systems/owners.js must import nothing; it is read by the tests and by every system');
+}
+
+/* ---------- F · the front doors (ROADMAP step 1½) ----------
+   Every system has systems/<name>/index.js. It re-exports only files of its
+   OWN system, it loads in plain node (no DOM, no ui/), and no name is lost:
+   `export *` silently drops a name two modules both export, so the door's
+   exports must include every name of every module it re-exports. */
+const PRESET = ['SYSTEM', 'OWNS', 'OWNS_SETTINGS'];
+for (const s of SYSTEMS) {
+  const door = `systems/${s}/index.js`;
+  if (!src[door]) { fail(`system '${s}' has no front door; create ${door} (ARCHITECTURE.md §2)`); continue; }
+  const specs = [...code[door].matchAll(/(?:^|\n)\s*(?:import|export)\b[^;'"]*?from\s*['"]([^'"]+)['"]/g)].map(m => m[1]);
+  const reexported = [];
+  for (const spec of specs) {
+    if (spec === '../owners.js' || spec.startsWith('./')) continue;
+    const target = new URL(spec, new URL(door, GAME)).href.slice(GAME.href.length);
+    if (fileOwner.get(target) !== s) {
+      fail(`${door} reaches '${target}', which belongs to ${fileOwner.get(target) || 'no system'}. A door opens only onto its own system`);
+    } else if ([...code[door].matchAll(/export\s*\*\s*from\s*['"]([^'"]+)['"]/g)].some(m => m[1] === spec)) {
+      reexported.push(target);
+    }
+  }
+  let mod;
+  try { mod = await import(new URL(door, GAME).href); }
+  catch (e) { fail(`${door} does not load in plain node: ${String(e.message).split('\n')[0]}. A front door must not touch the DOM or ui/`); continue; }
+  if (mod.SYSTEM !== s) fail(`${door} says SYSTEM = '${mod.SYSTEM}', expected '${s}'`);
+  const owns = Object.keys(OWNERS).filter(f => OWNERS[f] === s);
+  if (JSON.stringify(mod.OWNS) !== JSON.stringify(owns)) fail(`${door} OWNS does not match owners.js; derive it, never type it`);
+  for (const t of reexported) {
+    const inner = await import(new URL(t, GAME).href);
+    for (const k of Object.keys(inner)) {
+      if (PRESET.includes(k)) fail(`${t} exports '${k}', which the ${s} door uses for itself; it would be hidden`);
+      else if (!(k in mod)) fail(`${door} lost '${k}' from ${t}: two re-exported modules both export it, and export * drops both`);
+    }
+  }
 }
 
 /* ---------- report ---------- */
