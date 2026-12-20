@@ -83,6 +83,11 @@ import { reachOf, setReach, mayReachNote, REACH_STATES, REACH_NOTICE, sealedCoun
 import { initDailyTasks, openDailyTasks, takeDailyTask, toggleDailyTaskStep, fillFirstWeek, setDailyTaskTag,
          dailyTaskGo, finishDailyTask, setDownDailyTask, retakeDailyTask,
          todaysTaskLine, closeOutPastDays, dailyTaskWhereChanged } from './daily-tasks.js';
+/* 📜 Your track record — the FIRST room born under systems/<name>/ui/
+   (2026-12-20, slice B2). Growth's by its path; here only the init, the menu
+   line and the window exports, the same seam as Today's Tasks above. */
+import { initTrackRecord, openTrackRecord, trackRecordGo, trackRecordEditDirection,
+         trackRecordKeepDirection } from '../systems/growth/ui/track-record.js';
 /* ⚠ ALIASED. `canTake` is already a local const inside renderGrove() — legal
    shadowing, and exactly the kind of thing that reads as a bug at 3am. */
 import { canTake as canTakeToday, taskFromChecklist } from '../data/daily-tasks.js';
@@ -2750,6 +2755,11 @@ function renderMenu(){
       item('openStillOpen()', `📋 Still Open${openSparks().length?' · '+openSparks().length:''}`),
       item('openPaths()', `🧭 Paths${(data.paths||[]).filter(p=>!p.walked).length?' · '+(data.paths||[]).filter(p=>!p.walked).length:''}`),
       item('openNotesLog()', '🗒️ Your Notes'),
+      /* 📜 Your track record (2026-12-20, B2): what your own work shows — a
+         mirror, not a judge. In Your day because the steward asked it to say
+         "what's a good schedule" too (S2c lands here), and because the
+         direction sentence at its top is a thing you read in the morning. */
+      item('openTrackRecord()', '📜 Your track record'),
       /* ✉ The residents' own messages. The count follows the house idiom —
          a `·` and a number, zero renders nothing (data/the-day.js: "a number
          with no context reads as a demand", so it is only ever there when
@@ -6039,6 +6049,7 @@ initResidents({
    genuinely cannot reach: a finished day is recorded into the log of the day
    it belonged to, not the day you happened to open the app. */
 initDailyTasks({ hideAllOv, showOv, closeUI, plannerDayFor, setHud });
+initTrackRecord({ hideAllOv, showOv, closeUI });
 /* Getters, not values: entities.js is still loading when this line runs (the
    two files import each other), so `data` itself is undefined here. */
 Today.initTodayCommands({ getData:()=>data, persist, todayKey, defaultBlocks:()=>DEFAULT_BLOCKS });
@@ -14689,6 +14700,7 @@ Object.assign(window, {
   toggleNoteSeal, setDownCarried, toggleContextMeter, toggleShowThinking, carryFromChat,
   sendCurrentChatMessageWithNotes, previewPrompt,
   openDailyTasks, takeDailyTask, toggleDailyTaskStep, dailyTaskGo, fillFirstWeek, setDailyTaskTag,
+  openTrackRecord, trackRecordGo, trackRecordEditDirection, trackRecordKeepDirection,
   openMissions, openMission, backToMissions, addMissionMissing, removeMissionMissing,
   addMissionNote, removeMissionNote, missionToToday,
   finishDailyTask, setDownDailyTask, retakeDailyTask, dailyTaskWhereChanged,

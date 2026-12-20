@@ -178,6 +178,11 @@ Without these, the systems above are only folder names.
   Inner court is a value there, not a new mechanism.
 - **Panels belong to their system:** `systems/<name>/ui/*.js`, each wired
   through one `initX(deps)` call (the seam `ui/daily-tasks.js` established).
+  **The first one is `systems/growth/ui/track-record.js`** (2026-12-20): born
+  there rather than moved, owned by its path, its one write (`settings.direction`)
+  legal without touching the ratchet. `npm test`'s inline-handler guard now scans
+  every `systems/*/ui/` file as well as `ui/`, derived from the directory, so
+  panels moving here cannot quietly escape the project's oldest guard.
 - **The window-export block** (every inline `onclick` must be on `window`)
   stays as one assembled block, because one place must own it. In the target
   it is built from each system's exported handlers rather than hand-listed in

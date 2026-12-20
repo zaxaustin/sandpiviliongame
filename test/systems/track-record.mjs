@@ -203,6 +203,12 @@ const subj = (r, label) => r.subjects.find(s => s.label === label);
      'your own log notes are made; the model\'s are not');
   ok(r.modelWork.filter(m => /Lesson plan|By a model/.test(m.what)).length === 2, '…and the model\'s are shown as the model\'s');
   ok(r.unknown.some(x => /name no book/.test(x)), 'it says log notes cannot show you understood a book, rather than guessing which');
+  /* Found by looking at the morning walk: Sebastian's `fix:` note showed up as
+     a thing you MADE. It is feedback for the Pavilion, not your work. */
+  const f = base();
+  f.notes = [{ id: 'f1', title: 'Friction', body: 'I could not find the calendar in the menu', created: '2026-12-20', tags: ['friction'] }];
+  const rf = rec(f);
+  ok(!rf.elsewhere.length && !rf.unknown.length, 'a friction note (fix: …) is not "made", and raises no sentence about log notes');
 }
 
 /* ---- 4 · A CORRECTION IS A CREDIT ---- */
@@ -370,7 +376,7 @@ const subj = (r, label) => r.subjects.find(s => s.label === label);
      'freshData() has no track record, score or points field — it is derived on every open, never stored');
   const src = stripCommentsKeepLines(readSource(new URL('../../src/game/data/track-record.js', import.meta.url)));
   const imports = [...src.matchAll(/^import .* from '([^']+)'/gm)].map(m => m[1]);
-  ok(imports.length === 3 && imports.every(i => /^\.\/(note-versions|course-format|module-evidence)\.js$/.test(i)),
+  ok(imports.length === 4 && imports.every(i => /^\.\/(note-versions|course-format|module-evidence|friction)\.js$/.test(i)),
      'track-record.js imports only pure data modules: ' + imports.join(', '));
   ok(!/\b(?:d|data|s|sub)\.(?:courses|notes|bookNotes|read|readingPos|hall|settings|courseWork)\b[^;\n=]*=(?!=)/.test(src.replace(/(?:===|!==|=>|<=|>=)/g, '')),
      'track-record.js writes nothing to the save');

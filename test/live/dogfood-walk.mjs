@@ -132,6 +132,10 @@ const calIn = sections.filter(([, t]) => /calendar/i.test(t)).map(([s]) => s);
 ok('the calendar is under "Your day", where a person looking for their schedule looks', calIn.some(s => /your day/i.test(s)), 'found under: ' + (calIn.join(', ') || 'nowhere'));
 const sebIn = sections.filter(([, t]) => /sebastian/i.test(t) || /🎩/.test(t)).map(([s]) => s);
 ok('Sebastian-at-a-word is in "Your day" too (a door for those who never notice the hat)', sebIn.some(s => /your day/i.test(s)), 'found under: ' + (sebIn.join(', ') || 'nowhere'));
+/* 📜 (2026-12-20, B2) The direction sentence is a thing you read in the
+   morning, so the record lives where the morning starts. */
+const trIn = sections.filter(([, t]) => /track record/i.test(t)).map(([s]) => s);
+ok('📜 Your track record is in "Your day" too', trIn.some(s => /your day/i.test(s)), 'found under: ' + (trIn.join(', ') || 'nowhere'));
 await shot('8-menu');
 const opened = await clickText('#menuPanel .menuItem', /calendar/i);
 await wait(350);
@@ -191,6 +195,12 @@ ok('the menu closes by ✕', !(await ovOpen(p, 'menuOv')));
 await p.evaluate(() => window.openCalendar()); await wait(250);
 await p.evaluate(() => document.querySelector('#calendarPanel .xbtn, #calendarOv .xbtn').click()); await wait(250);
 ok('the calendar closes by ✕', !(await ovOpen(p, 'calendarOv')));
+await p.click('#menuBtn'); await wait(250);
+await clickText('#menuPanel .menuItem', /Your track record/); await wait(350);
+ok('📜 the track record opens from the menu, by mouse', await ovOpen(p, 'trackRecordOv'));
+await shot('13b-track-record');
+await p.evaluate(() => document.querySelector('#trackRecordPanel .xbtn').click()); await wait(250);
+ok('📜 the track record closes by ✕', !(await ovOpen(p, 'trackRecordOv')));
 await p.click('#butlerBtn'); await wait(200);
 const bx = await p.evaluate(() => { const x = document.querySelector('#butlerBar .xbtn, #butlerBar [onclick*="closeButlerBar"]'); if (x) x.click(); return !!x; });
 await wait(200);

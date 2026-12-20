@@ -151,6 +151,20 @@ body { font-family:var(--font-mono); touch-action:none; }
 #butlerOut .bbLine.bad { color:#e0a0a0; }
 #butlerOut .bbFoot { margin-top:8px; padding-top:6px; border-top:1px solid #3a2c1c; display:flex; justify-content:space-between; align-items:center; }
 
+/* 📜 Your track record (2026-12-20, B2). No red anywhere, on purpose: it is a
+   mirror, not a judge. Every line is a button, styled as a plain link. */
+#trackRecordPanel .trDirection { font-size:15px; color:#f0dcb0; padding:8px 10px; border-left:3px solid #e0a43c; background:rgba(224,164,60,.08); line-height:1.5; }
+#trackRecordPanel .trQuest { padding:6px 0; line-height:1.55; }
+#trackRecordPanel .trSubject { margin-top:10px; }
+#trackRecordPanel .trFrom { font-size:11px; color:#a08c6c; font-weight:normal; margin-left:6px; }
+#trackRecordPanel .trNext { margin:6px 0 4px; line-height:1.5; }
+#trackRecordPanel .trHead { color:#d8c39c; font-size:11.5px; letter-spacing:.5px; text-transform:uppercase; margin:9px 0 2px; }
+#trackRecordPanel .trLine { padding:2px 0; line-height:1.45; }
+#trackRecordPanel .trDoor { background:none; border:none; padding:0; color:#e8c27a; font:inherit; cursor:pointer; text-align:left; text-decoration:underline; text-decoration-color:rgba(232,194,122,.35); }
+#trackRecordPanel .trDoor:hover { color:#ffd98e; text-decoration-color:#ffd98e; }
+#trackRecordPanel .trWhy { color:#a8977a; font-size:12px; }
+#trackRecordPanel .trBtn { font-size:11.5px; padding:3px 9px; margin-left:6px; }
+
 #dialog {
   position:fixed; left:50%; bottom:14px; transform:translateX(-50%);
   width:min(680px,94vw); z-index:6; display:none;

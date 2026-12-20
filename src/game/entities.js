@@ -94,6 +94,9 @@ export const state = {
   // course standard, so a course always reopens showing it; folding is for the
   // sitting you are in, once you have read it and want the modules.
   courseIntroOpen:null,
+  // 📜 Your track record: whether the direction sentence is open for editing.
+  // Session-only; the room always reopens showing the sentence itself.
+  trEditDirection:false,
   // Which module of the open course is expanded. null = "the one you are on",
   // derived from what is done — a stored index would be a fourth thing to keep
   // in sync with a list that changes. Session-only; walking resumes from the

@@ -369,7 +369,8 @@ Sebastian's `today` only if you ask *"how's my week"*.
   nextReads, gaps}`, each item carrying its artifact link. Tested in `npm test`
   against `test/live/_books.mjs` and a real save shape (rule 1), every
   corner-cutting rule above with its own check, each broken on purpose.
-- **S2b — the room.** *📜 Your track record* in the menu's *Your day*:
+- **S2b — the room.** ✅ **Built 2026-12-20** (`systems/growth/ui/track-record.js`).
+  *📜 Your track record* in the menu's *Your day*:
   direction at the top (one sentence, yours), then by subject — made · read and
   understood · next honest step · what to read next. Capped and named-remainder
   like everything else. Screenshot and read (rule 2).

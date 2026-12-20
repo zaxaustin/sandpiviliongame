@@ -514,7 +514,18 @@ for (const [key, s] of Object.entries(scenes)) {
      buttons stopped being covered — the split would have quietly disabled the
      project's oldest guard, which is a worse outcome than the monolith. */
   const uiDir = new URL('../src/game/ui/', import.meta.url);
-  const uiFiles = readdirSync(uiDir).filter(f => f.endsWith('.js'));
+  /* ⚠ AND EVERY systems/<name>/ui/ FILE (2026-12-20). The first room born
+     there (systems/growth/ui/track-record.js) would have escaped this guard
+     the exact way the comment above describes — the monolith's whole point is
+     that panels MOVE there, so the scan follows them. Derived from the
+     directory, never listed. */
+  const gameDir = new URL('../src/game/', import.meta.url);
+  const sysUi = readdirSync(new URL('systems/', gameDir), { withFileTypes: true })
+    .filter(d => d.isDirectory() && existsSync(new URL('systems/' + d.name + '/ui/', gameDir)))
+    .flatMap(d => readdirSync(new URL('systems/' + d.name + '/ui/', gameDir)).filter(f => f.endsWith('.js'))
+      .map(f => '../systems/' + d.name + '/ui/' + f));
+  const uiFiles = [...readdirSync(uiDir).filter(f => f.endsWith('.js')), ...sysUi];
+  if (!sysUi.length) fail('smoke: the inline-handler guard found no systems/*/ui/ file — the room it was widened for has moved or the scan reads nothing');
   const block = src.slice(src.lastIndexOf('Object.assign(window'));
   /* COMMENTS ARE STRIPPED BEFORE THE NAMES ARE READ. Found 2026-08-04 while
      deliberately breaking this very check: dropping `studyAddNote` from the
@@ -536,7 +547,7 @@ for (const [key, s] of Object.entries(scenes)) {
     }
     for (const fn of called) {
       if (!exported.has(fn)) {
-        fail(`ui/${file}: '${fn}()' is called from an inline handler but is not in the window export block (which lives in overlays.js) — that button silently does nothing`);
+        fail(`${file.startsWith('../') ? file.slice(3) : 'ui/' + file}: '${fn}()' is called from an inline handler but is not in the window export block (which lives in overlays.js) — that button silently does nothing`);
       }
     }
   }

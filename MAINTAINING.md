@@ -440,8 +440,14 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > **It found and fixed a shipped lie:** the Board's checklist ticked *"Write
 > notes as you read"* on a note the model wrote; `data/module-evidence.js`
 > (Learning) is now the one gatherer, counting only yours.
-> **Next: B2**, the room (*📜 Your track record* in *Your day*), passing
-> `books: Store.allDocs()`.
+>
+> **✅ Slice B2, the room, landed 2026-12-20.** *📜 Your track record* in the
+> menu's *Your day*: your direction (one sentence, kept on a press), the walk's
+> next thing (never a count), then per subject, the Bench's corrections, the
+> model's work and what the record cannot see, and every line a door.
+> `src/game/systems/growth/ui/track-record.js` is **the first file under
+> `systems/<name>/ui/`**; the inline-handler guard now scans there too.
+> **Next: C2**, check-ins and drift (the agreement, kept or not).
 >
 > ## 🧭 THE ORDER OF WORK NOW LIVES IN [`ROADMAP.md`](ROADMAP.md) — 2026-12-19
 >

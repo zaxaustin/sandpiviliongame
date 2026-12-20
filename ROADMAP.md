@@ -375,7 +375,12 @@ later (S3).
   MODEL wrote. One evidence gatherer now (`data/module-evidence.js`, Learning) for
   the Board, the desk and the record; it counts only your notes and names the
   model's.
-- [ ] S2b *📜 Your track record* in *Your day*
+- [x] S2b *📜 Your track record* in *Your day* — ✅ 2026-12-20:
+  `systems/growth/ui/track-record.js`, the first room born inside a system. Your
+  direction (one sentence, kept on a press), the walk's next thing (never a
+  count), then per subject. `test/live/track-record.mjs` by mouse; the morning
+  walk finds it in *Your day*. Looking at the walk's picture caught a friction
+  note listed as something you *made*; `isFriction()` keeps it out now.
 - [ ] S2c the schedule mirror, and *"how's my week"* in Sebastian's bar
 - [ ] S2d the next honest step → Today's Tasks, with a press
 

@@ -342,3 +342,48 @@ BROKEN ON PURPOSE:
 - a throwaway build with the old count restored: section 7 FAILS with
   "Write notes as you read -- 1 note on this book". The bug was real, and the
   live check sees it.
+
+================================================================
+Last: slice B2 -- the room, 📜 Your track record (ROADMAP 4.5, S2b)
+================================================================
+FOCUS: make B1 visible where a person looks in the morning, without one
+number that grades them.
+
+BUILT: src/game/systems/growth/ui/track-record.js -- THE FIRST FILE UNDER
+systems/<name>/ui/. One init call, one menu line (Your day) and the window
+exports in overlays.js; #trackRecordOv in index.html. The room renders
+trackRecord() and keeps one sentence, your direction (settings.direction,
+Growth's, so the write is legal without touching the ratchet: still 145).
+The quest is pathStep(), said as THE NEXT THING, never "stage 2 of 5" -- the
+Mission Board's rule. Doors are pressed by index into the render's own list,
+because openCourse compares ids with === and a quoted number opens nothing.
+
+GUARD WIDENED: the inline-handler -> window-export check read src/game/ui/
+only. The first room under systems/ would have escaped the project's oldest
+guard exactly the way its own comment warns about. It now derives every
+systems/*/ui/ file from the directory. Broken on purpose: an unexported
+handler in the new file -> named.
+
+FOUND BY LOOKING (rule 2): the morning walk's picture showed Sebastian's
+"fix: I could not find the calendar" listed under "made". A friction note is
+the Pavilion's to-do, not your work; isFriction() keeps it out, with a check
+and a 16th breakage.
+
+TESTED: test/live/track-record.mjs, by mouse: found under Your day; opening it
+writes nothing to the save; no score/tally/rate/"x of y"/red; the direction
+kept only on [Keep it], changed, cleared (and says so); the next thing on the
+walk with no stage number; Walden understood with 2 of your notes and the
+dates while the model's third is shown as the model's; both modules finished
+by evidence, so 201 is next; the real EE course says walk it first; Emma read,
+not understood; the Bench correction; Walden's line opens Walden in the
+Reader; the EE next step opens that course; a new visitor gets an honest
+empty page with three doors. dogfood-walk: in Your day, opens by mouse,
+closes by ✕. Pictures read: top, subjects, bottom, empty, walk.
+First runs, two reds that were the SUITE's: the baseline was the raw seed
+(the first persist writes the migrated shape a moment after boot), and the
+judging-words check caught my own intro, "Nothing here is a score". Fixed by
+snapshotting after the game's first save, and excluding only that paragraph.
+And the "bottom" screenshot was the middle one twice: the panel is not the
+scroller (module-checklist's gotcha, met again).
+BROKEN ON PURPOSE, one build: writing on open -> "settings" named; keeping on
+every keystroke -> saved "B"; "Step 2 of 5" in the quest -> "2 of 5" named.

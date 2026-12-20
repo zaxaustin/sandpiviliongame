@@ -105,7 +105,16 @@ that already exist for their own reasons:
   walkthrough"*
 
 So the quest surface is a **view**, and the correct build is a renderer over
-`stageState()` + `readyChecks()` + the board. If a `data.quests` array ever
+`stageState()` + `readyChecks()` + the board.
+
+> **2026-12-20: its first home is *📜 Your track record*** (slice B2), under
+> *Where you are on the way*: `pathStep()`, the one accessor the Mission Board
+> and Sebastian already share, rendered as **the next thing** with a door onto
+> the walk. Never "stage 2 of 5": the Mission Board's rule, that a tally of how
+> far along a person is toward being allowed something is a score of them,
+> holds here too, and `test/live/track-record.mjs` fails on any "x of y" in the
+> room. The rest of the quest (your courses and `courseStanding().missing`)
+> arrives per subject as *the next honest step*. If a `data.quests` array ever
 appears, something has gone wrong: it will drift from the facts it duplicates,
 exactly as `hideAllOv()`, the window exports and the overlays map each did.
 

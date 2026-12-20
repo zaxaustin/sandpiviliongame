@@ -64,6 +64,7 @@
 import { isAiNote, versionsOf, currentUser } from './note-versions.js';
 import { moduleChecklist } from './course-format.js';
 import { moduleEvidence, yourBookNotes, modelBookNotes } from './module-evidence.js';
+import { isFriction } from './friction.js';
 
 /* How many lines each list shows before it names the rest. */
 export const CAP = 6;
@@ -316,6 +317,10 @@ export function trackRecord(data, opts) {
   let ownLogNotes = 0;
   for (const n of (Array.isArray(d.notes) ? d.notes : [])) {
     if (!n) continue;
+    /* A FRICTION NOTE IS THE PAVILION'S TO-DO, NOT YOUR WORK. "fix: I could
+       not find the calendar" is feedback about the house; listing it as a thing
+       you made was found by LOOKING at the morning walk's picture (rule 2). */
+    if (isFriction(n)) continue;
     if (isAiNote(n)) {
       modelWork.push({ what: str(n.title) || 'A note the model drafted', link: { fn: 'editNoteInLog', arg: String(n.id) } });
       continue;

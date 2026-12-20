@@ -851,6 +851,23 @@ your own standing instructions, so you can watch them take effect.
   few days, **☀ Today** opens with *"Welcome back. Your tree kept everything you
   grew."* — it never says how long you were gone.
 
+  **📜 Your track record** (pause menu, under *Your day*) is the same growth
+  in words, and it is **a mirror, not a judge**. At the top sits **your
+  direction**: one sentence, in your own words, kept only when you press *Keep
+  it* (and *change it* whenever you like). Under it, **the next thing on your
+  way**, never a count of how far along you are. Then, subject by subject:
+  what you **made**; which books you **understood** (a note of your own
+  written inside them, with the dates, so *"14 notes over three weeks"* can be
+  seen) and which you have only **read**; the modules you **finished by their
+  evidence** (a tick alone does not count); **the next honest step** (a 201 is
+  suggested only once a 101 is walked with its evidence); and **what to read
+  next**. Below that: **where you were wrong and wrote it down** (a guess you
+  logged at the Bench before you measured, and what really happened, which is
+  the highest line in the record), **the model's work** (shown, never counted
+  as yours), and **what the record cannot see**, said plainly. There is no
+  score anywhere, nothing is stored, and every line opens the thing that
+  earned it. Two subjects never merge: electronics and Pali stand apart.
+
   Press any branch to see what hangs on it. A course from the commons opens
   as a **preview** — nothing is pinned until you press *Pin it to the board*.
   **Nothing on the tree is locked, and nothing is counted**: ○ could walk,
