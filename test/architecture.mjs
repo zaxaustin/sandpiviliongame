@@ -18,7 +18,7 @@
    ================================================================ */
 import { writeFileSync, existsSync } from 'node:fs';
 import { readSource, stripCommentsKeepLines, saveFields, jsFilesUnder } from './_source.mjs';
-import { SYSTEMS, SERVICES, OWNERS, SETTINGS_OWNERS, NOT_YET_IN_SAVE, SYSTEM_FILES, MIGRATION_ZONE }
+import { SYSTEMS, SERVICES, OWNERS, SETTINGS_OWNERS, NOT_YET_IN_SAVE, SYSTEM_FILES, MIGRATION_ZONES }
   from '../src/game/systems/owners.js';
 
 const GAME = new URL('../src/game/', import.meta.url);
@@ -61,11 +61,13 @@ for (const s of SYSTEMS) if (!(s in SYSTEM_FILES)) fail(`system '${s}' has no SY
 /* A file inside systems/<name>/ belongs to that system BY ITS PATH. Derived,
    never listed: a hand list that must match a directory is rule 4's shape. */
 for (const f of files) {
-  const m = f.match(/^systems\/([a-z]+)\//);
+  const m = f.match(/^(systems|services)\/([a-z]+)\//);
   if (!m) continue;
-  if (!SYSTEMS.includes(m[1])) { fail(`'${f}' sits in systems/${m[1]}/, which is not one of the nine systems`); continue; }
-  if (fileOwner.has(f) && fileOwner.get(f) !== m[1]) fail(`'${f}' is in systems/${m[1]}/ but SYSTEM_FILES gives it to ${fileOwner.get(f)}`);
-  fileOwner.set(f, m[1]);
+  const [, kind, name] = m;
+  const known = kind === 'systems' ? SYSTEMS : SERVICES;
+  if (!known.includes(name)) { fail(`'${f}' sits in ${kind}/${name}/, which is not one of the ${kind === 'systems' ? 'nine systems' : 'services'}`); continue; }
+  if (fileOwner.has(f) && fileOwner.get(f) !== name) fail(`'${f}' is in ${kind}/${name}/ but SYSTEM_FILES gives it to ${fileOwner.get(f)}`);
+  fileOwner.set(f, name);
 }
 
 /* ---------- B · settings keys, both directions ---------- */
@@ -125,11 +127,22 @@ for (const x of mentions) {
 }
 
 /* ---------- D · THE WRITE RATCHET ---------- */
-const zoneSrc = code[MIGRATION_ZONE.file] || '';
-const zFrom = zoneSrc.indexOf(MIGRATION_ZONE.from), zTo = zoneSrc.indexOf(MIGRATION_ZONE.to);
-if (zFrom < 0 || zTo < 0 || zTo < zFrom) fail(`MIGRATION_ZONE markers not found in ${MIGRATION_ZONE.file}; fix the markers in owners.js`);
-const zoneLines = [zoneSrc.slice(0, zFrom).split('\n').length, zoneSrc.slice(0, zTo).split('\n').length];
-const inZone = (x) => x.file === MIGRATION_ZONE.file && x.line >= zoneLines[0] && x.line < zoneLines[1];
+/* The storage service's migration zones (owners.js MIGRATION_ZONES). A zone is
+   an EXEMPTION from this ratchet, so where one may sit is itself guarded: in a
+   storage-owned file, or in the load in entities.js. Nowhere else. */
+const LOAD_FILE = 'entities.js';
+const zones = [];
+for (const z of MIGRATION_ZONES) {
+  if (z.file !== LOAD_FILE && fileOwner.get(z.file) !== 'storage') {
+    fail(`MIGRATION_ZONES puts a zone in ${z.file}, which is not the storage service's. A zone exempts writes from the ratchet; it may sit only in a storage file or in the load in ${LOAD_FILE}`);
+    continue;
+  }
+  const zs = code[z.file] || '';
+  const zFrom = zs.indexOf(z.from), zTo = zs.indexOf(z.to);
+  if (zFrom < 0 || zTo < 0 || zTo < zFrom) { fail(`MIGRATION_ZONES markers not found in ${z.file}; fix the markers in owners.js`); continue; }
+  zones.push({ file: z.file, lines: [zs.slice(0, zFrom).split('\n').length, zs.slice(0, zTo).split('\n').length] });
+}
+const inZone = (x) => zones.some(z => x.file === z.file && x.line >= z.lines[0] && x.line < z.lines[1]);
 
 /* A write to data.settings.<key> is charged to that KEY's owner, under the
    name 'settings.<key>'; the storage service owns only the container. */

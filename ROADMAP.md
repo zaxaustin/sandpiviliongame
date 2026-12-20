@@ -202,15 +202,33 @@ customer of the commands earlier, which is what step 4 always said he was.
   today", a preamble line like "Here is a plan for today:" also becomes a
   to-do. It was true before; fix it in the bar slice with its own test.
 
-### Step 2 · The storage service and real migrations
-- `saveVersion` becomes the migration key; the ~30 lazy lines become
-  migration 2, verbatim (DATA-ARCHITECTURE §5).
-- `freshData()` is assembled from each system's `fresh()` slice.
-- Delete the vestigial `inventory` field after its one migration has run.
-- `test/live/preflight.mjs` gains the oldest real save we have.
+### Step 2 · The storage service and real migrations ✅ *(2026-12-20)*
+- ✅ `saveVersion` is the migration key. The lazy lines (50 of them, not 30)
+  are **migration 2**, moved verbatim into
+  `src/game/services/storage/migrations.js`, the storage service's first file,
+  owned by its path. **The version is read from the save as loaded**, never
+  from the merged object: `Object.assign(freshData(), loaded)` would hand a
+  save too old to carry a number the fresh one, and it would skip the
+  migration written for it. The Kokoro lines stayed in the load, because they
+  must run on every boot, not once.
+- ✅ `test/systems/migrations.mjs` (in `npm test`, 147 checks) runs **the real
+  load lines** of entities.js against five saves: a new visitor, July
+  (beta.1), August, **the steward's own save as its field list** (read from a
+  copy of the app's Local Storage, keys and types only), and beta.8. All
+  reach version 2 in `freshData()`'s declared shape, lose nothing, and a
+  second start changes nothing. Nine breakages in
+  `test/sabotage/migrations.mjs`, each failing for the right reason.
+- ✅ `test/live/preflight.mjs`: the July save comes back stamped and shaped in
+  the built app. Broken on purpose: a build without the `migrate()` call fails it.
+- ⏸ **Not done, on purpose:** `freshData()` assembled from each system's
+  `fresh()` slice (a reshuffle with nothing to gain until a system's panels
+  move; the suite measures against the declaration however it is assembled);
+  deleting `inventory` (`carryMigrate()` needs the catalogue and runs after the
+  title screen, so it is not a pure numbered migration: DATA-ARCHITECTURE §5).
 
 **Done when:** an August save, a September save and an empty save all load to
-the same shape, proven live.
+the same shape, proven live. **Done:** pure suite on five shapes, and live in
+preflight.
 
 ### Step 3 · The first system end to end: TODAY, and the arrival (objective 1)
 - `systems/today/index.js`: commands and queries for planner, calendar,

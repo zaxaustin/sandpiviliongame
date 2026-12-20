@@ -1,4 +1,5 @@
 import { Store } from './data/store.js';
+import { migrate, savedVersion } from './services/storage/migrations.js';
 import { scenes, SOLID } from './scenes.js';
 import { openDialog, showBadgeToast } from './ui/overlays.js';
 import { jingleCatch, jingleMiss, blip, setHud } from './main.js';
@@ -11,20 +12,19 @@ import { setTTSSettings } from './tts.js';
 export const DEFAULT_BLOCKS = ['Morning Sit','Study','Build','Movement','Midday Rest','Correspondence','Evening Ember'];
 
 const DEFAULT_CONNECTIONS=[{ id:'ollama-default', name:'Ollama (local)', kind:'ollama', baseUrl:'http://localhost:11434', enabled:true, builtin:true }];
-// saveVersion exists so a future change to the planner/course/etc. shape has
-// somewhere to hang a migration function instead of silently misreading old
-// saves — nothing reads it yet, but the field needs to exist in every save
-// from the start so it's there once something actually needs it.
+// saveVersion is the migration key (services/storage/migrations.js, read since
+// 2026-12-20; until then it existed in every save and nothing read it). The 1
+// stamped here is overwritten by migrate() at load before anything reads it,
+// and the version migrate() starts from is the LOADED save's, never this one.
 const SAVE_VERSION=1;
-export function freshData(){ return { saveVersion:SAVE_VERSION, fish:0, fishLog:[], read:{}, bookNotes:{}, planner:{}, notes:[], courses:[], calendar:[], noteMeta:{}, noteReach:{}, dailyTasks:[], taskStats:{done:0,streak:0,best:0,lastDone:''}, personalLibrary:[], pos:null, aiConnections:DEFAULT_CONNECTIONS.map(c=>({...c})), agentMemory:{}, chatNotes:{}, workshop:{docs:[],research:[]}, grantProjects:[], waypoints:[], activityLog:[], badges:{}, tutorial:{started:'',ready:{},graduated:null}, bookRequests:[], inventory:[] /* VESTIGIAL - the old book-only backpack. Read ONCE by carryMigrate() and emptied; data.carrying is the backpack now. Do not write to it. */, reviewQueue:[], ideas:[], paths:[], hall:{investigations:[],experiments:[],builds:[]}, temple:{folds:{}}, curriculum:{}, myShelves:[], myLessons:[], standing:{}, bookMarks:{}, courseWork:{}, courseArtifacts:{}, missions:{}, study:null, carrying:[], readingPos:{}, catalogEdits:{}, grove:{plantings:[],seeds:[]}, commons:{received:[],published:[],taken:{}}, messages:[], butlerLog:[], ttsSettings:{voiceURI:null,rate:0.98,engine:'system',kokoroVoice:null,kokoroReady:false}, settings:{carryForwardSparks:false}, seenWelcome:false }; }
-export const data = Object.assign(freshData(), Store.load() || {});
-// Object.assign is a shallow merge — an existing save's `workshop:{docs:[...]}`
-// (from before the Research Desk existed) replaces freshData()'s `workshop`
-// wholesale, silently dropping the new `research` field. Patch it back in.
-if(!data.workshop.research) data.workshop.research=[];
-if(!data.readingPos) data.readingPos={};   // where you are in each book — older saves lost this on every reload
-if(!Array.isArray(data.carrying)) data.carrying=[]; // the backpack — older saves carried books in `inventory`, lifted across by carryMigrate()
-if(!data.ttsSettings) data.ttsSettings={voiceURI:null,rate:0.98}; // older saves predate this field
+export function freshData(){ return { saveVersion:SAVE_VERSION, fish:0, fishLog:[], read:{}, bookNotes:{}, planner:{}, notes:[], courses:[], calendar:[], noteMeta:{}, noteReach:{}, dailyTasks:[], taskStats:{done:0,streak:0,best:0,lastDone:''}, personalLibrary:[], pos:null, aiConnections:DEFAULT_CONNECTIONS.map(c=>({...c})), agentMemory:{}, chatNotes:{}, workshop:{docs:[],research:[]}, grantProjects:[], waypoints:[], activityLog:[], badges:{}, tutorial:{started:'',ready:{},graduated:null}, bookRequests:[], inventory:[] /* VESTIGIAL - the old book-only backpack. Read ONCE by carryMigrate() and emptied; data.carrying is the backpack now. Do not write to it. */, reviewQueue:[], ideas:[], paths:[], hall:{investigations:[],experiments:[],dissections:[],builds:[]}, temple:{folds:{}}, curriculum:{}, myShelves:[], myLessons:[], standing:{}, bookMarks:{}, courseWork:{}, courseArtifacts:{}, missions:{}, study:null, carrying:[], readingPos:{}, catalogEdits:{}, grove:{plantings:[],seeds:[]}, commons:{received:[],published:[],taken:{}}, messages:[], butlerLog:[], ttsSettings:{voiceURI:null,rate:0.98,engine:'system',kokoroVoice:null,kokoroReady:false}, settings:{carryForwardSparks:false}, seenWelcome:false }; }
+const loaded = Store.load();
+export const data = Object.assign(freshData(), loaded || {});
+/* THE MIGRATIONS (ROADMAP step 2, 2026-12-20). The ~40 lazy lines that lived
+   here are migration 2 in services/storage/migrations.js, moved verbatim. They
+   run ONCE per save, by number, and the version comes from the save AS LOADED
+   (a save too old to carry one would otherwise inherit the fresh number). */
+migrate(data, savedVersion(loaded));
 /* THE SECOND ENGINE, added 2026-08-16. Lazy-filled rather than migrated — the
    bookMarks pattern. ⚠ `kokoroReady` is deliberately NOT trusted from the save:
    it says what was on disk on whichever machine wrote it, and a save carried to
@@ -34,52 +34,6 @@ if(!data.ttsSettings) data.ttsSettings={voiceURI:null,rate:0.98}; // older saves
 if(data.ttsSettings.engine!=='kokoro') data.ttsSettings.engine='system';
 if(data.ttsSettings.kokoroVoice===undefined) data.ttsSettings.kokoroVoice=null;
 data.ttsSettings.kokoroReady=false;
-if(!data.settings) data.settings={carryForwardSparks:false}; // older saves predate this field
-if(!data.notes) data.notes=[]; // older saves predate My Notes at the Writing Desk
-if(!data.calendar) data.calendar=[]; // older saves predate Sebastian's calendar (BUTLER-SEBASTIAN-PLAN.md)
-if(!data.noteMeta) data.noteMeta={}; // folder/tag layer over the notes log (NOTES-AND-LOG-ROOM-PLAN.md step 2) — a side-map keyed by note, touches no note itself
-/* May a local model see this note? (data/note-reach.js, 2026-08-08.) A SEPARATE
-   store from noteMeta on purpose: noteMeta is on the DATA_MAP ignore list as
-   "small, boring, self-evident", and a per-note AI permission is the exact
-   opposite — it belongs in Your Data where a person can read it. Absent means
-   ASKABLE, so this stays empty until someone deliberately seals something. */
-if(!data.noteReach) data.noteReach={};
-/* Today's tasks, and the tally (data/daily-tasks.js, 2026-08-08). One list,
-   newest first; only the entry whose `taken` is today is live, which is
-   computed on read rather than by any timer. */
-if(!Array.isArray(data.dailyTasks)) data.dailyTasks=[];
-/* THE RESIDENTS' OWN MESSAGES, added 2026-08-16. Lazy-filled like the rest —
-   an older save simply has none yet, which is the correct starting state. */
-if(!Array.isArray(data.messages)) data.messages=[];
-/* SEBASTIAN'S LEDGER, added 2026-12-19: every write he made for you, each with
-   its own undo (plans/SEBASTIAN-AT-A-WORD.md §0½.1). An older save has none. */
-if(!Array.isArray(data.butlerLog)) data.butlerLog=[];
-if(!data.taskStats) data.taskStats={done:0,streak:0,best:0,lastDone:''};
-if(!data.personalLibrary) data.personalLibrary=[]; // older saves predate the personal shelf (BETA-BUILD-PLAN.md)
-if(!data.hall) data.hall={investigations:[],experiments:[]}; // older saves predate the Science & Research Hall (SCIENCE-RESEARCH-HALL-PLAN.md)
-if(!data.hall.experiments) data.hall.experiments=[]; // Phase 3 self-experiments came after Phases 0-2
-if(!data.hall.dissections) data.hall.dissections=[]; // kept paper analyses came later still
-if(!data.hall.builds) data.hall.builds=[]; // the Bench (2026-08-02) — see plans/UNIVERSAL-REMOTE-PROJECT.md
-if(!data.temple) data.temple={folds:{}}; // older saves predate the Eightfold reflection ladder (EIGHTFOLD-PATH-TEMPLE-PLAN.md)
-if(!data.curriculum) data.curriculum={}; // older saves predate the Learning Tree (COURSE-PROGRESSION-PLAN.md)
-if(!data.paths) data.paths=[]; // older saves predate Paths — ideas you pick up and walk (PHONE-APPS/daily-use)
-if(!data.grove) data.grove={plantings:[],seeds:[]}; // older saves predate the Inheritance Hall (BETA-BUILD-PLAN.md §8)
-if(!data.grove.seeds) data.grove.seeds=[]; // the pouch came with the seed-propagation half
-if(!data.standing) data.standing={}; // your own standing instructions per resident (ADMIN-AND-AUTHORING-PLAN #1)
-if(!data.myLessons) data.myLessons=[]; // lessons you wrote yourself, walked beside the built-in Learning Tree (#3)
-if(!data.catalogEdits) data.catalogEdits={}; // the steward's corrections to certified catalogue cards (data/store.js applies them)
-if(!data.myShelves) data.myShelves=[]; // your own named shelves — the fixed 11 traditions can't fit a real personal library
-if(!data.commons) data.commons={received:[],published:[],taken:{}}; // older saves predate the Commons Table (data/visibility.js)
-if(!data.commons.taken) data.commons.taken={};
-/* THE WALK — and THREE FIELDS, deliberately. `started` is the one press that
-   says you chose to be walked through; `ready` holds the two judgements about
-   your own course that no code can make; `graduated` is the local record.
-   WHICH STAGE YOU ARE ON IS NOT HERE and never will be — it is derived from
-   badges, tasks, lessons and the shelf on every render. Two progress systems
-   that must agree is rule 4's exact shape, and npm test fails on a fourth
-   field. See data/tutorial.js. */
-if(!data.tutorial) data.tutorial={ started:'', ready:{}, graduated:null };
-if(!data.tutorial.ready) data.tutorial.ready={};
 // The personal shelf rides along with the certified library everywhere docs
 // are read (shelves, the Index, Quill's grounding) — registered as a getter,
 // not a copy, so shelving/removing a book needs no re-registration.

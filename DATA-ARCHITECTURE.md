@@ -77,7 +77,7 @@ column counts places in `src/game/` outside `data/` that mention the field
 | `chatNotes` | autosaved chat notes (autosave protects authorship) | 5 |
 | `activityLog` | the short readable log, capped at 60 | 6 |
 | `carrying` | the backpack: what is in hand, and therefore what grounds a resident | 28 |
-| `inventory` | **vestigial.** Read once by `carryMigrate()`, then emptied. Never written. Delete in ROADMAP step 2 | 5 |
+| `inventory` | **vestigial.** Read once by `carryMigrate()`, then emptied. Never written. **Kept past step 2:** `carryMigrate()` needs the catalogue, so it is not a pure numbered migration (§5) | 5 |
 
 ### Learning
 | field | what it is | mentions |
@@ -125,7 +125,7 @@ column counts places in `src/game/` outside `data/` that mention the field
 ### Storage service (not a system)
 | field | what it is |
 |---|---|
-| `saveVersion` | **exists and nothing reads it.** Becomes the migration key (§5) |
+| `saveVersion` | **the migration key** (since 2026-12-20). Read from the save AS LOADED, stamped by `migrate()` (§5) |
 | `settings` | a bag of keys. **Each key gets an owner:** `carryForwardSparks` → Today, `localBookCap` → Library, `sebPermissions` → Residents (`{remind, note, todo, event, reschedule}`, all false until you say "always"; `cleanPermissions()` in `data/intents.js` makes anything else unstorable), and any new key names its owner in `OWNERS` |
 
 **Two stray reads to resolve in step 1:** `data.profile` (read by
@@ -200,20 +200,51 @@ this rule** (ARCHITECTURE §7).
 
 ## 5 · Migrations
 
-**Today:** about 30 lazy `if(!data.x) data.x = …` lines after `freshData()` in
-`entities.js`, plus a shallow `Object.assign` that has already dropped nested
-fields once (`workshop.research`). It works, but nothing says which save shape
-a line was written for, and `saveVersion` is never read.
+**Built 2026-12-20 (ROADMAP step 2).** `src/game/services/storage/migrations.js`
+holds `MIGRATIONS = [ {to, what, run(data)}, … ]`. Each runs once, for a save
+whose version is below its `to`, and the save is stamped afterwards. Migration
+2 is the 50 lazy lines that ran in `entities.js` on every boot, moved verbatim
+and in order. The load is now:
 
-**Target (ROADMAP step 2):**
-- `freshData()` is assembled from each system's own `fresh()` slice.
-- Migrations become a numbered list in the storage service, keyed by
-  `saveVersion`: `[ {to:2, run(d){…}}, … ]`. Each runs once and bumps the
-  version.
-- The existing lazy lines become migration 2, verbatim and in their current
-  order, tested against real old saves (the preflight suite already carries
-  some).
-- A deep default-fill per slice replaces the shallow merge.
+```js
+const loaded = Store.load();
+export const data = Object.assign(freshData(), loaded || {});
+migrate(data, savedVersion(loaded));        // the LOADED save's number
+/* then the fields never trusted from a save (kokoroReady), every boot */
+```
+
+**The rules:**
+- **Never edit a migration that has shipped.** A change is a new entry with
+  the next number; some save in the world was written by every version.
+- **The version comes from the save as loaded**, never from `data`: the merge
+  would give a save with no number the fresh one, and it would skip its own
+  migration. `test/systems/migrations.mjs` holds this with a save that has a
+  partial nested slice and no number (a save with no slice at all gets a whole
+  one from the merge, so it cannot catch it: the first version of the check
+  used one and passed with the bug in).
+- **A new visitor takes the same road** (no save means version 1), so there is
+  one path and no fallback.
+- **`freshData()` declares the whole shape, nested fields included.** The suite
+  measures every migrated save against that declaration, never against a
+  booted save, because a target built by running the migrations is built by
+  the thing under test. (`hall.dissections` was the one nested field only a
+  lazy line created; it is declared now.)
+- **A save from a newer Pavilion** is left alone and keeps its number.
+- Migrations are pure (no imports, no DOM, no `persist()`), so they are tested
+  in plain node, and they are the storage service's **migration zone**
+  (`MIGRATION_ZONES` in `owners.js`): exempt from the write ratchet, with
+  `npm test` failing on a zone drawn anywhere but a storage file or the load.
+
+**Not done, on purpose:**
+- `freshData()` assembled from each system's `fresh()` slice: a reshuffle with
+  nothing to gain until a system's panels move (step 3).
+- **`inventory` stays.** Its lift into `carrying` (`carryMigrate()`) looks books
+  up in the catalogue and runs after the title screen, so it is not a pure
+  numbered migration. It can become migration 3 if the label is allowed to
+  fall back to the slug, or go once no save older than 2026-08-07 is left.
+- A deep default-fill per slice in place of the shallow merge: not needed while
+  `freshData()` declares every nested field and a numbered migration fills the
+  older partial slices. Revisit if a slice grows a third level.
 
 ---
 

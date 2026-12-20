@@ -80,6 +80,11 @@ const after=await p.evaluate(()=>JSON.parse(localStorage.getItem('sandPavilionSa
 R.push(['the save is still valid JSON after all that', !!after && typeof after==='object']);
 R.push(['and nothing from the old save was dropped',
   after.notes?.length===1 && after.personalLibrary?.length===1 && after.name==='Zac' && after.steps===412]);
+/* ROADMAP step 2: the July save had no saveVersion at all. The built app must
+   migrate it by number (services/storage/migrations.js) and write the number. */
+R.push(['the oldest save was MIGRATED: stamped with the latest version', after.saveVersion>=2]);
+R.push(['and it came back in today\'s shape (a nested slice only a migration once filled)',
+  Array.isArray(after.hall?.dissections) && Array.isArray(after.grove?.seeds) && !!after.commons?.taken && !!after.tutorial?.ready]);
 R.push(['THE BETA BUNDLE MAKES NO CLOUD CALLS', ext.filter(u=>!/11434/.test(u)).length===0]);
 await p.screenshot({path:OUT+'oldsave.png'});
 for(const [n,ok] of R) console.log((ok?'  PASS  ':'  FAIL  ')+n);

@@ -39,6 +39,18 @@ export function saveFields(entitiesSrc) {
   return keys;
 }
 
+/* A real freshData() object, built from the same source text: the expression
+   is evaluated with DEFAULT_CONNECTIONS stubbed (it lives in ai/provider.js,
+   which reaches the DOM) and SAVE_VERSION read from the file. For the
+   migration suite, which must start from exactly what a new visitor gets,
+   never from a copy typed into a test. Returns null if either cannot be found. */
+export function freshSaveFrom(entitiesSrc, connections = []) {
+  const m = entitiesSrc.match(/export function freshData\(\)\{ return (\{[\s\S]*?\}); \}/);
+  const v = entitiesSrc.match(/const SAVE_VERSION=(\d+);/);
+  if (!m || !v) return null;
+  return new Function('DEFAULT_CONNECTIONS', 'SAVE_VERSION', 'return ' + m[1])(connections, Number(v[1]));
+}
+
 /* Every .js file under a directory, as paths relative to it ('ui/x.js'). */
 export function jsFilesUnder(dirUrl, prefix = '') {
   const out = [];

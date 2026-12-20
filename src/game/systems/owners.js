@@ -20,7 +20,9 @@
    ================================================================ */
 
 /* The nine systems (ARCHITECTURE.md §3), plus the storage service, which owns
-   the two fields that describe the save itself. */
+   the two fields that describe the save itself. A file under
+   src/game/services/<name>/ belongs to that service BY ITS PATH, exactly as a
+   file under systems/<name>/ does. */
 export const SYSTEMS = ['world', 'today', 'library', 'records', 'learning',
   'growth', 'residents', 'research', 'community'];
 export const SERVICES = ['storage'];
@@ -38,7 +40,7 @@ export const OWNERS = {
   // Records
   notes: 'records', noteMeta: 'records', noteReach: 'records', bookNotes: 'records',
   chatNotes: 'records', activityLog: 'records', carrying: 'records',
-  inventory: 'records',   // VESTIGIAL: read once by carryMigrate(), deleted in ROADMAP step 2
+  inventory: 'records',   // VESTIGIAL: read once by carryMigrate(); kept past step 2, see DATA-ARCHITECTURE.md §5
   // Learning
   courses: 'learning', curriculum: 'learning', myLessons: 'learning', courseWork: 'learning',
   courseArtifacts: 'learning', study: 'learning', tutorial: 'learning', temple: 'learning',
@@ -104,13 +106,25 @@ export const SYSTEM_FILES = {
 };
 
 /* The storage service performs MIGRATIONS, and a migration necessarily writes
-   every field. In entities.js that is the block from the `data` declaration
-   down to persist(): those lines are the storage service's, whatever field
-   they touch. Everything else in entities.js (logActivity, awardBadge, the
-   pond…) is held to the ratchet like any other file. ROADMAP step 2 moves the
-   migrations into the storage service proper, and this marker goes with them. */
-export const MIGRATION_ZONE = {
-  file: 'entities.js',
-  from: 'export const data = ',
-  to: 'export function persist(',
-};
+   every field, so the lines between each pair of markers below are the storage
+   service's whatever field they touch. Everything else, in the same files too,
+   is held to the ratchet like any other code.
+
+   Since ROADMAP step 2 (2026-12-20) the migrations live in the storage service
+   proper (services/storage/, owned by path), and there are two zones, both
+   narrow:
+     1. the MIGRATIONS array itself: numbered, each runs once per save;
+     2. the LOAD in entities.js: the one migrate() call, plus the fields that
+        are NEVER trusted from a save and so are reset on every boot (the
+        Kokoro voice says what was on ANOTHER machine's disk).
+   A zone may sit only in a storage file or in that load; npm test fails on a
+   zone anywhere else, because a zone is an exemption and an exemption anyone
+   can draw is no ratchet at all. */
+export const MIGRATION_ZONES = [
+  { file: 'services/storage/migrations.js',
+    from: 'export const MIGRATIONS = [',
+    to: 'export const LATEST' },
+  { file: 'entities.js',
+    from: 'const loaded = Store.load();',
+    to: 'export function persist(' },
+];

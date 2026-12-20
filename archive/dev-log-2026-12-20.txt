@@ -165,3 +165,64 @@ Written out as Part 2½, YOUR TRACK RECORD, rather than a rival plan:
 - slices S2a-S2d; ROADMAP step 4½; tomorrow after migrations, ahead of the
   overlays work.
 Nothing built tonight: designed, so tomorrow starts on the right foot.
+
+----------------------------------------------------------------------
+Late: slice A of the handoff -- real migrations (ROADMAP step 2)
+----------------------------------------------------------------------
+feedback/ first: only its README. No friction exported yet, so nothing
+outranked the plan.
+
+The 50 lazy `if(!data.<field>)` lines left entities.js VERBATIM (a Python
+mover, byte for byte, column 0 kept so --color-moved shows a move) into
+src/game/services/storage/migrations.js as migration 2. Storage is a SERVICE,
+so it lives in services/, not systems/ as the handoff said; the architecture
+check now owns services/<name>/ files by path too.
+
+Three things that were not obvious:
+
+1. THE VERSION MUST COME FROM THE SAVE AS LOADED. data = Object.assign(
+   freshData(), loaded): a save too old to carry saveVersion inherits the
+   fresh number from the merge and would skip the migration written for it.
+   migrate(data, savedVersion(loaded)).
+
+2. THE KOKORO LINES ARE NOT A MIGRATION. kokoroReady is reset on EVERY boot
+   (it says what was on another machine's disk). Moved into a run-once
+   migration, it would be trusted from the save from the second start on.
+   They stayed in the load, which is now the second, narrow MIGRATION ZONE;
+   a zone drawn anywhere but a storage file or the load fails npm test (a
+   zone is an exemption, and an exemption anyone can draw is no ratchet).
+
+3. EVIDENCE OF NO CHANGE: the old boot (lines from git 31fa6b8) and the new
+   boot run on the same five save shapes, including a malformed one, give
+   byte-identical saves apart from saveVersion 1 -> 2.
+
+THE STEWARD'S OWN SAVE, AS A SHAPE. The desktop app's Local Storage holds one
+real save (dev Electron, localhost:5173, last written 6 Sep, 11 MB). Read from
+a COPY via a throwaway Electron pointed at a temp userData and a blank page
+on the same origin: keys and types only, no content. Every declared field but
+butlerLog, nothing undeclared. It is a fixture in the suite as a field list.
+(The packaged app loads file:// and has written no save on this machine yet.)
+
+BROKEN ON PURPOSE, and the suite was wrong twice:
+- dropping the hall.dissections line PASSED the shape check. The target shape
+  was a booted save -- built by the migration under test, so it lost the
+  field too. Target is now freshData() as DECLARED, and freshData() declares
+  hall.dissections (the one nested field only a lazy line created).
+- the "version from the merged object" trap PASSED with the bug in: a save
+  with NO hall gets a whole one from the merge. The trap only bites a save
+  with a PARTIAL slice and no number; the check uses one now.
+- 9/9 in test/sabotage/migrations.mjs fail for the right reason. In the
+  built app: a build without the migrate() call fails preflight.
+- test/sabotage/architecture.mjs: 25/25. It found a case that had been red
+  for the WRONG reason since the notes ratchet fell (hard-coded "12; allows
+  11", now 9). Nobody re-ran the sabotage after the fall. The numbers are
+  matched by pattern now.
+
+Not done, on purpose (DATA-ARCHITECTURE section 5): freshData() from per-system
+slices; deleting `inventory` (carryMigrate needs the catalogue, so it is not
+a pure numbered migration).
+
+Green: npm test (migrations 147 checks; ratchet 145, unchanged); live
+preflight, every-room, dogfood-walk, today-commands, butler-bar,
+sebastian-calendar, study-chain, tutorial-stages, note-authorship, backend;
+Electron note-search, records, resident-reach, tutorial-stage1.

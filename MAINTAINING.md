@@ -417,6 +417,12 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > master. The steward's decisions are recorded in it as binding; do not re-ask.
 > Tick its slices in ROADMAP as they land.
 >
+> **✅ Slice A, real migrations, landed 2026-12-20** (ROADMAP step 2):
+> `src/game/services/storage/migrations.js`, the version read from the save as
+> loaded, `test/systems/migrations.mjs` in `npm test` (five saves including the
+> steward's own field list), nine breakages in `test/sabotage/migrations.mjs`.
+> **Next: C1**, Sebastian's clock out of the game loop and Windows notifications.
+>
 > ## 🧭 THE ORDER OF WORK NOW LIVES IN [`ROADMAP.md`](ROADMAP.md) — 2026-12-19
 >
 > After a pause (last code 2026-09-30), the steward asked for the codebase to be
