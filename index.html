@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>The Sand Pavilion — Overworld</title>
+<!-- The tab icon is the app icon itself, build/icon.ico (drawn by
+     scripts/make-icon.mjs): ONE source, and Vite hashes it into dist/assets,
+     so the web build and the packaged app both carry it. Without this the
+     browser asks for /favicon.ico on every load and gets a 404. -->
+<link rel="icon" href="./build/icon.ico">
 </head>
 <body>
 <canvas id="game"></canvas>

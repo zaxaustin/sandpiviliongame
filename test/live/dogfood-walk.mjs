@@ -39,6 +39,12 @@ async function boot(width, height) {
   const p = await b.newPage();
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
+  /* Every request that came back missing. favicon.ico 404'd on every load
+     until 2026-12-21 — harmless, and a red line in the console of anyone who
+     opens it, which is where a real error then hides. */
+  const missing = [];
+  p.on('response', r => { if (r.status() >= 400) missing.push(r.status() + ' ' + r.url()); });
+  p.on('requestfailed', r => missing.push('failed ' + r.url()));
   await p.evaluateOnNewDocument(() => {
     const Real = Date, OFF = new Real(2026, 11, 21, 8, 30, 0).getTime() - Real.now();
     class Pinned extends Real {
@@ -49,7 +55,7 @@ async function boot(width, height) {
   });
   await p.evaluateOnNewDocument((s) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('sandPavilionSave.v2', s); sessionStorage.setItem('seeded', '1'); } }, JSON.stringify(SAVE));
   await p.goto('http://localhost:4173', { waitUntil: 'networkidle2' });
-  return { b, p, errs };
+  return { b, p, errs, missing };
 }
 const visible = (p, sel) => p.evaluate((s) => {
   const e = document.querySelector(s); if (!e) return false;
@@ -59,7 +65,7 @@ const visible = (p, sel) => p.evaluate((s) => {
 }, sel);
 const ovOpen = (p, id) => p.evaluate((i) => { const e = document.getElementById(i); return !!e && getComputedStyle(e).display !== 'none'; }, id);
 
-const { b, p, errs } = await boot(1280, 800);
+const { b, p, errs, missing } = await boot(1280, 800);
 const shot = async (n) => { if (SHOTS) await p.screenshot({ path: SHOTS + '/walk-' + n + '.png' }); };
 const save = () => p.evaluate(() => JSON.parse(localStorage.getItem('sandPavilionSave.v2')));
 const out = () => p.evaluate(() => document.getElementById('butlerOut').innerText);
@@ -70,6 +76,11 @@ const clickText = (sel, re) => p.evaluate((s, src) => {
 }, sel, re.source);
 
 console.log('\n1 · arriving\n');
+ok('the page asked for nothing that is not there (favicon.ico included)', missing.length === 0, missing.slice(0, 3).join(' | '));
+ok('and the tab has the Pavilion\'s own icon', await p.evaluate(async () => {
+  const l = document.querySelector('link[rel="icon"]'); if (!l) return false;
+  const r = await fetch(l.href); return r.ok && (await r.arrayBuffer()).byteLength > 0;
+}));
 await shot('0-title');
 await p.click('#startBtn');
 await wait(900);
