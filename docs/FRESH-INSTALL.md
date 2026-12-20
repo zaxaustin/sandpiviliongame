@@ -1,6 +1,6 @@
 # Installing the Sand Pavilion, from nothing
 
-**Written 2026-08-13 for `0.1.0-beta.7.2`; names and hash updated for `0.1.0-beta.8` on 2026-12-20.** Every path in it was measured on a
+**Written 2026-08-13 for `0.1.0-beta.7.2`; names and hash updated for `0.1.0-beta.8` on 2026-12-20 and for `0.1.0-beta.8.1` on 2026-12-21.** Every path in it was measured on a
 real packaged build rather than reasoned from Electron's defaults — see the
 note at the end of *Where your things live*, because the answer is not the one
 you would guess.
@@ -16,18 +16,18 @@ Two audiences, and they need different things:
 
 ## 1 · Windows
 
-**Download** `Sand Pavilion Setup 0.1.0-beta.8.exe` (117 MB).
+**Download** `Sand Pavilion Setup 0.1.0-beta.8.1.exe` (117 MB).
 
 **Optional, if you're the checking sort.** In PowerShell:
 
 ```powershell
-Get-FileHash "Sand Pavilion Setup 0.1.0-beta.8.exe" -Algorithm SHA256
+Get-FileHash "Sand Pavilion Setup 0.1.0-beta.8.1.exe" -Algorithm SHA256
 ```
 
 It must print:
 
 ```
-D8C51ED884C51127D18179E86F253BF1E3B193D700D5CB79CB2D3EF0D36F0AEA
+5405239AEB987B75B4A2B12362106D3840A48AA6CC5A40DFEEBF7350A01D3574
 ```
 
 **Run it.** Windows will show a blue box:

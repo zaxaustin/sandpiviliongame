@@ -1,4 +1,4 @@
-**Sand Pavilion 0.1.0-beta.8** — a small world for reading, thinking, and the
+**Sand Pavilion 0.1.0-beta.8.1** — a small world for reading, thinking, and the
 quiet work of a day, kept entirely on your own machine.
 
 This is a **beta**. Expect rough edges, and please tell me about them.
@@ -7,11 +7,11 @@ This is a **beta**. Expect rough edges, and please tell me about them.
 
 ### Installing
 
-**Windows:** download `Sand Pavilion Setup 0.1.0-beta.8.exe` below and run it.
+**Windows:** download `Sand Pavilion Setup 0.1.0-beta.8.1.exe` below and run it.
 It installs for you only — no administrator password — and appears in the Start
 menu.
 
-**macOS:** (the Mac build is still beta.7.2: beta.8 was cut for Windows first) `Sand Pavilion 0.1.0-beta.7.2 arm64.dmg` (Apple Silicon — M1 and
+**macOS:** (the Mac build is still beta.7.2: beta.8 and beta.8.1 were cut for Windows first) `Sand Pavilion 0.1.0-beta.7.2 arm64.dmg` (Apple Silicon — M1 and
 later) or `… x64.dmg` (Intel Macs). It is **not notarised**, so macOS will
 likely say *"Sand Pavilion is damaged and can't be opened"* — that is what it
 says about every unsigned app, and it is not true. **Right-click the app →
@@ -32,8 +32,8 @@ then **Run anyway**. That's because I haven't bought a code-signing certificate
 because anything is wrong. If you'd like to check the download:
 
 ```powershell
-Get-FileHash "Sand Pavilion Setup 0.1.0-beta.8.exe" -Algorithm SHA256
-# D8C51ED884C51127D18179E86F253BF1E3B193D700D5CB79CB2D3EF0D36F0AEA
+Get-FileHash "Sand Pavilion Setup 0.1.0-beta.8.1.exe" -Algorithm SHA256
+# 5405239AEB987B75B4A2B12362106D3840A48AA6CC5A40DFEEBF7350A01D3574
 ```
 
 Nothing else is needed. No Node, no Docker, no account, no key.
@@ -64,6 +64,40 @@ the app makes **zero** network requests on startup. Sharing, when you want it,
 happens by writing a file and handing it over.
 
 ---
+
+### beta.8.1 — dependable
+
+Cut 2026-12-21 as the steward's daily build, after one rule: *make it
+dependable before making it bigger.* Everything below works with **no AI
+connected at all**.
+
+- **Sebastian can reach you while the Pavilion is minimized**, for the bells
+  *you* set: a Windows notification. **Off until you turn it on** (What
+  Sebastian has done → 🔔), and one press quiets it for the rest of the day.
+  A bell that rings never moves you anywhere.
+- **🎯 Keep me on it.** Mark a block with a start and an end and Sebastian
+  checks in at the start, halfway and the end, and asks how it went: *kept
+  it, partly, or not today*. Your answer is kept as a fact about the day,
+  never as a grade, and every answer can be undone.
+- **📜 Your track record** (menu → *Your day*): what you have made,
+  understood and read, subject by subject, and your direction in one
+  sentence of your own. A mirror, not a judge: no score, no percentage, and
+  every line opens the thing it is about. **📋 Take it into today** puts the
+  next honest step on Today's Tasks with one press.
+- **"how's my week"** in Sebastian's bar (the ` key) answers from your own
+  calendar and your own answers: what you kept, what you rested, where the
+  time went. No model involved.
+- **The calendar says facts.** The line at the top used to grade the day
+  ("something may have to give", "well done"); it now says one plain thing,
+  and when a 🎯 block is waiting for your answer it offers **Answer it**.
+  **Remove** now has an **↶ Undo**.
+- **Badges stop covering things.** A new badge is a small strip at the
+  bottom-left for a couple of seconds, and it waits while you are typing.
+- **Your save is safer.** If the save on disk ever can't be read, it is kept
+  under its own name and you are told; it is never written over.
+- **Fixed: the Study Table's "Draft a lesson from these notes"** never
+  reached your AI since August. It said *"the connection flickered"* and drew
+  the shape without it. It was our bug, not your connection.
 
 ### beta.8 — Sebastian, at a word
 

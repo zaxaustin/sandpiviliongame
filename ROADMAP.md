@@ -372,7 +372,9 @@ order, each its own branch (today's record: `archive/dev-log-2026-12-21.txt`):
 5. ✅ **The Today extraction, under the ownership rule** (P1, the calendar).
    *Done 2026-12-21: `Today.removeEvent` / `Today.setRemind` first, then the
    panel moved verbatim to `systems/today/ui/calendar.js`; ratchet 144.*
-6. **A fresh beta installer** (0.1.0-beta.8.1), used as the daily environment.
+6. ✅ **A fresh beta installer** (0.1.0-beta.8.1), used as the daily environment.
+   *Cut 2026-12-21 at `0674ed8`, 118 MB, SHA-256 `5405239A…3574`; both
+   artifact suites SHIPPABLE; not tagged, not published.*
 
 **Then, still Stage 1: the six dependability bugs two scouts found** by mouse
 and in the code, 2026-12-21 ([plans/STREAMLINE-FINDINGS-2026-12-21.md](plans/STREAMLINE-FINDINGS-2026-12-21.md)):

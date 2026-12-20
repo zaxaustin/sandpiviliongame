@@ -28,8 +28,8 @@ this build.
 ## The file
 
 ```
-release/Sand Pavilion Setup 0.1.0-beta.8.exe        117 MB
-SHA256  D8C51ED884C51127D18179E86F253BF1E3B193D700D5CB79CB2D3EF0D36F0AEA
+release/Sand Pavilion Setup 0.1.0-beta.8.1.exe      118 MB
+SHA256  5405239AEB987B75B4A2B12362106D3840A48AA6CC5A40DFEEBF7350A01D3574
 ```
 
 One file. It's a one-click NSIS installer: no options, installs per-user
@@ -113,7 +113,7 @@ Include the SHA-256 above if they're the kind of person who'd check it.
 They can verify with:
 
 ```powershell
-Get-FileHash "Sand Pavilion Setup 0.1.0-beta.8.exe" -Algorithm SHA256
+Get-FileHash "Sand Pavilion Setup 0.1.0-beta.8.1.exe" -Algorithm SHA256
 ```
 
 ---
@@ -143,9 +143,9 @@ Once that's decided:
 
 ```bash
 gh auth login                      # you are not logged in yet
-gh release create v0.1.0-beta.8 \
-  "release/Sand Pavilion Setup 0.1.0-beta.8.exe" \
-  --title "Sand Pavilion 0.1.0-beta.8" \
+gh release create v0.1.0-beta.8.1 \
+  "release/Sand Pavilion Setup 0.1.0-beta.8.1.exe" \
+  --title "Sand Pavilion 0.1.0-beta.8.1" \
   --notes-file plans/BETA-RELEASE-NOTES.md \
   --prerelease
 ```
@@ -237,7 +237,7 @@ pushed a tag to fire it.
    runner and a real Mac.
 2. The Mac job produces **two** files, because `package.json`'s `mac.target`
    asks for both arches:
-   `Sand Pavilion 0.1.0-beta.7.2 arm64.dmg` (M1 and later) (the Mac build is still beta.7.2: beta.8 was cut for Windows first) and
+   `Sand Pavilion 0.1.0-beta.7.2 arm64.dmg` (M1 and later) (the Mac build is still beta.7.2: beta.8 and beta.8.1 were cut for Windows first) and
    `Sand Pavilion 0.1.0-beta.7.2 x64.dmg` (Intel). **Ask which Mac your friend
    has**, or send both — an arm64 build will not open on an Intel Mac.
 3. Download them from the **Actions tab → the run → Artifacts**, then attach
@@ -256,7 +256,7 @@ pushed a tag to fire it.
 for public repos. Nobody has to own one.
 
 ```bash
-git tag v0.1.0-beta.8 && git push --tags
+git tag v0.1.0-beta.8.1 && git push --tags
 ```
 
 Then the Actions tab, wait a few minutes, download both artifacts, and attach
@@ -329,7 +329,7 @@ exactly as intended. That is the bar the beta is actually held to.
 **Yes, and it is now the only remaining question that a person answers.**
 Verified on this build: the packaged app boots, starts and works; the real
 `.exe` opens its own database with its schema applied inside the pack and names
-itself `0.1.0-beta.8`; old saves survive; every panel opens with no AI, no
+itself `0.1.0-beta.8.1`; old saves survive; every panel opens with no AI, no
 Docker and no cloud; not one external network request; no keys in the bundle;
 `npm test` plus 33 browser and 9 Electron suites green, and the one that drives
 the artifact itself.

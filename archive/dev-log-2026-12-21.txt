@@ -239,3 +239,26 @@ calm-words, today-commands, sebastian-watch, track-record, butler-bar,
 dogfood-walk, preflight, every-room, note-authorship, study-table,
 save-safety, module-checklist, resident-reach (Electron).
 
+==== 6 · 0.1.0-beta.8.1, CUT ====
+
+Version committed first (0674ed8), so the stamp is clean ("dirty": false).
+npm run build:beta (verified local-only, no keys), then electron-builder
+--win to $TEMP/sp-build81 and copied back to release/ (CLAUDE.md: never
+plain electron:build).
+
+  release/Sand Pavilion Setup 0.1.0-beta.8.1.exe   123,517,417 bytes (118 MB)
+  SHA256 5405239AEB987B75B4A2B12362106D3840A48AA6CC5A40DFEEBF7350A01D3574
+
+packaged-exe.mjs on release/win-unpacked (SP_UNPACKED names the .exe, not
+the folder; a folder gives ENOENT): SHIPPABLE. app.asar over file://, names
+itself 0.1.0-beta.8.1, database up (Docker on this machine), Enter works,
+the four voices packed, kokoro resolves. packaged-boot.cjs: SHIPPABLE.
+records.cjs (the embedded PGlite home): green. verify:release: hash
+verified. SHIPPING, BETA-RELEASE-NOTES (a beta.8.1 section in plain words,
+including the DRAFT_SYS fix said as our bug, not their connection) and
+FRESH-INSTALL updated. NOT tagged, NOT published.
+
+What to try first, for the steward: turn on 🔔 in What Sebastian has done;
+mark one block 🎯; ask "how's my week" at the end of the day; press 📤
+Export friction in Your Notes and drop the file in feedback/.
+
