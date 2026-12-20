@@ -164,3 +164,29 @@ Green: sebastian-calendar, today-commands, sebastian-watch, dogfood-walk,
 every-room. Pictures read: _calm-1-toast, _calm-2-line. Golden master
 re-recorded for the intended change: openCalendar (and its day view).
 
+==== 5a · THE CALENDAR'S WRITES GO THROUGH TODAY (before it moves) ====
+
+The ownership rule: a panel leaves overlays.js only after its system owns its
+writes. The calendar had two left. Remove FILTERED THE SAVE ITSELF, WITH NO
+WAY BACK (one slip of the mouse and the dentist was gone), and the bell switch
+flipped the entry in place. Neither told the desktop clock, so a bell taken
+off could still ring for up to 30 s while the window was minimized.
+
+  Today.removeEvent(id)   its undo puts the entry back exactly AND at its old
+                          place in the list (index; past the end -> the end)
+  Today.setRemind(id,on)  refuses a bell with no time; off forgets 'rang';
+                          in RESTORES, so undo puts both back
+
+The day view shows the last Remove at the top of its day: "Removed “X”.
+↶ Undo", until another Remove or the calendar is opened afresh. Both presses
+now push the schedule to the desktop clock at once. Ratchet 145 -> 144
+(data.calendar: 0 outside writes).
+
+Tests: test/systems/commands.mjs +10 (93). Broken on purpose, each caught by
+name: setRemind left out of RESTORES; a removal undone onto the end; the bell
+turned off keeping 'rang'. test/live/sebastian-calendar.mjs §8, the census's
+"nothing ever clicked these": 🔔 on and off by mouse, Remove by mouse, the
+Undo line, Undo exact and in order. Broken on purpose: the Undo line hidden ->
+"and says so, with an Undo" FAILs (and the run stops loudly on the missing
+button). Picture read: cal-6-removed. panel-snapshots identical (78 doors).
+

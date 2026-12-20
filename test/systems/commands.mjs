@@ -256,5 +256,36 @@ const json = (x) => JSON.stringify(x);
   ok(s.data.calendar[0].where === 'planner', 'a moved block keeps its room (the time changed, not the work)');
 }
 
+/* ---- Remove and 🔔, from the calendar's day view (P1, 2026-12-21) ---- */
+{
+  const s = freshStore();
+  const a = Today.addEvent({ date: '2026-12-21', start: '09:00', title: 'First' });
+  const b = Today.addEvent({ date: '2026-12-21', start: '10:00', end: '10:30', title: 'Dentist', remind: true });
+  const c = Today.addEvent({ date: '2026-12-22', title: 'Third' });
+  Today.markReminded(b.id, 123);
+  const before = json(s.data);
+  const r = Today.removeEvent(b.id);
+  ok(r.ok && s.data.calendar.length === 2 && !s.data.calendar.some(e => e.id === b.id) && r.revert, 'removeEvent takes exactly that entry off, and returns its undo');
+  ok(!Today.removeEvent(999).ok && Today.removeEvent(999).why === 'no-such-entry', 'removing what is not there is refused, said');
+  ok(Today.revert(r.revert).ok && json(s.data) === before, 'undo puts it back EXACTLY, in its old place, bell and "rang" and all');
+  ok(Today.revert(r.revert).already && s.data.calendar.length === 3, 'undoing twice does not make two of it');
+  const last = Today.removeEvent(c.id);
+  Today.removeEvent(a.id);
+  ok(Today.revert(last.revert).ok && s.data.calendar[s.data.calendar.length - 1].id === c.id, 'an old index past the end of a shorter list goes on the end, not into a hole');
+
+  const s2 = freshStore();
+  const t = Today.addEvent({ date: '2026-12-21', start: '09:00', title: 'Call' });
+  const u = Today.addEvent({ date: '2026-12-21', title: 'Untimed' });
+  const on = Today.setRemind(t.id, true);
+  ok(on.ok && s2.data.calendar[0].remind === true && on.revert, 'setRemind rings the bell on a timed entry, with its undo');
+  ok(Today.setRemind(t.id, true).already, 'the bell on twice is a no-op, said');
+  ok(!Today.setRemind(u.id, true).ok && Today.setRemind(u.id, true).why === 'reminder-needs-time' && !s2.data.calendar[1].remind, 'an entry with no time cannot carry a bell: refused, nothing written');
+  Today.markReminded(t.id, 456);
+  const off = Today.setRemind(t.id, false);
+  ok(off.ok && s2.data.calendar[0].remind === false && !('reminded' in s2.data.calendar[0]), 'turning it off forgets that it rang, so belling it again can ring');
+  ok(Today.revert(off.revert).ok && s2.data.calendar[0].remind === true && s2.data.calendar[0].reminded === 456, 'undo puts the bell AND "rang" back as they were (setRemind is in RESTORES)');
+  void s; void u;
+}
+
 if (failures) { console.error(`✗ commands: ${failures} of ${checks} failed`); process.exit(1); }
 console.log(`✓ commands: ${checks} checks — every write returns its undo, undo is exact, a hand edit is a conflict`);

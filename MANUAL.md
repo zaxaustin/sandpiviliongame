@@ -1075,7 +1075,9 @@ of the day, not three.
   timed and the longest free stretch. It never grades the day: no "well
   done", no "something may have to give". Passed dates and unplanted sparks
   have their own places, Upcoming and Still Open. Add events with times; they fold
-  into the same Upcoming spine as everything else.
+  into the same Upcoming spine as everything else. **Remove** takes one off
+  the day, and an **↶ Undo** waits at the top of that day (until you remove
+  another, or close the calendar) to put it back exactly where it was.
 - **Reminders — the butler taps your shoulder.** Tick 🔔 on any timed
   event (schedules Sebastian drafts for you come with the bell already on)
   and, at that hour, a small card appears by the pocket phone — a two-note

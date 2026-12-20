@@ -1272,7 +1272,7 @@ export function openCalendar(){
      manage the day and landing on a grid of 31 squares, one click away from
      ▶ now, the free stretches and 🎩 Tell Sebastian. The month is one press
      back: the "‹ <Month>" button at the top of the day. */
-  state.calView={ mode:'day', ym:calYm(todayKey()), day:todayKey() };
+  state.calView={ mode:'day', ym:calYm(todayKey()), day:todayKey() }; calRemoved=null;
   state.ui='calendar'; hideAllOv(); renderCalendar(); showOv('calendarOv');
 }
 function renderCalendar(){
@@ -1357,6 +1357,7 @@ function renderCalendarDay(){
       <button class="btn ghost" onclick="calBackToMonth()">‹ ${esc(monthLabel(calYm(dk)))}</button>
       <b style="color:#e0a43c;font-size:14px;text-align:right">${esc(dayLabel(dk))}${dk===today?' · today':''}</b>
     </div>
+    ${calRemoved&&calRemoved.date===dk?`<div class="meta" id="calRemoved" style="margin:0 0 8px">Removed “${esc(calRemoved.title)}”. <button class="btn ghost" id="calUndoRemove" style="font-size:11.5px;padding:3px 9px" onclick="calUndoRemove()">↶ Undo</button></div>`:''}
     ${list}
     ${freeLine}
     ${todos}
@@ -1401,15 +1402,27 @@ export function addCalendarEvent(dk){
   logActivity('Added to the calendar: "'+title+'" on '+dk+(watchBox&&watchBox.checked?', and asked Sebastian to keep you on it':'')+'.'); blip(700,.06);
   renderCalendar(); refreshNowStrip(true); pushWatchSchedule(true);
 }
+/* Remove and 🔔 go through Today's commands (P1, 2026-12-21: a panel leaves
+   this file only after its system owns its writes). Remove used to filter
+   the save with no way back; now the LAST removal waits at the top of its day
+   with an Undo, until you remove something else or close the calendar. Both
+   now hand the desktop clock the new list at once, so a bell you took off
+   cannot ring while the window is minimized. */
+let calRemoved = null;   // { r, title, date }: the last Remove, and its undo
 export function removeCalendarEvent(id){
-  data.calendar=data.calendar.filter(e=>e.id!==id);
-  persist(); renderCalendar(); refreshNowStrip(true);
+  const r=Today.removeEvent(id); if(!r.ok) return;
+  calRemoved={ r:r.revert, title:r.entry.title, date:r.entry.date };
+  renderCalendar(); refreshNowStrip(true); pushWatchSchedule(true);
+}
+export function calUndoRemove(){
+  if(!calRemoved) return;
+  Today.revert(calRemoved.r); calRemoved=null;
+  renderCalendar(); refreshNowStrip(true); pushWatchSchedule(true);
 }
 export function toggleEventReminder(id){
-  const e=data.calendar.find(x=>x.id===id); if(!e||!e.start) return;
-  e.remind=!e.remind;
-  if(!e.remind) delete e.reminded; // un-belling and re-belling later means it can fire again
-  persist(); renderCalendar();
+  const e=(data.calendar||[]).find(x=>x.id===id); if(!e||!e.start) return;
+  Today.setRemind(id, !e.remind); // un-belling forgets that it rang, so re-belling later can fire again
+  renderCalendar(); pushWatchSchedule(true);
 }
 /* Sebastian's reminder service (the sweep and the ping card) moved to
    ui/watch.js on 2026-12-20, with the desktop clock that now rings a bell
@@ -14691,7 +14704,7 @@ Object.assign(window, {
   closeDialog, sendCurrentChatMessage, askSebastianWhereIAm, toggleChatSpeak, skipChatTyping, toggleRevealPause, minimizeChat, restoreChat,
   openBadges, openRecordsHall, recordOpen, openIndex, setIndexCategory, setIndexSearch, clearIndexSearch, openIndexItem,
   openCatalog, catalogOpen,
-  openCalendar, calShiftMonth, calSelectDay, calBackToMonth, addCalendarEvent, removeCalendarEvent,
+  openCalendar, calShiftMonth, calSelectDay, calBackToMonth, addCalendarEvent, removeCalendarEvent, calUndoRemove,
   openNotesLog, openNotesWhileListening, returnToBook, setNotesLogSource, setNotesLogFolder, setNotesLogSearch, toggleNotesLogItem,
   openNotesForBook, setNotesLogBook,
   openBookAtNote, bookNoteToToday, bookNoteToLesson, bookNoteToDissection,

@@ -122,6 +122,38 @@ export function markReminded(id, at = Date.now()) {
     revert: { system: 'today', op: 'markReminded', field: 'calendar', id, before, after: snap(e) } };
 }
 
+/* ---- taking an entry off the calendar (P1, 2026-12-21) -----------------------
+   The day view's Remove used to filter the save itself, with no way back: one
+   slip of the mouse and the dentist was gone. Now its undo puts the entry back
+   exactly as it was AND WHERE IT WAS in the list (`index`), so nothing that
+   reads the calendar in its stored order sees a difference after the undo. */
+export function removeEvent(id) {
+  const { data } = need();
+  const list = data.calendar || [];
+  const i = list.findIndex(x => x && x.id === id);
+  if (i < 0) return { ok: false, why: 'no-such-entry' };
+  const [e] = list.splice(i, 1);
+  save();
+  return { ok: true, id, entry: e,
+    revert: { system: 'today', op: 'removeEvent', field: 'calendar', id, index: i, before: snap(e) } };
+}
+
+/* 🔔 the bell on a timed entry, from the day view's switch. Turning it OFF
+   forgets that it rang (`reminded`), so belling it again later can ring. */
+export function setRemind(id, on) {
+  const { data } = need();
+  const e = (data.calendar || []).find(x => x && x.id === id);
+  if (!e) return { ok: false, why: 'no-such-entry' };
+  if (on && !e.start) return { ok: false, why: 'reminder-needs-time' };
+  if (!!e.remind === !!on) return { ok: true, id, already: true, entry: e };
+  const before = snap(e);
+  e.remind = !!on;
+  if (!on) delete e.reminded;
+  save();
+  return { ok: true, id, entry: e,
+    revert: { system: 'today', op: 'setRemind', field: 'calendar', id, before, after: snap(e) } };
+}
+
 /* ---- 🎯 keep me on it (slice C2) --------------------------------------------
    THE AGREEMENT is a mark on a block you made: `watch:true`. Only a block with
    a start and an end can carry it (data/watch.js canWatch): being kept on
@@ -195,10 +227,19 @@ export function recordCheckIn(id, { point, answer, at = Date.now() } = {}) {
 /* ---- undo ------------------------------------------------------------------ */
 /* The ops whose undo puts the entry BACK as it was (they changed one, not
    added one). One set, so a new command cannot be half-registered. */
-const RESTORES = new Set(['moveEvent', 'markReminded', 'setWatch', 'markRung', 'recordCheckIn', 'setWhere']);
+const RESTORES = new Set(['moveEvent', 'markReminded', 'setWatch', 'markRung', 'recordCheckIn', 'setWhere', 'setRemind']);
 export function revert(r, { force = false } = {}) {   // force: the person saw both versions and chose to remove it anyway
   const { data } = need();
   if (!r || r.system !== 'today') return { ok: false, why: 'not-today' };
+  /* a REMOVAL is undone by putting the entry back, at its old place. If an
+     entry with that id is already there (undone twice), nothing changes. */
+  if (r.op === 'removeEvent') {
+    if (!data.calendar) data.calendar = [];
+    if (data.calendar.some(x => x && x.id === r.id)) return { ok: true, already: true };
+    data.calendar.splice(Math.min(Number.isInteger(r.index) ? r.index : data.calendar.length, data.calendar.length), 0, JSON.parse(r.before));
+    save();
+    return { ok: true };
+  }
   let list;
   if (r.field === 'calendar') list = data.calendar || [];
   else if (r.field === 'planner') list = (data.planner[r.date] && data.planner[r.date].sparks) || [];

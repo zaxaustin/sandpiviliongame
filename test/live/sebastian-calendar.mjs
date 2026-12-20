@@ -156,6 +156,33 @@ await wait(250);
 ok('clicking the strip opens today in the calendar', await p.evaluate(() => getComputedStyle(document.getElementById('calendarOv')).display !== 'none'
   && /Saturday, December 19, 2026 · today/.test(document.getElementById('calendarPanel').innerText)));
 
+console.log('\n8 · 🔔 and Remove, by mouse, and Remove has an Undo (P1)\n');
+/* The census (2026-12-21) found nothing had ever clicked these two. They now
+   go through Today.setRemind / Today.removeEvent, and Remove is undoable. */
+/* the button in an entry's card whose words match: a real element, clicked by mouse */
+const btnIn = async (id, re) => (await p.evaluateHandle((id, src) =>
+  [...document.querySelectorAll(`[data-cal="${id}"] button`)].find(x => new RegExp(src).test(x.textContent.trim())) || null, id, re.source)).asElement();
+let h = await btnIn(13, /Ring me at the start/);
+ok('"Call with Sam" offers the bell', !!h);
+await h.click(); await wait(200);
+ok('🔔 by mouse rings the bell on it', (await ev('Call with Sam')).remind === true);
+h = await btnIn(13, /Turn the bell off/);
+await h.click(); await wait(200);
+ok('and the same switch takes it off', (await ev('Call with Sam')).remind === false);
+const order = async () => (await save()).calendar.map(x => x.id).join(',');
+const was = await order();
+const wasEntry = JSON.stringify(await ev('Dentist'));
+h = await btnIn(12, /^Remove$/);
+await h.click(); await wait(200);
+ok('Remove by mouse takes the dentist off the day', !(await ev('Dentist')) && !(await p.evaluate(() => document.getElementById('calendarPanel').innerText.includes('Dentist\n'))));
+const undoLine = await p.evaluate(() => { const el = document.getElementById('calRemoved'); return el ? el.innerText : ''; });
+ok('and says so, with an Undo, at the top of the day', /Removed “Dentist”/.test(undoLine) && /Undo/.test(undoLine), undoLine);
+await shot('6-removed');
+await p.click('#calUndoRemove'); await wait(200);
+ok('Undo puts it back exactly, in its old place', JSON.stringify(await ev('Dentist')) === wasEntry && (await order()) === was, await order());
+ok('and the Undo line is gone', !(await p.evaluate(() => !!document.getElementById('calRemoved'))));
+await p.evaluate(() => window.closeUI());
+
 ok('zero page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
 await b.close();
 console.log(failed ? `\n✗ ${failed} failed` : '\n✓ Sebastian and the calendar: now, next, block, move, undo, free — with no model');

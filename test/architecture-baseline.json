@@ -8,7 +8,7 @@
     "bookMarks": 0,
     "bookNotes": 2,
     "bookRequests": 2,
-    "calendar": 1,
+    "calendar": 0,
     "carrying": 17,
     "catalogEdits": 1,
     "chatNotes": 1,
@@ -56,5 +56,5 @@
     "waypoints": 2,
     "workshop": 10
   },
-  "total": 145
+  "total": 144
 }
