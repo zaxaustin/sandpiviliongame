@@ -262,3 +262,34 @@ What to try first, for the steward: turn on 🔔 in What Sebastian has done;
 mark one block 🎯; ask "how's my week" at the end of the day; press 📤
 Export friction in Your Notes and drop the file in feedback/.
 
+==== S1 · A BOOK OPENS WHERE YOU LEFT IT ====
+
+The scout: read Walden to p.4, closed it, Shelf -> Open -> 📖 Read the full
+text, landed on p.1. Two halves: the page was remembered only while the book
+sat in the POCKET (the read-aloud and minimize paths), and openFullText()
+with no page defaulted to 0.
+
+  renderFullTextPage  remembers every page it shows. A turn is a press, and
+                      rememberPage writes only on a change. A book merely
+                      opened at p.1 writes NOTHING (no readingPos:0 for every
+                      book you glance at).
+  openFullText        no page asked for -> the remembered page. A caller that
+                      names one (chapter, note, lesson) lands exactly there.
+                      It sets resumedAt, so the room can say so.
+
+FOUND BY LOOKING. The first version put "where you left off" beside the page
+number. Every check passed. The picture showed the page number sits BELOW THE
+FOLD (top 951 px in an 860 px window): a resume nobody is told about reads as
+a book opened at random. It is now a line ABOVE the text ("📖 Back where you
+left off: page 4 of 9. ⏮ Start from page 1"), and the suite asserts it is ON
+SCREEN, not merely in the DOM.
+
+test/live/book-resume.mjs (new, in the CLAUDE.md list): by mouse, across a
+reload. Broken on purpose twice: the open landing on 0 -> "IT OPENS ON PAGE 4"
+FAILs; pages remembered only in the pocket (the old code) -> "the save knows
+page 4 … NOT pocketed" FAILs first. Picture read: resume-1 (before and after).
+Golden master re-recorded for the intended change: openReader and its full
+text (a hidden #rdResumed line), and openReport (Build: 0.1.0-beta.8.1, from
+the version bump). Green: preflight, study-table, note-authorship,
+dogfood-walk, every-room, track-record, module-checklist, save-safety.
+

@@ -351,7 +351,10 @@ your own standing instructions, so you can watch them take effect.
 
 - **Read a book:** face a shelf, press E, browse spines with ◀ ▶, open with
   E. Books with a **📖 Read the full text** button are complete, real,
-  page-by-page texts, not summaries.
+  page-by-page texts, not summaries. **A book opens where you left it**, and
+  says so above the text (*Back where you left off: page 4 of 9*) with a
+  **⏮ Start from page 1** press. Just opening a book writes nothing; turning
+  a page remembers it, pocketed or not.
 - **Illustrated books keep their pictures.** Drop an `.epub` with diagrams,
   plates or step-by-step drawings and the figures come in with the text and sit
   on the page where they belong — a drawing book that says *"you can see that

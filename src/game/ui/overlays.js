@@ -4848,9 +4848,18 @@ export async function openFullText(slug, landOnPage){
   }
   if(!text) return;
   const pages=paginateFullText(text);
-  const want=(typeof landOnPage==='number') ? Math.max(0, Math.min(pages.length-1, landOnPage)) : 0;
+  /* NO PAGE ASKED FOR MEANS "WHERE I LEFT OFF" (S1, 2026-12-21). The scout
+     read to p.4, closed the book, pressed 📖 Read the full text, and landed on
+     p.1: this defaulted to 0, and the page was only remembered while the book
+     sat in the pocket. Now every page shown is remembered (renderFullTextPage)
+     and an open with no page resumes it, saying so, with one press back to
+     the start. A caller that names a page (a chapter, a note, a lesson) still
+     lands exactly there. */
+  const clampPage=(n)=>Math.max(0, Math.min(pages.length-1, n));
+  const asked=(typeof landOnPage==='number');
+  const want=asked ? clampPage(landOnPage) : clampPage(pageIn(slug)||0);
   const figs=await figuresFor(slug);
-  state.fullTextView = { slug, pages, page:want, figs };
+  state.fullTextView = { slug, pages, page:want, figs, resumedAt:(!asked && want>0) ? want : null };
   renderFullTextPage();
 }
 export function backToSummary(){
@@ -4910,7 +4919,18 @@ function renderFullTextPage(){
   const wasReading=isSpeaking()||isPaused(); // carry the voice onto the new page rather than killing it
   stopSpeaking();
   paintFullTextPage(document.getElementById('rdFullTextBody'), v.pages[v.page], v.figs);
+  /* Where you are is remembered on every page you are shown (a turn is a
+     press; rememberPage writes only on a change). A book merely opened at
+     page 1 writes nothing, so opening alone never touches the save. */
+  if(v.page>0 || pageIn(v.slug)!=null) rememberPage(v.slug, v.page);
   document.getElementById('rdFullTextPageNum').textContent=`Page ${v.page+1} of ${v.pages.length}`;
+  /* Said ABOVE the text, where the eye lands: the page line sits below the
+     fold, and a resume nobody is told about reads as a book opened at random
+     (found by looking, 2026-12-21). */
+  { const r=document.getElementById('rdResumed');
+    if(r){ const on=v.resumedAt===v.page;
+      r.style.display=on?'block':'none';
+      r.innerHTML=on?`📖 Back where you left off: page ${v.page+1} of ${v.pages.length}. <button class="btn ghost" id="rdFromStart" style="font-size:11px;padding:2px 8px" onclick="fullTextFromStart()">⏮ Start from page 1</button>`:''; } }
   document.getElementById('rdFullTextBody').scrollTop=0;
   updateFullTextSpeakBtn();
   updateChapterRow();
@@ -4918,6 +4938,10 @@ function renderFullTextPage(){
   { const cb=document.getElementById('rdChapterBtn'); if(cb) cb.style.display='inline-block'; } // same: discoverable first, honest about needing an AI when pressed
   renderBookNotes(v.slug); // the per-page note filter follows you as you turn pages
   if(wasReading) speakPage(); // you were listening — keep listening, on this page
+}
+export function fullTextFromStart(){
+  const v=state.fullTextView; if(!v) return;
+  v.page=0; v.resumedAt=null; renderFullTextPage();
 }
 export function fullTextNextPage(){
   const v=state.fullTextView; if(!v||v.page>=v.pages.length-1) return;
@@ -14461,7 +14485,7 @@ Object.assign(window, {
   refreshNowStrip, nowStripGo,
   closeUI, openReader, markRead, backToShelf, addBookNote, sendNoteToToday, removeSpark, toggleBookNotesFilter,
   aiSummariseChapter,
-  openFullText, backToSummary, fullTextNextPage, fullTextPrevPage, toggleFullTextReadAloud, skipReadAloud,
+  openFullText, backToSummary, fullTextNextPage, fullTextPrevPage, fullTextFromStart, toggleFullTextReadAloud, skipReadAloud,
   aiBookImpression, aiAnalyzePage, askSebastianAboutBook,
   minimizeReader, restoreReader, dismissReaderPocket,
   selectBook, shelfOpenSelected,

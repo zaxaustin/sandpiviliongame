@@ -485,8 +485,9 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > draft never reached the model (`DRAFT_SYS`); fixed, and `npm test` now
 > guards both halves of every move. **0.1.0-beta.8.1 is cut** (`release/`,
 > unpublished): the steward's daily build. Next, still Stage 1: the six
-> dependability bugs in `plans/STREAMLINE-FINDINGS-2026-12-21.md`, S1 first
-> (a book reopens at page 1), and whatever `feedback/` brings.
+> dependability bugs in `plans/STREAMLINE-FINDINGS-2026-12-21.md`: **S1 is
+> fixed** (a book opens where you left it, and says so). Next S2 (Today calls
+> a half-read book unopened), then S3–S6, and whatever `feedback/` brings.
 >
 > **🐝 THE SWARM, 2026-12-20 (evening).** Five agents: an overlays census, a
 > code-health audit, two web researchers, and the golden-master builder.
