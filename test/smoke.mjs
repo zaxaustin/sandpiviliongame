@@ -1550,8 +1550,12 @@ const UI_SOURCE = readdirSync(new URL('../src/game/ui/', import.meta.url))
      Registered in docs/DOCS-DRIFT.md rather than chased today — a guard that
      measures a file region instead of the text a model receives will keep
      finding new ways to be slack. */
+  /* SEBASTIAN 1620 -> 1680, 2026-12-19: ONE sentence of identity, at the
+     steward's word — the Eightfold Path as "a spirit he keeps in mind, not a
+     rule", ~30 tokens in BUTLER_CHARTER. Identity is the kind of prompt text
+     this project wants (it changes what he DOES without auditing him). */
   const BUDGET = { quill: 1100, steward: 820, investigator: 1280, monk: 2175,
-                   computer: 810, tutor: 1100, sebastian: 1620 };
+                   computer: 810, tutor: 1100, sebastian: 1680 };
   const STR = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g;
 
   for (const [agent, budget] of Object.entries(BUDGET)) {

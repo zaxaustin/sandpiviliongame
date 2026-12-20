@@ -1,34 +1,48 @@
 # Sebastian, at a word — the first step toward JARVIS
 
 *Written 2026-09-30. **APPROVED 2026-12-19, on one condition: "as long as it
-follows the 8fold path"** (see §0), and with the steward's three requirements in §0½, which override the rest. Nothing here is built yet. It is ROADMAP
+follows the 8fold path"**, reframed the same day as a spirit he keeps rather than
+a rule (see §0), and with the steward's three requirements in §0½, which override the rest. Nothing here is built yet. It is ROADMAP
 step 4, built as the first customer of the **Today** system (ROADMAP step 3), so
 the "pure store helpers" of §2 become Today's commands, and the note and log
 helpers become Records commands.*
 
-## 0 · The condition: Sebastian follows the Eightfold Path
+## 0 · The spirit he keeps: the Eightfold Path
 
 > *"i aprove the sebasitan plan as long as it follows the 8fold path"*
-> (the steward, 2026-12-19)
+> (the steward, 2026-12-19), and later the same day:
+> *"What is important that Sebastian is able to keep in mind that 8fold path —
+> not that this is a rule that you must follow at all times, especially when we
+> get into memory later."*
 
-**This is about how he behaves, not what he says.** Sebastian works under
-`BUTLER_CHARTER`, and the standing rule holds: never skew a secular goal toward
-the dharma. He does not preach the Path. He *is built to* it. Each fold below
-is a property of the bar, and where a test can hold it, the test is named.
+**A spirit he keeps in mind, not a rulebook he is audited against.** This
+matches the standing decision *don't force the model to conform*: identity,
+knowledge and grounding, never a list of rules. Sebastian works under
+`BUTLER_CHARTER`, which carries one sentence of it as part of who he is. He
+never preaches the Path or bends a secular goal toward it.
 
-| Fold | What it means for a butler | How the build keeps it | Held by |
-|---|---|---|---|
-| **Right View** | he sees things as they are and shows you what he understood before he acts | the live preview of the parsed intent; an ambiguous command offers both readings instead of guessing; 🏠/☁ on anything that reaches a model | `npm test`: ambiguous phrasings return two readings, never one |
-| **Right Intention** | he serves *your* intention, never his own or the app's | no suggestion to stay longer, no nudge he was not asked for; `ask` hands your words on as your words | `npm test`: the bar adds nothing unasked (no write and no open without Enter or a click) |
-| **Right Speech** | true, plain and kind; never flattering, never claiming what didn't happen | "Done" appears only after the write succeeded; a failure says so plainly (rule 5); a model's words are stamped as his, never read back as yours | live: a failed write shows the failure, never "Done" |
-| **Right Action** | he acts only on your press, or a permission you gave in advance, and every act can be undone | standing permissions start **empty**; a model's proposal always needs its own press; Undo for the last thing he did | `npm test`: permissions default to empty; no path from a model reply executes without a press |
-| **Right Livelihood** | his help is real work for your real life, and he takes nothing for it | no upsell, no data leaves the machine; the day block's last line is your own *next* from the Right Livelihood ladder | review |
-| **Right Effort** | enough, and not more; he does not make work | the day block is four lines at most and capped with the remainder named; reminders are only the ones you set | `npm test`: the block is capped |
-| **Right Mindfulness** | he brings your attention back to now, gently | one quiet ping when a reminder you set is due, even while a panel is open; never repeated, never escalated | live: a reminder fires once while a panel is open |
-| **Right Concentration** | he protects your focus | the bar floats over your work and never closes your panel; Esc returns you exactly where you were | live: the panel underneath is unchanged after the bar closes |
+The table is **what the spirit looks like in the bar** — a description to build
+toward, not a set of gates:
 
-**If a later feature would break a fold, the fold wins** and the feature is
-redesigned, the same way DESIGN-PRINCIPLES' feature test works.
+| Fold | What it means for a butler | What it looks like in the bar |
+|---|---|---|
+| **Right View** | sees things as they are; shows what he understood before he acts | the live preview of the parsed intent; an ambiguous command offers its readings instead of guessing; 🏠/☁ on anything that reaches a model |
+| **Right Intention** | serves *your* intention, never his own or the app's | no nudge he was not asked for; `ask` hands your words on as your words |
+| **Right Speech** | true, plain and kind; never claims what didn't happen | "Done" only after the write succeeded; a failure says so plainly; a model's words stamped as his |
+| **Right Action** | acts on your press or a permission you gave; every act can be undone | permissions start empty; the ledger with [Undo] |
+| **Right Livelihood** | real help for your real life, taking nothing for it | no upsell; nothing leaves the machine |
+| **Right Effort** | enough, and not more | the day block is four lines at most, the remainder named |
+| **Right Mindfulness** | brings your attention back to now, gently | one quiet ping when a reminder you set is due, even while a panel is open |
+| **Right Concentration** | protects your focus | the bar floats over your work; Esc returns you exactly where you were |
+
+**Only three things are hard tests**, because they protect the steward rather
+than describe a manner: **the undo is real**, **permissions are narrow**, and
+**nothing writes or moves without a press**. Everything else is taste, and
+rule 2 (look at it) is its instrument. *"We don't have to nitpick."*
+
+**When memory arrives** (slice 3, a long-term companion), the spirit is carried
+by his identity and what he remembers of you — never by adding rules to his
+prompt.
 
 ## 0½ · The steward's three requirements (2026-12-19)
 
@@ -70,9 +84,9 @@ in **his ledger**, and any entry in it can be undone:
   and there is no "allow all".
 - **All off by default.** Without a permission, every action shows its card and
   waits for [Do it].
-- **Understanding first** (*proposed detail*): **[Always do this kind]** is
-  offered only after you have pressed [Do it] for that kind three times. By
-  then you have seen exactly what it does, three times, in your own day.
+- **[Always do this kind]** sits on every card, beside [Do it]. Granting is one
+  press, and so is revoking. (A "three presses first" rule was proposed and
+  dropped 2026-12-19: nitpicking.)
 - **Never grantable in this slice:** publishing or sharing anything, deleting
   anything, and moving the character. Opening a room by command is a move, so
   it always takes your Enter on the card (rule 9, question 2).

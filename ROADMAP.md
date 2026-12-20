@@ -137,6 +137,24 @@ whole truth:** it counts *direct* writes. A write through an alias
 Phase C closes that, because once a system owns its slice behind a front door,
 nothing outside it holds the object at all.
 
+### The order changed, 2026-12-19: real use sooner, no structure skipped
+
+The steward wants to **live in the Pavilion daily** and let that use steer the
+work (*"a positive loop"*), with a companion useful *"even with a terrible local
+model"*. Sebastian's first five commands are deterministic and need no model at
+all, so they can come early, **as long as they go through system commands**.
+So the order of Phase 1 and step 4 is now:
+
+1. ~~Step 1~~ ✅ → **1½** front doors → **3a** just the Today and Records
+   commands Sebastian needs (`addReminder`, `addTask`, `addNote`, `plan()`),
+   each returning its own undo → **4** Sebastian slice 1 → **the positive
+   loop** (friction capture, a personal build lived in for a week) → **2**
+   migrations → **3b** the rest of Today, its panels and the ☀ Today merge →
+   step 5 onward, unchanged.
+
+Nothing in the structural steps is dropped; Sebastian simply becomes the first
+customer of the commands earlier, which is what step 4 always said he was.
+
 ### Step 1½ · The nine front doors (Phase B)
 - `src/game/systems/<name>/index.js` for all nine systems. At first each only
   **re-exports** what already exists (for Today: the daily-tasks commands, the
@@ -180,10 +198,11 @@ green.
 
 ## Phase 2 · The four objectives, each built on its system
 
-### Step 4 · Sebastian at a word *(objective 3; approved, on the Eightfold condition)*
+### Step 4 · Sebastian at a word *(objective 3; approved — the Eightfold Path as a spirit he keeps, not a rule)*
 The command bar as **Today's first customer**: every action it takes is a Today
 or Records command, so standing permissions and Undo sit at one choke point.
-Reminders that fire while a panel is open; desktop notifications.
+Reminders that fire while a panel is open. Slice 1 is the five commands, the
+ledger with real undo, and narrow permissions; desktop notifications are slice 2.
 → [plans/SEBASTIAN-AT-A-WORD.md](plans/SEBASTIAN-AT-A-WORD.md)
 
 ### Step 5 · Records (objectives 2, 3)
