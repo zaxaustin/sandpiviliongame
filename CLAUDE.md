@@ -22,6 +22,10 @@ before starting. This project asks to be built with care, not rushed.
    next. A snapshot of *now*. Trust it over your own guesses.
 2. **The latest `archive/dev-log-*.txt`** — what was tried, what broke, what was
    learned. A static README can't carry this.
+2½. **`feedback/`** (2026-12-19) — friction from the steward living in the
+   Pavilion daily, exported from the app (`fix: …` in Sebastian's bar → 📤
+   Export friction). **Read the newest file first**; a fix for real daily
+   friction outranks the next ROADMAP step. See `feedback/README.md`.
 3. **`plans/*.md`** — open plans. Check before designing anything from scratch;
    it may already be planned, or half built. `plans/BETA-TESTING-FEEDBACK.md` is
    real issues from real use. Closed plans are in `plans/done/`.

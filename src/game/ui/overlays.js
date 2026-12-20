@@ -3315,6 +3315,25 @@ export async function exportSave(){
   URL.revokeObjectURL(url);
   blip(700,.07);
 }
+/* THE POSITIVE LOOP (2026-12-19): every "fix:" note as one markdown file, to
+   drop into the repo's feedback/ folder. Same save path as exportSave — a
+   real Save As on the desktop, a download in a browser. Written only on
+   this press, only where you choose. */
+export async function exportFriction(){
+  const md=Records.frictionMarkdown(data.notes, todayKey());
+  const name='friction-'+todayKey()+'.md';
+  if(typeof window!=='undefined' && window.desktopBridge?.saveFile){
+    const res=await window.desktopBridge.saveFile(name, md);
+    if(res.canceled) return;
+    if(!res.ok){ alert('Could not save the file: '+(res.error||'unknown error')); return; }
+  } else {
+    const url=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));
+    const a=document.createElement('a'); a.href=url; a.download=name;
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  }
+  logActivity('Exported '+Records.frictionNotes(data.notes).length+' friction notes.');
+  blip(700,.07);
+}
 export function triggerImportSave(){ document.getElementById('importFile').click(); }
 document.getElementById('importFile').addEventListener('change', e=>{
   const file=e.target.files[0]; e.target.value='';
@@ -3847,7 +3866,8 @@ function renderNotesLog(){
       <b>＋ New note</b> (it's a My Note — writable, linkable to a book), or open any note to file it in
       a folder, add tags, or (for your own notes) edit it. Notes from books, chats, and desks stay
       living where they are; this is the one place they all meet.</div>
-    <div class="row" style="margin:2px 0 10px"><button class="btn" onclick="createNoteInLog()">＋ New note</button></div>
+    <div class="row" style="margin:2px 0 10px"><button class="btn" onclick="createNoteInLog()">＋ New note</button>${
+      Records.frictionNotes(data.notes).length ? ` <button class="btn ghost" id="exportFrictionBtn" onclick="exportFriction()" title="Every note you made with “fix:” in Sebastian's bar, as one markdown file for the repo's feedback/ folder">📤 Export friction (${Records.frictionNotes(data.notes).length})</button>` : ''}</div>
     ${listenBanner}
     <input type="text" id="notesLogSearch" placeholder="Search notes and tags…" value="${esc(v.q)}"
       oninput="setNotesLogSearch(this.value)" style="margin-bottom:10px">
@@ -14540,7 +14560,7 @@ export async function generateQuillReport(){
 Object.assign(window, {
   /* ui/butler-bar.js — Sebastian, at a word */
   openButlerBar, closeButlerBar, butlerChoose, butlerCancel, butlerUndo, butlerKeepMine,
-  butlerShowLedger, revokeButlerPermission, butlerInputChanged, butlerKey,
+  butlerShowLedger, revokeButlerPermission, butlerInputChanged, butlerKey, exportFriction,
   closeUI, openReader, markRead, backToShelf, addBookNote, sendNoteToToday, removeSpark, toggleBookNotesFilter,
   aiSummariseChapter,
   openFullText, backToSummary, fullTextNextPage, fullTextPrevPage, toggleFullTextReadAloud, skipReadAloud,

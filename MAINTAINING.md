@@ -193,7 +193,9 @@ data/seed.js → data/store.js → scenes.js → entities.js → ui/overlays.js 
 - **`entities.js`** — the one mutable `state` and the one saved `data` object,
   `freshData()` + every migration, world lookups (`tileAt`, `blocked`,
   `plantingAt`, `canPlantAt`), fishing, NPC wander.
-- **`ui/overlays.js`** — **the big one: 14,555 lines**, down from 15,872 when
+- **`ui/overlays.js`** — **the big one: 14,715 lines** (14,555 before
+  2026-12-19, when the first commands, the bar's wiring and the friction export
+  added their imports and handlers; ROADMAP step 3b is where it shrinks), down from 15,872 when
   the Course Board came out on 2026-09-04 (~2,000 lines carrying HTML). Every
   panel not yet extracted, the chat stack, and the window-export block, which it
   owns permanently. **It opens with a map of itself**, anchored to searchable

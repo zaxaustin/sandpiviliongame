@@ -17,6 +17,7 @@ export * from '../../data/carrying.js';
 export * from '../../data/note-reach.js';
 export * from '../../data/note-versions.js';
 export * from '../../data/records.js';
+export * from '../../data/friction.js';
 
 export * from './commands.js';
 

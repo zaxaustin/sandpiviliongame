@@ -165,6 +165,32 @@ ok('titled with your words', s.notes[0].title === 'The reader lost my page');
 ok('stamped with where you were and when', /friction, noted in the calendar panel at \d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s.notes[0].body), s.notes[0].body.split('\n').pop());
 ok('and it is yours, not his', s.notes[0].by && s.notes[0].by.who === 'you');
 
+/* …and it leaves only on a press, as one markdown file (the positive loop) */
+await press('Escape');
+await p.evaluate(() => window.closeUI());
+await p.evaluate(() => window.openNotesLog());
+await wait(250);
+const exportLabel = await p.evaluate(() => (document.getElementById('exportFrictionBtn') || {}).textContent || '');
+ok('Your Notes offers "📤 Export friction (1)"', /Export friction \(1\)/.test(exportLabel), exportLabel);
+{
+  const { mkdtempSync, readdirSync: ls, readFileSync: rd } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'sp-friction-'));
+  const cdp = await p.createCDPSession();
+  await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir });
+  await p.evaluate(() => document.getElementById('exportFrictionBtn').click());
+  let files = [];
+  for (let i = 0; i < 20 && !files.some(f => f.endsWith('.md')); i++) { await wait(200); files = ls(dir); }
+  const f = files.find(x => /^friction-\d{4}-\d{2}-\d{2}\.md$/.test(x));
+  ok('the press writes friction-<date>.md', !!f, JSON.stringify(files));
+  const md = f ? rd(join(dir, f), 'utf8') : '';
+  ok('holding the note, where it happened, and nothing else', /## The reader lost my page/.test(md) && /noted in the calendar panel/.test(md) && !/Untitled note/.test(md));
+}
+await p.evaluate(() => window.closeUI());
+await p.evaluate(() => window.openCalendar());
+await p.evaluate(() => window.openButlerBar());
+
 console.log('\n8 · you changed it since → both versions, and it asks\n');
 const nid = s.notes[0].id;
 await p.evaluate((id) => window.updateNoteField(id, 'body', 'I rewrote this by hand'), nid);

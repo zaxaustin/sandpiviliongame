@@ -96,5 +96,24 @@ const json = (x) => JSON.stringify(x);
   ok(Today.plan({ date: '2027-01-01' }).lines.length === 0, 'an empty day reads as empty');
 }
 
+/* ---- the positive loop: friction notes → one markdown file ---- */
+{
+  const notes = [
+    { id: 'a', title: 'The reader lost my page', body: 'The reader lost my page\n\n— friction, noted in the reader panel at 2026-12-19 09:12', created: '2026-12-19', updated: '2026-12-19', tags: ['friction'] },
+    { id: 'b', title: 'Groceries', body: 'eggs', created: '2026-12-18', updated: '2026-12-18' },
+    { id: 'c', title: 'Calendar add did nothing', body: 'Calendar add did nothing', created: '2026-12-17', updated: '2026-12-18', tags: ['friction'] },
+  ];
+  const md = Records.frictionMarkdown(notes, '2026-12-19');
+  ok(Records.frictionNotes(notes).length === 2, 'only notes tagged friction are friction');
+  ok(/^# Friction from daily use — exported 2026-12-19/.test(md), 'the file says what it is and when');
+  ok(md.includes('## The reader lost my page') && md.includes('## Calendar add did nothing'), 'every friction note is a heading');
+  ok(!md.includes('Groceries') && !md.includes('eggs'), 'an ordinary note never leaves in the friction file');
+  ok(md.includes('noted in the reader panel at 2026-12-19 09:12'), 'where and when it happened go with it');
+  ok(md.indexOf('reader lost') < md.indexOf('Calendar add'), 'newest first, as the notes are kept');
+  ok(md.includes('edited 2026-12-18'), 'an edited note says so');
+  ok(!/## The reader lost my page\n\n\*2026-12-19\*\n\nThe reader lost my page/.test(md), 'the title is not repeated as the first line of the body');
+  ok(/Nothing yet/.test(Records.frictionMarkdown([], '2026-12-19')), 'an empty export says how to start, rather than being blank');
+}
+
 if (failures) { console.error(`✗ commands: ${failures} of ${checks} failed`); process.exit(1); }
 console.log(`✓ commands: ${checks} checks — every write returns its undo, undo is exact, a hand edit is a conflict`);
