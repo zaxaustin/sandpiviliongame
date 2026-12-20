@@ -1342,9 +1342,11 @@ function butlerDayRead(){
   if(todaysEvents.length) lines.push(`On the calendar today: ${todaysEvents.slice(0,LIST_CAP).map(e=>`"${e.title}"${e.start?' at '+e.start:''}`).join('; ')}`
     +(todaysEvents.length>LIST_CAP?`, and ${todaysEvents.length-LIST_CAP} more`:'')+'.');
   if(blocks.length) lines.push(`Rhythm blocks: ${tended} tended, ${rested} rested, ${waiting} still waiting.`);
-  if(ahead.length) lines.push(`Coming up (courses/grants due, and calendar events): ${ahead.map(i=>`"${i.title}" (${i.due<k?'OVERDUE, was due '+i.due:i.kind==='event'?'on '+i.due+(i.start?' at '+i.start:''):'due '+i.due})`).join('; ')}.`);
+  if(ahead.length) lines.push(`Coming up (courses/grants due, and calendar events): ${ahead.map(i=>`"${i.title}" (${i.due<k?'past its date, set for '+i.due:i.kind==='event'?'on '+i.due+(i.start?' at '+i.start:''):'due '+i.due})`).join('; ')}.`);
   else lines.push(`Nothing has a due date or event coming up.`);
-  if(overdue.length>1) lines.push(`${overdue.length} items are overdue in total.`);
+  /* "past its date", not "OVERDUE" (S5, 2026-12-21): a model echoes the words
+     it is handed, and this one handed Sebastian the debt-collector's word. */
+  if(overdue.length>1) lines.push(`${overdue.length} items are past the date set for them.`);
   if(open.length) lines.push(`${open.length} intention${open.length>1?'s':''} were set earlier and have not yet been acted on (the visitor's own open sparks).`);
   return lines.join('\n');
 }

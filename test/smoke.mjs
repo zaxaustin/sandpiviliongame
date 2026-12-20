@@ -941,6 +941,32 @@ for (const [key, s] of Object.entries(scenes)) {
   }
 }
 
+/* ---------- "past its date", never "overdue" (S5, 2026-12-21) ----------
+   DESIGN-PRINCIPLES: a date you set yourself is information, not a debt, and
+   nothing turns red. Upcoming still said "overdue" in red, and Sebastian's
+   grounding handed the model "OVERDUE" to echo. The variable `overdue` is
+   code and fine; what is checked is the word as SHOWN or SENT: quoted alone,
+   in capitals, or as "is/are overdue". Comments are history, not sentences
+   anybody sees; "Nothing is overdue about it" says the opposite and stays. */
+{
+  /* keeps every newline, so the line a failure names is the real line */
+  const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1 ');
+  const gameDirO = new URL('../src/game/', import.meta.url);
+  const uiFiles = [...readdirSync(new URL('ui/', gameDirO)).filter(f => f.endsWith('.js')).map(f => 'ui/' + f),
+    ...readdirSync(new URL('systems/', gameDirO), { withFileTypes: true }).filter(d => d.isDirectory() && existsSync(new URL('systems/' + d.name + '/ui/', gameDirO)))
+      .flatMap(d => readdirSync(new URL('systems/' + d.name + '/ui/', gameDirO)).filter(f => f.endsWith('.js')).map(f => 'systems/' + d.name + '/ui/' + f)),
+    'main.js'];
+  if (uiFiles.length < 15) fail(`smoke: the "overdue" scan read only ${uiFiles.length} files — it has drifted`);
+  const SAID = /['"`]overdue['"`]|OVERDUE|\b(?:are|is)\s+overdue\b/;
+  for (const f of uiFiles) {
+    const lines = strip(readFileSync(new URL(f, gameDirO), 'utf8')).split('\n');
+    lines.forEach((ln, i) => {
+      const m = ln.replace(/Nothing is overdue/g, '').match(SAID);
+      if (m) fail(`${f}:${i + 1} shows or sends "${m[0]}" — say "past its date" (DESIGN-PRINCIPLES: a date you set is information, not a debt)`);
+    });
+  }
+}
+
 /* ---------- copyright triage ----------
    The one place in this project where being wrong has consequences outside
    the app, so the rules get real cases. The property that matters most is the

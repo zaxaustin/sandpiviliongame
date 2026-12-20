@@ -345,3 +345,19 @@ purpose (option removed): 4 FAILs, the batch landing "Theravada, Theravada".
 Picture read: add-1-done. Green: book-resume, preflight, every-room,
 dogfood-walk, librarian-safety, bundle, butler-bar; golden master identical.
 
+
+==== S5 · "PAST ITS DATE", NEVER "OVERDUE" ====
+
+Upcoming said "overdue" in red (two renderers: the Upcoming panel and the
+Writing Desk's upcoming line), while the HUD badge right above it already said
+"1 past its date". Now "past its date (2026-01-05)" in the same quiet colour as
+any other date. And Sebastian's grounding handed the model "OVERDUE, was due"
+and "N items are overdue in total": a model echoes what it is handed. Now
+"past its date, set for …" and "N items are past the date set for them".
+
+New npm test guard over every ui file + main.js (comments stripped, newlines
+kept): the word shown or sent (quoted alone, capitals, is/are overdue). The
+variable named overdue is code and fine. Proven on the old source: it names all
+four places, at their real lines (the first version's stripper ate newlines
+and reported 4829 for 6491: a guard that names the wrong line sends someone
+hunting). Picture read: upcoming.png. Golden master identical.

@@ -6488,7 +6488,7 @@ function renderPlanUpcoming(){
   if(!soon.length){ el.innerHTML=''; return; }
   el.innerHTML = `<div class="meta" style="margin-top:-6px">${soon.map(i=>{
     const overdue=i.due<today, dueToday=i.due===today;
-    const label=i.kind==='event'&&i.start?`${dueToday?'today':i.due} at ${i.start}`:(overdue?'overdue':dueToday?'due today':'due '+i.due);
+    const label=i.kind==='event'&&i.start?`${dueToday?'today':i.due} at ${i.start}`:(overdue?'past its date ('+i.due+')':dueToday?'due today':'due '+i.due);
     return `${upcomingIcon(i.kind)} <b>${esc(i.title)}</b> — ${esc(label)}`;
   }).join(' &nbsp;·&nbsp; ')}</div>`;
 }
@@ -10179,8 +10179,12 @@ function renderUpcoming(){
       calendar. Nothing here ever pops up on its own — this panel is the whole feature.</div>
     ${items.length ? items.map((i,idx)=>{
       const overdue=i.due<today, dueToday=i.due===today;
-      const when=i.kind==='event'&&i.start?`${dueToday?'today':i.due} at ${i.start}`:(overdue?'overdue':dueToday?'due today':'due '+i.due);
-      const color=overdue?'#e0a0a0':dueToday?'#ffd98a':'#9c8b74';
+      /* "past its date", in the same quiet colour as any other date (S5,
+         2026-12-21). It said "overdue" in red: DESIGN-PRINCIPLES and ☀ Today
+         say a date you set yourself is information, not a debt, and nothing
+         here turns red. */
+      const when=i.kind==='event'&&i.start?`${dueToday?'today':i.due} at ${i.start}`:(overdue?'past its date ('+i.due+')':dueToday?'due today':'due '+i.due);
+      const color=dueToday?'#ffd98a':'#9c8b74';
       return `<div class="card" onclick="__spOpenUpcomingItem(${idx})">
         <div class="t">${upcomingIcon(i.kind)} ${esc(i.title)}</div>
         <div class="s" style="color:${color}">${esc(when)}</div>
