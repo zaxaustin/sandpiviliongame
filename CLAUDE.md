@@ -152,6 +152,11 @@ spinner.
 
 **What this permits, recorded so the next audit does not re-litigate it:**
 `sweepReminders` (you rang the bell; a clock comparison, never an AI call) ·
+**the watch** (2026-12-20: your bells handed to the desktop clock every 30 s
+and rung as a Windows notification while the window is minimized; opt-in,
+off by default, one press quiets it for the day, and a fired bell shows a
+card but never moves you; DESIGN-PRINCIPLES objective 1, *"He asks; he
+doesn't watch"*) ·
 boot probes (the app learning about itself) · read-aloud auto-advance (*"read
 this to me"* obviously scopes to the book) · chat-note autosave (**autosave
 protects authorship** — the test is *whose words*, not who pressed save) ·
@@ -459,6 +464,7 @@ node test/live/publish-reason.mjs          # the outlet, and the packet round tr
 node test/live/today-commands.mjs          # calendar, notes, Sebastian's plan, through the Today/Records commands
 node test/live/butler-bar.mjs              # Sebastian at a word with NO model: five commands, real undo, narrow permissions
 node test/live/sebastian-calendar.mjs      # now strip, block/move/undo, free time, Tell Sebastian on a day (clock pinned)
+node test/live/sebastian-watch.mjs         # notifications off by default, on by mouse, a fired bell never moves you, one decider, quiet for today
 node test/live/dogfood-walk.mjs            # the steward's morning BY MOUSE: can a person find it? SHOTS=<dir> for the pictures
 node test/live/lab.mjs  bench.mjs  bundle.mjs  librarian-safety.mjs  backend.mjs
 env -u ELECTRON_RUN_AS_NODE ./node_modules/.bin/electron test/live/packaged-boot.cjs
@@ -468,6 +474,7 @@ env -u ELECTRON_RUN_AS_NODE ./node_modules/.bin/electron test/live/note-search.c
 env -u ELECTRON_RUN_AS_NODE ./node_modules/.bin/electron test/live/records.cjs
 env -u ELECTRON_RUN_AS_NODE ./node_modules/.bin/electron test/live/resident-reach.cjs
 env -u ELECTRON_RUN_AS_NODE ./node_modules/.bin/electron test/live/tutorial-stage1.cjs
+env -u ELECTRON_RUN_AS_NODE ./node_modules/.bin/electron test/live/watch.cjs     # a reminder reaches you MINIMIZED (~2 min: real minutes)
 node test/live/docker-home.cjs              # the container half; skips if it's down
 ```
 

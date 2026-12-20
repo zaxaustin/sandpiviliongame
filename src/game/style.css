@@ -147,6 +147,8 @@ body { font-family:var(--font-mono); touch-action:none; }
 #butlerOut .bbSmall { font-size:11px; padding:1px 8px; }
 #butlerOut .bbHead { font-weight:bold; color:#e0a43c; display:flex; justify-content:space-between; margin-bottom:4px; }
 #butlerOut .bbLedgerRow { padding:3px 4px; border-bottom:1px solid #3a2c1c; }
+#butlerOut .bbHead2 { color:#d8c39c; font-size:12px; letter-spacing:.5px; text-transform:uppercase; margin:10px 0 2px; padding:0 4px; }
+#butlerOut .bbLine.bad { color:#e0a0a0; }
 #butlerOut .bbFoot { margin-top:8px; padding-top:6px; border-top:1px solid #3a2c1c; display:flex; justify-content:space-between; align-items:center; }
 
 #dialog {

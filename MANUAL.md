@@ -96,6 +96,18 @@ you're looking at.
 shoulder even with a panel open: a small card by the phone, once, never a
 popup.
 
+**And outside the Pavilion, if you want them to (desktop app).** In *What
+Sebastian has done*, under **How he reaches you**, press **Let them reach me
+outside the Pavilion**. From then on a bell you set also arrives as a Windows
+notification when the Pavilion is minimized or behind another window, and
+clicking it brings the Pavilion back with Sebastian's bar open. When the
+Pavilion is in front of you, it is the usual quiet card instead, never both.
+**Quiet for today** silences him until tomorrow; **Only inside the Pavilion**
+turns it off. He reaches you only for the bells you set: he never looks at
+other apps, sites or your screen. If Windows' *Do not disturb* is on, Windows
+holds the notifications until it ends. The web version rings only while its
+tab is open, and says so.
+
 **Saving is automatic.** Every real action persists immediately. The title
 screen tells you plainly whether saving to this device is working.
 
@@ -991,7 +1003,9 @@ of the day, not three.
   and, at that hour, a small card appears by the pocket phone — a two-note
   chime, his own words, a ✕ to thank him. Never a popup, never blocks
   anything, fires only for bells *you* set, and only while the Pavilion is
-  open. Any bell turns off in the day view (🔕).
+  open, unless you let them reach you outside it (desktop app: *What
+  Sebastian has done* → *How he reaches you*, see above). Any bell turns off
+  in the day view (🔕).
 - **Talking to Sebastian** is the faster way to plan: describe the day,
   and his drafted schedule gets a **send this plan to today** button —
   timed lines become calendar events, the rest land as to-dos. The page is a

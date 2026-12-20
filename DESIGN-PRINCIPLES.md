@@ -43,6 +43,24 @@ reversible; cutting is not.*
   Coming back after a month is a welcome, not a bill.
 - **Passive, never pushed.** A glanceable badge you can ignore; no pop-up, and
   never on by default. Reminders fire only because you set them.
+- **Interruptions you asked for are allowed** (amended 2026-12-20, at the
+  steward's word: *"interrupt me … help me get back on track with the proposed
+  schedule we already talked about together"*). Sebastian may reach you
+  outside the Pavilion, as a Windows notification, for **the bells you set on
+  your own calendar**: opt-in, off by default, one press quiets him for the
+  day. And the line that does not move:
+
+  > **He asks; he doesn't watch.** Sebastian knows only what is in the
+  > Pavilion: your calendar, your blocks, which room you have open, and what
+  > you answer him. He never reads other apps, window titles, URLs,
+  > keystrokes or the screen, and nothing about your answers leaves the
+  > machine. Interruptions happen only because you turned them on, and one
+  > press quiets him for the day.
+
+  A notification that fires may show a card and mark the bell rung; it never
+  moves you. Only clicking it (a press) opens anything. `npm test` holds both
+  halves: guard D (a bell never navigates) and `test/systems/watch.mjs` (the
+  clock reaches for no screen, window, keystroke, network or other app).
 
 **It forbids:** red counts, urgency colour, a menu of 29 doors as the first
 thing a person sees, and "you haven't visited in N days".

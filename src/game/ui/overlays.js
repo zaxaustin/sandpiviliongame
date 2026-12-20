@@ -11,7 +11,12 @@ import { parseScheduleTime } from '../data/intents.js';
    the same seam as ui/daily-tasks.js. */
 import { initButlerBar, openButlerBar, closeButlerBar, butlerChoose, butlerCancel, butlerUndo,
   butlerKeepMine, butlerShowLedger, revokeButlerPermission, butlerInputChanged, butlerKey, butlerTry,
-  refreshNowStrip, nowStripGo, isButlerBarOpen } from './butler-bar.js';
+  refreshNowStrip, nowStripGo, isButlerBarOpen, butlerSetNotify, butlerQuiet, butlerRefresh } from './butler-bar.js';
+/* Sebastian keeps watch (slice C1): the reminder sweep, the ping card, and the
+   schedule handed to the desktop clock. Same seam. main.js still imports
+   sweepReminders through this file, like every other room. */
+import { initWatch, sweepReminders, dismissButlerPing, butlerPingGo, watchActive, watchAvailable, watchSettings } from './watch.js';
+export { sweepReminders };
 /* main.js asks through this file, like every other room: Esc closes the bar
    first, wherever the focus went (see main.js). */
 export { isButlerBarOpen, closeButlerBar };
@@ -1305,6 +1310,16 @@ function renderCalendarMonth(){
     <div class="calgrid">${dows.map(d=>`<div class="caldow">${d}</div>`).join('')}${cells.join('')}</div>
     <div class="meta" style="margin-top:10px">Click any day to see it in full and add something. Events show up in your Upcoming badge too — one honest picture of the day, kept on this device only.</div>`;
 }
+/* What a bell will actually do on THIS machine, today: the checkbox must not
+   promise "never a popup" once you have let them reach you outside (C1). */
+function bellReach(){
+  if(watchActive()) return Today.isMuted(watchSettings(), todayKey())
+    ? 'quiet for the rest of today, as you asked'
+    : 'a quiet card in the Pavilion, or a Windows notification when it is minimized, as you chose';
+  return watchAvailable()
+    ? 'a quiet card while the Pavilion is open; it can reach you outside it too, from What Sebastian has done'
+    : 'a quiet card while the Pavilion is open — never a popup';
+}
 function renderCalendarDay(){
   const dk=state.calView.day, evs=eventsOn(dk), today=todayKey();
   /* STAYING ON TOPIC (2026-12-19): on today, the entry you are in is marked
@@ -1350,7 +1365,7 @@ function renderCalendarDay(){
     <label>Note (optional)</label><input type="text" id="calEvNote" placeholder="Anything worth remembering about it">
     <label style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer">
       <input type="checkbox" id="calEvRemind" style="width:auto">
-      🔔 Sebastian reminds you at the start time (a quiet card while the Pavilion is open — never a popup)
+      🔔 Sebastian reminds you at the start time (${esc(bellReach())})
     </label>
     <div id="calEvMsg" class="meta"></div>
     <div class="row" style="margin-top:12px"><button class="btn" onclick="addCalendarEvent('${dk}')">Add to ${esc(dk)}</button></div>`;
@@ -1383,45 +1398,9 @@ export function toggleEventReminder(id){
   if(!e.remind) delete e.reminded; // un-belling and re-belling later means it can fire again
   persist(); renderCalendar();
 }
-/* ----- Sebastian's reminder service — the butler taps you on the shoulder.
-   Fires ONLY for reminders the visitor set themselves (the 🔔 on a calendar
-   event), so it's opt-in by construction; it's a clock comparison, never an
-   AI call, so the no-background-polling rule stands untouched; and it's a
-   small dismissible card by the pocket phone, never a popup that blocks
-   anything. Swept from main.js's existing frame loop (~every 20s), one
-   reminder at a time; a reminder more than an hour stale (the Pavilion
-   wasn't open) is marked quietly instead of ambushing the visitor late. */
-const BUTLER_PING_LINES=[
-  'Begging your pardon — this stands ready:',
-  'As requested, the hour has arrived:',
-  'A gentle word, as you asked:',
-  'The time you set is upon us:',
-];
-let lastReminderSweep=0;
-export function sweepReminders(){
-  const nowMs=Date.now();
-  if(nowMs-lastReminderSweep<20000) return;
-  lastReminderSweep=nowMs;
-  if(document.getElementById('butlerPing').classList.contains('show')) return; // one shoulder-tap at a time
-  const today=todayKey(), d=new Date();
-  const nowMin=d.getHours()*60+d.getMinutes();
-  for(const e of (data.calendar||[])){
-    if(!e.remind || e.reminded || e.date!==today || !e.start) continue;
-    const [sh,sm]=e.start.split(':').map(Number);
-    const evMin=sh*60+(sm||0);
-    if(nowMin<evMin) continue;
-    e.reminded=nowMs; persist();
-    if(nowMin-evMin>60) continue; // stale — the Pavilion wasn't open; let it pass quietly
-    const line=BUTLER_PING_LINES[Math.floor(Math.random()*BUTLER_PING_LINES.length)];
-    document.getElementById('butlerPingText').innerHTML=`${esc(line)}<br><b style="color:#f5e9d4">${esc(e.title)}</b> · ${esc(e.start)}`;
-    document.getElementById('butlerPing').classList.add('show');
-    blip(880,.07); setTimeout(()=>blip(660,.09),140); // a two-note chime, not an alarm
-    logActivity('Sebastian reminded you: "'+e.title+'" ('+e.start+').');
-    return;
-  }
-}
-export function dismissButlerPing(){ document.getElementById('butlerPing').classList.remove('show'); }
-export function butlerPingGo(){ dismissButlerPing(); calSelectDay(todayKey()); }
+/* Sebastian's reminder service (the sweep and the ping card) moved to
+   ui/watch.js on 2026-12-20, with the desktop clock that now rings a bell
+   while the window is minimized (slice C1). */
 /* `opts.searchMyNotes` is the visitor having pressed the second send button —
    ONE PRESS, ONE QUESTION, ONE SEARCH. It is deliberately not sticky and
    deliberately never inferred from the wording of the question: data/lookup.js
@@ -6069,6 +6048,7 @@ initButlerBar({ talkTo, sendCurrentChatMessage, blip, sceneName:()=>(scenes[stat
   calendarDay:()=>(state.ui==='calendar' && state.calView && state.calView.mode==='day') ? state.calView.day : null,
   afterWrite:()=>{ if(state.ui==='calendar') renderCalendar(); },
   openDay:(dk)=>calSelectDay(dk) });
+initWatch({ blip, openDay:(dk)=>calSelectDay(dk), openButlerBar, onState:()=>butlerRefresh() });
 initStudyTable({
   deskBook,
   getDoc: (slug) => { try { return Store.getDoc(slug); } catch(e){ return null; } },
@@ -14672,7 +14652,7 @@ Object.assign(window, {
   shelvePersonalBook, shelveManualFormNow, removePersonalBook, openWelcome,
   loadDemoShelf, unloadDemoShelf, demoShelfLoaded,
   openManageLibrary, movePersonalBook,
-  toggleEventReminder, dismissButlerPing, butlerPingGo,
+  toggleEventReminder, dismissButlerPing, butlerPingGo, butlerSetNotify, butlerQuiet,
   searchSuttaCentral, fetchSuttaCentralText,
   submitArchiveDocForReview, approveReviewItem, rejectReviewItem, draftSummaryForReviewItem, generateApprovedBatch, markBatchExported,
   openNoticeBoard,

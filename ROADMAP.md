@@ -303,8 +303,17 @@ fix"*). Still no model.
 - [x] `test/live/sebastian-calendar.mjs` (24 checks, the page clock pinned so
   it means the same at any hour). Broken on purpose: a bar that forgets which
   day the calendar shows fails it three ways.
-- Next for the schedule: desktop notifications (reminders with the app in the
-  background), then `.ics` export to the phone's calendar.
+- [x] **Desktop notifications ✅ 2026-12-20 (handoff slice C1):** the bells you
+  set reach you as Windows notifications with the Pavilion minimized. The
+  main process keeps the time (`electron/watch.cjs`; the game loop stops when
+  the window is minimized), the renderer hands it only your bells
+  (`data/watch.js`, `ui/watch.js`). Off by default, *Quiet for today*, one
+  decider (the in-app sweep never rings a bell the clock will). **"He asks; he
+  doesn't watch"** is now in DESIGN-PRINCIPLES objective 1. Tests:
+  `test/systems/watch.mjs` (27), `test/live/sebastian-watch.mjs`, and
+  `test/live/watch.cjs`, which **proves a reminder reaches you minimized**.
+- Next for the schedule: check-ins and drift (C2), then `.ics` export to the
+  phone's calendar.
 
 **The morning walk ✅ 2026-12-20** — `test/live/dogfood-walk.mjs` goes by
 MOUSE, the way a person does, and photographs each step. Its first run found

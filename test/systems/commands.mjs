@@ -171,5 +171,20 @@ const json = (x) => JSON.stringify(x);
   ok(/Nothing yet/.test(Records.frictionMarkdown([], '2026-12-19')), 'an empty export says how to start, rather than being blank');
 }
 
+/* ---- markReminded (slice C1): the bell's bookkeeping, through Today, with its undo ---- */
+{
+  const s = freshStore();
+  const a = Today.addReminder({ date: '2026-12-19', start: '16:00', title: 'stretch' });
+  const before = json(s.data);
+  const m = Today.markReminded(a.id, 1234);
+  ok(m.ok && s.data.calendar[0].reminded === 1234 && m.revert, 'markReminded marks the entry rung and returns its undo');
+  const again = Today.markReminded(a.id, 9999);
+  ok(again.ok && again.already && s.data.calendar[0].reminded === 1234, 'a second ring changes nothing: the first time stands');
+  ok(Today.revert(m.revert).ok && json(s.data) === before, 'undo puts the entry back exactly as it was (it may ring again)');
+  ok(!Today.markReminded(424242).ok, 'an entry that is not there is refused, not invented');
+  const mv = Today.moveEvent(a.id, { start: '17:00' });
+  ok(mv.ok && !('reminded' in s.data.calendar[0]), 'a moved reminder may ring again (moveEvent clears it)');
+}
+
 if (failures) { console.error(`✗ commands: ${failures} of ${checks} failed`); process.exit(1); }
 console.log(`✓ commands: ${checks} checks — every write returns its undo, undo is exact, a hand edit is a conflict`);

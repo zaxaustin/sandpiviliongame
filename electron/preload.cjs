@@ -102,4 +102,15 @@ contextBridge.exposeInMainWorld('desktopBridge', {
   /* One press, one sentence, a real number — whether THIS machine can keep
      up. Everything else about the voice was measured on one fast desktop. */
   kokoroBench: () => ipcRenderer.invoke('desktop-kokoro-bench'),
+
+  /* ----- SEBASTIAN KEEPS THE TIME (slice C1). The renderer hands over the
+     WHOLE schedule each time (the bells you set, from data/watch.js); the main
+     process keeps the clock, because the game loop stops when the window is
+     minimized. `watch-fired`: a bell rang (in front: show the card; behind: a
+     Windows notification went out). `watch-clicked`: you clicked one. Each
+     on…() returns a function that removes the listener. */
+  watchSchedule: (items) => ipcRenderer.invoke('desktop-watch-schedule', items),
+  watchState: () => ipcRenderer.invoke('desktop-watch-state'),
+  onWatchFired: (cb) => { const l = (_e, m) => cb(m); ipcRenderer.on('watch-fired', l); return () => ipcRenderer.removeListener('watch-fired', l); },
+  onWatchClicked: (cb) => { const l = (_e, m) => cb(m); ipcRenderer.on('watch-clicked', l); return () => ipcRenderer.removeListener('watch-clicked', l); },
 });

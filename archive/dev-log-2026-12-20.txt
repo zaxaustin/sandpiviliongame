@@ -226,3 +226,70 @@ Green: npm test (migrations 147 checks; ratchet 145, unchanged); live
 preflight, every-room, dogfood-walk, today-commands, butler-bar,
 sebastian-calendar, study-chain, tutorial-stages, note-authorship, backend;
 Electron note-search, records, resident-reach, tutorial-stage1.
+
+----------------------------------------------------------------------
+Later still: slice C1 -- Sebastian keeps the time
+----------------------------------------------------------------------
+THE BUG UNDER THE PROMISE: sweepReminders() ran from update(), on
+requestAnimationFrame, and rAF STOPS when the window is minimized. A bell
+could not reach the steward while they were in another app -- the one moment
+it matters, and the whole of the JARVIS ask ("interrupt me ... help me get
+back on track").
+
+Built, in three places, one decider:
+- data/watch.js (Today, pure): dueSoon() -- the bells you set, from an hour
+  ago (late is still news) to a day and a half ahead, local time, capped at
+  50 with the remainder named. cleanWatch() makes {notify, mutedUntil} the
+  only storable keys; isMuted() ends with the day.
+- electron/watch.cjs (main): a 15 s WALL-CLOCK tick, not a setTimeout per
+  item -- a timer set at 23:00 for 08:00 rides a laptop's sleep on a clock
+  that may not count it; a comparison cannot drift. powerMonitor resume ticks
+  at once (attached after 'ready': before it, powerMonitor THROWS, and my
+  first version swallowed that in a try -- the house failure mode, caught on
+  read-back). In front of you -> the renderer's own card; behind -> a Windows
+  notification. setAppUserModelId: the appId when packaged, execPath in dev
+  (no Start-menu shortcut exists for a dev run, and Windows drops toasts from
+  an app it cannot name).
+- ui/watch.js (Residents): the sweep and the ping card, MOVED out of
+  overlays.js, plus the hand-over (on start, every 30 s, on blur/hidden) and
+  "How he reaches you" in What Sebastian has done. While the clock is on, the
+  sweep never rings a bell the clock will ring; it still lets long-past bells
+  go quietly. The bell's bookkeeping goes through a new Today command,
+  markReminded(), with its undo like every write.
+
+THE LINE, written into DESIGN-PRINCIPLES objective 1 the same commit:
+"He asks; he doesn't watch." test/systems/watch.mjs fails if the clock file
+reaches for the screen, other windows, keystrokes, the network or other
+apps, or accepts a kind of notification that does not exist. Guard D (a
+clock never MOVES you) now finds an unpressed entry point WHEREVER it is
+defined -- it read overlays.js alone, and said so loudly the moment the sweep
+moved -- and watchFired is on its list.
+
+TESTED:
+- test/systems/watch.mjs, 27 checks; commands +5 (markReminded and its undo).
+- test/live/sebastian-watch.mjs (browser, stub bridge, clock pinned): off by
+  default and the old bell rings as before; on by mouse; a fired bell shows a
+  card and moves nothing; one decider; click opens the bar; quiet for today;
+  the web build says it is the desktop app's. Pictures read: off, on, quiet.
+  First run: one FAIL that was the test's -- the sweep rings one bell per pass
+  and waits while its card shows, so the 07:00 bell is reached later, WITH
+  the clock on. The check moved there, where it means more.
+- test/live/watch.cjs (Electron, the REAL watch.cjs, dist/, SP_NOTIFY_LOG):
+  A REMINDER REACHED THE LOG 11 s AFTER THE MINUTE WITH THE WINDOW MINIMIZED;
+  the minimized renderer marked it rung; clicking brought the Pavilion back
+  with the bar open. The in-front case depends on Windows giving a background
+  test focus: first run, focus was lost before the bell and the bell
+  correctly went out as a toast. The check now re-asks focus every second and
+  asserts the in-front path only when focus truly held -- otherwise SKIPPED,
+  never PASS, and it still checks the decision matched the window's state.
+BROKEN ON PURPOSE:
+- a bell that navigates (openCalendar in watchFired) -> guard D names it.
+- the one-decider line removed -> exactly "ONE DECIDER" fails.
+- the renderer's hand-over removed (rAF only, exactly as before C1), rebuilt,
+  watch.cjs: "no notification within 2 minutes" -- the case this slice
+  exists for fails, along with the five checks that hang off it.
+- found on read-back, not by a test: the calendar's bell checkbox still
+  promised "a quiet card ... never a popup" with notifications ON. A switch
+  that lies about what it does is rule 5. It now says what the bell will
+  really do on this machine today (card / card-or-notification / quiet), and
+  sebastian-watch checks the words.

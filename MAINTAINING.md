@@ -421,7 +421,16 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > `src/game/services/storage/migrations.js`, the version read from the save as
 > loaded, `test/systems/migrations.mjs` in `npm test` (five saves including the
 > steward's own field list), nine breakages in `test/sabotage/migrations.mjs`.
-> **Next: C1**, Sebastian's clock out of the game loop and Windows notifications.
+>
+> **✅ Slice C1, Sebastian keeps the time, landed 2026-12-20.** A bell you set
+> reaches you as a Windows notification **with the Pavilion minimized**
+> (`test/live/watch.cjs` proves it against the build). Opt-in in *What
+> Sebastian has done* → *How he reaches you*; *Quiet for today*; "He asks; he
+> doesn't watch" is in DESIGN-PRINCIPLES objective 1. The main process keeps
+> time in `electron/watch.cjs`; `data/watch.js` (Today) decides what;
+> `ui/watch.js` (Residents) hands it over, and holds the sweep and the ping
+> card, moved out of overlays.js. **Next: B1**, the track record's pure
+> derivation (`data/track-record.js`), then B2, the room.
 >
 > ## 🧭 THE ORDER OF WORK NOW LIVES IN [`ROADMAP.md`](ROADMAP.md) — 2026-12-19
 >

@@ -99,6 +99,23 @@ export function addTask(text, { source = 'You', date } = {}) {
     revert: { system: 'today', op: 'addTask', field: 'planner', date: k, id: spark.id, after: snap(spark) } };
 }
 
+/* ---- the bell has rung ------------------------------------------------------
+   Bookkeeping, not your record: it stops a reminder ringing twice. Called when
+   the in-app sweep rings it, when it is let pass because it is stale, and when
+   the desktop clock reports it rang outside the window. Like every write it
+   returns its undo, and undo puts the entry back as it was. */
+export function markReminded(id, at = Date.now()) {
+  const { data } = need();
+  const e = (data.calendar || []).find(x => x && x.id === id);
+  if (!e) return { ok: false, why: 'no-such-entry' };
+  if (e.reminded) return { ok: true, id, already: true, entry: e };
+  const before = snap(e);
+  e.reminded = at;
+  save();
+  return { ok: true, id, entry: e,
+    revert: { system: 'today', op: 'markReminded', field: 'calendar', id, before, after: snap(e) } };
+}
+
 /* ---- undo ------------------------------------------------------------------ */
 export function revert(r, { force = false } = {}) {   // force: the person saw both versions and chose to remove it anyway
   const { data } = need();
@@ -113,7 +130,7 @@ export function revert(r, { force = false } = {}) {   // force: the person saw b
   if (now !== r.after && !force) return { ok: false, conflict: true, now: list[i], then: JSON.parse(r.after) };
   /* a MOVE is undone by putting the entry back exactly as it was; an ADD by
      taking it out */
-  if (r.op === 'moveEvent') list[i] = JSON.parse(r.before);
+  if (r.op === 'moveEvent' || r.op === 'markReminded') list[i] = JSON.parse(r.before);
   else list.splice(i, 1);
   save();
   return { ok: true };

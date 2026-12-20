@@ -15,6 +15,7 @@ import { OWNERS, SETTINGS_OWNERS } from '../owners.js';
 
 export * from '../../data/daily-tasks.js';
 export * from '../../data/the-day.js';
+export * from '../../data/watch.js';   // what is due, and when (Sebastian keeps watch, C1)
 
 export * from './commands.js';
 

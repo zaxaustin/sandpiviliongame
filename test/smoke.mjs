@@ -6192,17 +6192,32 @@ for (const d of SEED_LIBRARY) {
   const UNPRESSED = {
     acceptDropAnywhere: 'a file dropped on the window — the drop is a press to SHELVE, never to navigate',
     sweepReminders:     'a clock comparison, not a request',
+    watchFired:         'a bell rang in the desktop clock (slice C1): the clock, not the visitor',
   };
-  const ovD = readFileSync(new URL('../src/game/ui/overlays.js', import.meta.url), 'utf8');
-  const codeD = ovD.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+  /* WHEREVER THE FUNCTION LIVES. This read overlays.js alone until 2026-12-20,
+     when sweepReminders moved to ui/watch.js and the guard said so at once,
+     which is the reason it fails rather than skips. Exactly one definition
+     under src/game/, or it is watching the wrong thing. */
+  const filesD = (function walk(u, out = []) {
+    for (const e of readdirSync(u, { withFileTypes: true })) {
+      if (e.isDirectory()) walk(new URL(e.name + '/', u), out);
+      else if (e.name.endsWith('.js')) out.push(new URL(e.name, u));
+    }
+    return out;
+  })(new URL('../src/game/', import.meta.url));
+  const codeOfD = new Map(filesD.map(f => [f.href, readFileSync(f, 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1')]));
   let bodiesD = 0;
   for (const fn of Object.keys(UNPRESSED)) {
-    const at = codeD.search(new RegExp('(?:export\\s+)?(?:async\\s+)?function\\s+' + fn + '\\s*\\('));
-    if (at < 0) {
-      fail(`smoke: guard D cannot find ${fn}() in overlays.js — it is watching a function that no `
-         + 'longer exists, so it is watching nothing');
+    const def = new RegExp('(?:export\\s+)?(?:async\\s+)?function\\s+' + fn + '\\s*\\(');
+    const homes = [...codeOfD].filter(([, c]) => def.test(c));
+    if (homes.length !== 1) {
+      fail(`smoke: guard D finds ${homes.length} definitions of ${fn}() under src/game/ — `
+         + (homes.length ? 'it cannot tell which one runs' : 'it is watching a function that no longer exists, so it is watching nothing'));
       continue;
     }
+    const codeD = homes[0][1];
+    const at = codeD.search(def);
     bodiesD++;
     let i = codeD.indexOf('{', at), depth = 0, end = i;
     for (; end < codeD.length; end++) {
@@ -6217,7 +6232,7 @@ for (const d of SEED_LIBRARY) {
          and this guard fails the exact fix it was written to require. */
       const withoutHandlers = body.replace(/on(?:click|change|input)="[^"]*"/g, ' ');
       if (new RegExp('(^|[^\\w$.])' + nav + '\\s*\\(').test(withoutHandlers)) {
-        fail(`overlays.js: ${fn}() calls ${nav}() — ${UNPRESSED[fn]}. Moving the visitor there is a `
+        fail(`${fn}() calls ${nav}() — ${UNPRESSED[fn]}. Moving the visitor there is a `
            + 'decision they did not make. Offer it (a button in the toast, a link in the panel) '
            + 'instead of doing it.');
       }

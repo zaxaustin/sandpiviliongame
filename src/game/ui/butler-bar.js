@@ -38,6 +38,7 @@ import * as Today from '../systems/today/index.js';
 import * as Records from '../systems/records/index.js';
 import { parseIntent, cleanPermissions } from '../data/intents.js';
 import { PLACES } from '../data/places.js';
+import { watchSection, setWatchNotify, setWatchQuiet } from './watch.js';
 
 let deps = {};
 /** deps: { talkTo, sendCurrentChatMessage, blip, sceneName, calendarDay, afterWrite } — filled by overlays.js.
@@ -84,6 +85,11 @@ export function butlerUndo(id, force) {
   ui.result = { text: 'Undone. ' + (r.already ? '(It was already gone.)' : '') };
   render();
 }
+/* How he reaches you (slice C1): each a press, each redrawn at once. */
+export function butlerSetNotify(on) { setWatchNotify(on); render(); }
+export function butlerQuiet(on) { setWatchQuiet(on); render(); }
+/** The desktop clock answered (supported or not): redraw if the bar is open. */
+export function butlerRefresh() { if (ui.open) render(); }
 export function butlerKeepMine() { ui.conflict = null; ui.result = { text: 'Kept your version. Nothing was undone.' }; render(); }
 
 /* ---- doing it ---------------------------------------------------------------- */
@@ -258,7 +264,7 @@ function ledgerView() {
   }).join('');
   const rest = data.butlerLog.length > SHOW ? `<div class="bbMore">…and ${data.butlerLog.length - SHOW} older (the last ${LEDGER_CAP} are kept)</div>` : '';
   return `<div class="bbHead">What Sebastian has done <button class="btn ghost bbSmall" onclick="butlerShowLedger(false)">← back</button></div>
-    ${permLine}${items || '<div class="bbLine bbQuiet">Nothing yet.</div>'}${rest}`;
+    ${permLine}${watchSection()}<div class="bbHead2">What he did</div>${items || '<div class="bbLine bbQuiet">Nothing yet.</div>'}${rest}`;
 }
 function render() {
   const out = $('butlerOut'); if (!out) return;

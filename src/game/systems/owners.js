@@ -67,6 +67,7 @@ export const SETTINGS_OWNERS = {
   showContextMeter: 'residents',
   showThinking: 'residents',
   sebPermissions: 'residents',
+  sebWatch: 'residents',          // how Sebastian reaches you: Windows notifications, quiet for today (C1)
 };
 
 /* Read by the code but NOT in the save yet, each with the reason. A field
@@ -87,7 +88,7 @@ export const NOT_YET_IN_SAVE = {
    them; when one moves, its path changes here in the same commit. */
 export const SYSTEM_FILES = {
   world:     ['main.js', 'scenes.js', 'render.js', 'data/places.js'],
-  today:     ['ui/daily-tasks.js', 'data/daily-tasks.js', 'data/the-day.js'],
+  today:     ['ui/daily-tasks.js', 'data/daily-tasks.js', 'data/the-day.js', 'data/watch.js'],
   library:   ['ui/study-table.js', 'data/book-storage.js', 'data/chapters.js', 'data/marks.js',
               'data/shelf-rules.js', 'data/book-title.js', 'data/demo-shelf.js'],
   records:   ['data/carrying.js', 'data/note-reach.js', 'data/note-versions.js', 'data/records.js',
@@ -98,7 +99,7 @@ export const SYSTEM_FILES = {
               'data/lesson-doc.js', 'data/course-folder.js'],
   growth:    ['data/growth.js', 'data/badges.js', 'ui/tree-canvas.js'],
   residents: ['ui/residents.js', 'ui/messages.js', 'data/messages.js', 'data/roles.js', 'data/memory.js',
-              'data/intents.js', 'ui/butler-bar.js'],
+              'data/intents.js', 'ui/butler-bar.js', 'ui/watch.js'],
   research:  [],
   community: ['ui/missions.js', 'data/missions.js', 'data/commons-packets.js', 'data/bequests.js',
               'data/sourcing.js'],

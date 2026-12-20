@@ -49,7 +49,7 @@ column counts places in `src/game/` outside `data/` that mention the field
 | field | what it is | mentions |
 |---|---|---|
 | `planner` | per-day blocks and the Writing Desk's day | 36 |
-| `calendar` | Sebastian's calendar: events and reminders | 12 |
+| `calendar` | Sebastian's calendar: events and reminders. An entry's `reminded` (ms) marks a bell rung, by the in-app sweep or the desktop clock, through `Today.markReminded` | 12 |
 | `dailyTasks` | Today's Tasks, newest first; only today's entry is live | 17 |
 | `taskStats` | done, streak, best, lastDone (see DESIGN-PRINCIPLES, objective 2) | 7 |
 | `paths` | ideas you pick up and walk; no due dates | 14 |
@@ -126,7 +126,7 @@ column counts places in `src/game/` outside `data/` that mention the field
 | field | what it is |
 |---|---|
 | `saveVersion` | **the migration key** (since 2026-12-20). Read from the save AS LOADED, stamped by `migrate()` (§5) |
-| `settings` | a bag of keys. **Each key gets an owner:** `carryForwardSparks` → Today, `localBookCap` → Library, `sebPermissions` → Residents (`{remind, note, todo, event, reschedule}`, all false until you say "always"; `cleanPermissions()` in `data/intents.js` makes anything else unstorable), and any new key names its owner in `OWNERS` |
+| `settings` | a bag of keys. **Each key gets an owner:** `carryForwardSparks` → Today, `localBookCap` → Library, `sebPermissions` → Residents (`{remind, note, todo, event, reschedule}`, all false until you say "always"; `cleanPermissions()` in `data/intents.js` makes anything else unstorable), `sebWatch` → Residents (2026-12-20: `{notify, mutedUntil}`, how Sebastian reaches you: Windows notifications off until you turn them on, quiet until the end of a day; `cleanWatch()` in `data/watch.js` makes anything else unstorable), and any new key names its owner in `OWNERS` |
 
 **Two stray reads to resolve in step 1:** `data.profile` (read by
 `initNoteAuthor` in `overlays.js`, absent from `freshData()`) and `data.hits`

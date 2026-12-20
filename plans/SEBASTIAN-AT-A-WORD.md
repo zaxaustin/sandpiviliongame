@@ -256,6 +256,17 @@ reminder fires while a panel is open; zero page errors; existing suites green.
 **Rule 2:** build, screenshot the bar (empty, typing, card, done), read every
 picture, then a blind look.
 
+## Slice 3 · Sebastian keeps watch (from plans/HANDOFF-2026-12-21.md §C)
+
+**C1 ✅ 2026-12-20: the clock, and notifications that reach you.** The bells
+you set reach you as Windows notifications with the Pavilion minimized
+(`electron/watch.cjs` keeps the time; `data/watch.js` decides what;
+`ui/watch.js` hands it over and shows the card). Off until you press **Let them
+reach me outside the Pavilion** in *What Sebastian has done*; **Quiet for
+today** in one press. **He asks; he doesn't watch** (DESIGN-PRINCIPLES
+objective 1). C2 (check-ins and drift), C3 (tray) and C4 (hotkey) are next,
+in the handoff's order.
+
 ## Next slice (voice)
 
 Push-to-talk into the same bar: local Whisper through `@huggingface/transformers`

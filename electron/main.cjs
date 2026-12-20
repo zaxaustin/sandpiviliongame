@@ -13,6 +13,12 @@ const { spawn } = require('child_process');
 
 const DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173';
 
+/* Windows shows a notification only for an app it can name. The installed
+   app's name is the appId (package.json build.appId), which the installer
+   registers on its Start-menu shortcut; an unpackaged dev run has no such
+   shortcut, so it goes by its executable, as Electron's own docs advise. */
+if (process.platform === 'win32') app.setAppUserModelId(app.isPackaged ? 'com.sandpavilion.app' : process.execPath);
+
 let mainWindow = null;
 function createWindow(){
   const win = new BrowserWindow({
@@ -441,6 +447,12 @@ ipcMain.handle('desktop-kokoro-start',   async (e, { text, voice }) => kokoro.st
 ipcMain.handle('desktop-kokoro-next',    async (e, { jobId }) => kokoro.next(jobId));
 ipcMain.handle('desktop-kokoro-stop',    async (e, { jobId }) => kokoro.stop(jobId));
 ipcMain.handle('desktop-kokoro-bench',   async () => kokoro.bench());
+
+/* ----- SEBASTIAN KEEPS THE TIME (slice C1, 2026-12-20). The main process
+   holds the clock because the renderer's game loop stops when the window is
+   minimized. It knows only the bells the visitor set; see electron/watch.cjs. */
+const watch = require('./watch.cjs');
+watch.register(ipcMain, () => mainWindow);
 
 app.whenReady().then(createWindow);
 app.on('window-all-closed', () => { if(process.platform !== 'darwin') app.quit(); });
