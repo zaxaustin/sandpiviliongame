@@ -366,7 +366,9 @@ order, each its own branch (today's record: `archive/dev-log-2026-12-21.txt`):
 3. ✅ **The next honest step → Today's Tasks** (B4). *Built 2026-12-21:
    📋 Take it into today on the record's next step, down the Course Board's own
    `courseToTasks` road.*
-4. **The badge popup, and Sebastian's judgemental-sounding line.**
+4. ✅ **The badge popup, and Sebastian's judgemental-sounding line.** *Built
+   2026-12-21: the toast bottom-left, 2.6 s, held while you type; the calendar
+   line is `mirrorLine()`, a plain fact, with **Answer it** when it asks.*
 5. **The Today extraction, under the ownership rule** (P1, the calendar).
 6. **A fresh beta installer** (0.1.0-beta.8.1), used as the daily environment.
 

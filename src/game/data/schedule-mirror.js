@@ -257,7 +257,7 @@ export function mirrorLine(data, opts) {
   const unansweredToday = m.answers.unanswered.items.filter(r => r.date === m.today);
   if (unansweredToday.length) {
     const r = unansweredToday[0];
-    return { kind: 'answer', text: '“' + r.title + '” ended at ' + r.end + ' and has no answer yet. Kept it, partly, or not today?', link: r.link };
+    return { kind: 'answer', id: r.id, date: r.date, text: '“' + r.title + '” ended at ' + r.end + ' and has no answer yet. Kept it, partly, or not today?', link: r.link };
   }
   const by = (k) => m.observations.find(o => o.kind === k);
   if (by('task')) return by('task');

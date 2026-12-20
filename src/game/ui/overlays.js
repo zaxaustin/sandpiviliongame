@@ -126,6 +126,7 @@ export { openMissions };
 import { groundingPlan, lookupTerms } from '../data/lookup.js';
 import { renderTreeGraph } from './tree-graph.js';
 import { placesByScene } from '../data/places.js';
+import { mirrorLine } from '../data/schedule-mirror.js';
 import { storageBadge, storageOf, storageSummary, localRoom, nextDestination,
          STORAGE_STATES, DEFAULT_LOCAL_BOOK_CAP, LOCAL_CAP_MIN, LOCAL_CAP_MAX,
          normalizeCap, estimatedBytes, humanBytes, AVG_BOOK_BYTES,
@@ -1247,32 +1248,22 @@ function monthLabel(ym){ const {y,m}=ymParts(ym); return new Date(y,m-1,1).toLoc
 function dayLabel(dk){ return new Date(dk+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}); }
 function eventsOn(dk){ return (data.calendar||[]).filter(e=>e.date===dk).sort((a,b)=>(a.start||'').localeCompare(b.start||'')); }
 
-/* Sebastian's scripted advisory line — the same overbooked / empty /
-   neglected / well-kept read the plan calls for, in his own voice, and
-   crucially computed with NO AI needed (step 6). Shown at the top of the
-   calendar so a visitor who never connected a local model still gets the
-   human read. A priority ladder: the thing most worth saying, said once. */
-function butlerAdvisoryLine(){
-  const k=todayKey();
-  const t=new Date(k+'T00:00:00'); t.setDate(t.getDate()+1);
-  const tomorrow=dateKey(t.getFullYear(),t.getMonth()+1,t.getDate());
-  const todays=eventsOn(k);
-  const tomorrows=eventsOn(tomorrow);
-  const open=openSparks();
-  const overdue=upcomingItems().filter(i=>i.due<k); // events are pre-filtered out of the past, so this is courses/grants
-  const day=data.planner[k];
-  const intention=(day&&day.intention||'').trim();
-  const tended=((day&&day.blocks)||[]).filter(b=>b.state==='tended').length;
+/* Sebastian's line at the top of the calendar: ONE PLAIN FACT about today,
+   from the schedule mirror (data/schedule-mirror.js mirrorLine), with NO AI.
 
-  if(overdue.length) return `A word before we go on, sir: ${overdue.length===1?'one thing has':overdue.length+' things have'} slipped past ${overdue.length===1?'its':'their'} due date. Not a scolding — a reminder, which is my job.`;
-  if(open.length>=3) return `You set ${open.length} intentions earlier that haven't been acted on. I've not forgotten them — shall we set one or two on the calendar and make them real?`;
-  if(todays.length>=3) return `You've ${todays.length} things on the books today, sir. Something may have to give, and better you choose than the clock.`;
-  if(!todays.length && !intention && !tended) return `The day's a blank page so far. No judgement — but if it's blank by accident rather than on purpose, shall we decide something worth doing on it?`;
-  if(!todays.length && !tomorrows.length) return `Nothing on the books today or tomorrow. A clear stretch is a fine thing when it's chosen — shall we spend a little of it on purpose?`;
-  if(intention && tended && !overdue.length) return `The day's in good order, sir — an intention set and work already tended. Noted, and well done.`;
-  if(todays.length) return `${todays.length===1?'One thing':todays.length+' things'} on today's calendar. I'll keep it in view; call on me if the shape of it wants changing.`;
-  return `Tomorrow has ${tomorrows.length===1?'one thing':tomorrows.length+' things'} on it, today's clear. I'll have it ready when it comes, sir.`;
-}
+   ⚠ IT USED TO GRADE YOU, and that is why it changed (2026-12-21, Stage 1:
+   "address … Sebastian's judgemental-sounding line"). Its ladder said
+   "Something may have to give, and better you choose than the clock" about
+   three entries in a day eleven hours free, "slipped past their due date",
+   "No judgement — but…", and "Noted, and well done." A verdict on your day,
+   in either direction, is the judge the track record refuses to be. Now it
+   says what is on the calendar and how much of it is timed, the longest free
+   stretch, today's task with no time, or a 🎯 block still waiting for your
+   answer — each with its reason in the mirror, and the judging words are a
+   failing check in test/systems/schedule-mirror.mjs. What it no longer
+   mentions (passed due dates, unplanted sparks) has its own place: Upcoming
+   and Still Open. */
+function butlerAdvisoryLine(){ return mirrorLine(data, { now: new Date() }); }
 
 export function openCalendar(){
   /* Always land on "now", not wherever you last paged to — and since
@@ -1292,7 +1283,12 @@ function calendarHeader(){
   return `<button class="xbtn" onclick="closeUI()">Esc ✕</button>
     <h2>📅 Sebastian's Calendar</h2>
     <div class="card" style="cursor:default;border-color:#8a6f4a;background:#241d14">
-      <div class="s" style="color:#d8c39c;font-size:13px;line-height:1.6">🎩 ${esc(butlerAdvisoryLine())}</div>
+      ${(()=>{ const l=butlerAdvisoryLine();
+        /* A question with no way to answer it is a door onto nothing: when the
+           line asks about a 🎯 block, the press goes to its three answers. */
+        const go = l.kind==='answer'
+          ? ` <button class="btn ghost" id="calLineAnswer" style="font-size:11.5px;padding:3px 9px" onclick="calSelectDay('${l.date}');setTimeout(()=>document.getElementById('calKept-${l.id}-kept')?.scrollIntoView({block:'center'}),60)">Answer it</button>` : '';
+        return `<div class="s" style="color:#d8c39c;font-size:13px;line-height:1.6">🎩 ${esc(l.text)}${go}</div>`; })()}
     </div>`;
 }
 function renderCalendarMonth(){
@@ -1538,12 +1534,41 @@ document.getElementById('dialog').addEventListener('pointerdown',e=>{
    so the panel doubles as a "things to try" checklist without forcing
    a walkthrough on anyone who'd rather just wander. ----- */
 let badgeToastTimer=null;
+/* NEVER WHILE YOU ARE TYPING (2026-12-21, Stage 1). A badge earned while the
+   cursor is in a box (a waypoint added from its URL field, say) waits until
+   you leave the box, and badges that pile up while you type are said once,
+   together. data/badges.js already refuses to AWARD from an autosave ("a
+   machine congratulating them for typing"); this is the same courtesy for
+   the SHOWING. The badges themselves are unchanged — the steward kept all
+   of them. */
+let badgeQueue=[], badgeWaiting=false;
+function typingNow(){
+  const a=document.activeElement; if(!a) return false;
+  if(a.isContentEditable || a.tagName==='TEXTAREA') return true;
+  return a.tagName==='INPUT' && !/^(button|checkbox|radio|range|submit|reset|file|color)$/i.test(a.type||'');
+}
+function badgeFocusOut(){
+  setTimeout(()=>{ if(typingNow()) return;
+    document.removeEventListener('focusout', badgeFocusOut, true); badgeWaiting=false; flushBadgeToasts(); }, 60);
+}
 export function showBadgeToast(b){
+  badgeQueue.push(b);
+  if(typingNow()){
+    if(!badgeWaiting){ badgeWaiting=true; document.addEventListener('focusout', badgeFocusOut, true); }
+    return;
+  }
+  flushBadgeToasts();
+}
+function flushBadgeToasts(){
+  const list=badgeQueue.splice(0); if(!list.length) return;
   const el=document.getElementById('badgeToast'); if(!el) return;
-  el.innerHTML = `<div class="bIcon">${b.icon}</div><div><div class="bT">New badge: ${esc(b.name)}</div><div class="bS">${esc(b.desc)}</div></div>`;
+  const b=list[0];
+  el.innerHTML = list.length===1
+    ? `<div class="bIcon">${b.icon}</div><div><div class="bT">New badge: ${esc(b.name)}</div><div class="bS">${esc(b.desc)}</div></div>`
+    : `<div class="bIcon">${b.icon}</div><div><div class="bT">New badges: ${esc(list.map(x=>x.name).join(', '))}</div><div class="bS">All of them are in 🏅 Badges, in the menu.</div></div>`;
   el.classList.add('show');
   clearTimeout(badgeToastTimer);
-  badgeToastTimer=setTimeout(()=>el.classList.remove('show'),4200);
+  badgeToastTimer=setTimeout(()=>el.classList.remove('show'),2600);
   blip(880,.07); setTimeout(()=>blip(1100,.09),80);
 }
 /* The same strip, carrying a plain sentence instead of a badge. Added for the

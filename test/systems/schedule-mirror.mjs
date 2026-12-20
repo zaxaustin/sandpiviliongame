@@ -126,6 +126,27 @@ const m = scheduleMirror(C(BASE), { now: NOW });
   ok(!late.observations.some(o => o.kind === 'free'), 'after the counted day ends, it says nothing about free time');
 }
 
+/* ---- 3b · the calendar's own line is the mirror's, and judges nothing ----
+   Stage 1, 2026-12-21: "Sebastian's judgemental-sounding line". The header of
+   Sebastian's Calendar used to carry its own ladder of verdicts ("something
+   may have to give", "slipped past their due date", "well done"). It must now
+   come from mirrorLine(), and no judging word may sit in the code that draws
+   it. Read from the source, comments stripped (a comment quoting the OLD
+   words is history, not a sentence anybody sees). */
+{
+  const ov = stripCommentsKeepLines(readSource(new URL('../../src/game/ui/overlays.js', import.meta.url)));
+  const at = ov.indexOf('function butlerAdvisoryLine(');
+  const end = ov.indexOf('\nfunction renderCalendarMonth(', at);
+  const header = at >= 0 && end > at ? ov.slice(at, end) : '';
+  ok(header.length > 80, 'found the calendar line and header in overlays.js (' + header.length + ' chars) — a scrape that finds nothing must not pass');
+  ok(/mirrorLine\(data/.test(header), 'the calendar\'s line comes from mirrorLine(), the one place its words are judged');
+  const esc = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const judging = new RegExp('(^|[^a-z])(' + JUDGING.map(esc).join('|') + '|no judgement|in good order|blank page)([^a-z]|$)', 'i');
+  const hit = header.match(judging);
+  ok(!hit, 'no judging word in the code that draws the calendar\'s line: ' + (hit && hit[0]));
+  ok(/calKept-/.test(header) && /kind==='answer'/.test(header), 'when the line asks for an answer, the header offers the press to give it');
+}
+
 /* ---- 4 · subjects are yours, or it does not know ------------------------ */
 {
   const t = m.toward.find(x => x.subject === (ELEC.track || ELEC.title));

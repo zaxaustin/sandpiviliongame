@@ -130,3 +130,37 @@ copy and says why, the Tasks board shows it). module-checklist and missions
 (the Board's own press) still green. Picture read: _tr-5-take. Golden
 master re-recorded for the intended change (openTrackRecord).
 
+==== 4 · THE BADGE POPUP, AND SEBASTIAN'S LINE ====
+
+THE TOAST. It sat top-centre, which is where every panel's title is (the
+morning walk, the usability scout's six pictures, and today's own track
+record picture). Now: bottom-left, max 250 px, 2.6 s, pointer-events none.
+And NEVER WHILE YOU ARE TYPING: a badge earned with the cursor in a box (a
+waypoint added from its URL field) waits for focusout, and several that pile
+up are said once together ("New badges: …"). badges.js already refused to
+AWARD from typing; this is the same courtesy for SHOWING. The badges are
+unchanged (the steward kept all 25).
+
+THE LINE. butlerAdvisoryLine() was a ladder of verdicts: "Something may have
+to give, and better you choose than the clock" (about three entries in a
+mostly free day), "slipped past their due date", "No judgement — but…",
+"Noted, and well done." It is now mirrorLine() from the schedule mirror: a
+🎯 block with no answer yet ("Kept it, partly, or not today?" with an Answer
+it press that brings the three answers on screen), today's task with no
+time, or how much of today is timed plus the longest free stretch. What it
+no longer mentions (passed due dates, sparks not planted) has its own place,
+Upcoming and Still Open.
+
+Guards: test/systems/schedule-mirror.mjs §3b reads the header's source
+(comments stripped): it must call mirrorLine(data, carry no judging word,
+and offer the answer press. Broken on purpose: "Something may have to give"
+put back -> named ("have to give"). test/live/calm-words.mjs (new, in the
+CLAUDE.md list): the toast covers neither the menu's title nor its ✕; held
+while the cursor is in #wpUrl, said on leaving; the calendar's line, its
+press, the answer kept, then a plain fact. Broken on purpose: the hold
+disabled -> "NOT said while the cursor is in a box" fails.
+
+Green: sebastian-calendar, today-commands, sebastian-watch, dogfood-walk,
+every-room. Pictures read: _calm-1-toast, _calm-2-line. Golden master
+re-recorded for the intended change: openCalendar (and its day view).
+
