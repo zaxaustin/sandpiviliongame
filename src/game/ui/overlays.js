@@ -12063,6 +12063,12 @@ function renderReviewQueue(){
       <div id="dropMsg" class="meta"></div>
       <label style="margin-top:10px;color:#e0a43c">📚 Which shelf? — leave it Unfiled for a mixed batch; pick one only when every file is that subject</label>
       <select id="rmTradition" style="width:100%;background:#1b140d;border:2px solid #8a6a3a;border-radius:7px;color:#f5e9d4;font-family:inherit;font-size:13.5px;padding:9px 11px">
+        ${/* UNFILED FIRST, AND CHOSEN (S4, 2026-12-21). The label and the batch
+             comment said "leave it Unfiled", and there was no such option: the
+             first shelf, Theravada, was the default for every hand-added book
+             AND every batch drop, the one trap the sorter cannot undo. '' is
+             what shelveAsPersonal already files as the unsorted pile. */''}
+        <option value="" selected>📥 Unfiled — the sorting pile (sort it later)</option>
         ${TRADITIONS.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('')}
       </select>
       <label style="margin-top:10px">Title</label><input type="text" id="rmTitle" placeholder="e.g. On the Duty of Civil Disobedience">
@@ -12556,8 +12562,12 @@ export async function shelveManualFormNow(){
   // second click; the shelf stays picked in case you're adding several to it.
   ['rmTitle','rmAuthor','rmBody','rmLicense','rmSource'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   const dm=document.getElementById('dropMsg'); if(dm) dm.textContent='';
-  if(msg) msg.innerHTML='“'+esc(title)+'” is in your Library now — on the <b>'+esc(res.shelf)
-    +'</b> shelf, marked 👤 as your own. Walk to that shelf in the Library, or find it in the Index search.';
+  /* Said where it actually went (the unsorted pile is "Personal" inside, and
+     "the Personal shelf" named a place nobody can find), and a door to it:
+     a success line with no way to the thing is a dead end (S4). */
+  if(msg) msg.innerHTML='“'+esc(title)+'” is in your Library now — '
+    +(res.shelf==='Personal' ? 'in your <b>Unfiled</b> pile, ready to sort' : 'on the <b>'+esc(res.shelf)+'</b> shelf')
+    +', marked 👤 as your own. <button class="btn" id="rmOpenNow" style="font-size:12px;padding:4px 10px;margin-left:4px" onclick="closeUI();continueBook(\''+jsq(res.slug)+'\')">📖 Open it now</button>';
   // A short cooldown on the button — a clear "done, don't double-add" beat.
   const btn=document.getElementById('shelveNowBtn');
   shelveNowCooldown=true;

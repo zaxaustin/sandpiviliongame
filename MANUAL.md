@@ -588,7 +588,9 @@ your own standing instructions, so you can watch them take effect.
   batch fetched by a connector.)
 - **The longer form** — at the **Caravan Desk** (Workshop) or via *Add a text by
   hand*: drop an
-  `.epub` or `.txt`, pick a shelf, press **📚 Add to my Library now**. **Your
+  `.epub` or `.txt`, pick a shelf (it starts on **📥 Unfiled**, the sorting
+  pile, which is right for a mixed batch), press **📚 Add to my Library now**,
+  and **📖 Open it now** is right there on the line that says where it went. **Your
   Shelf is yours — no license or source needed.** A personal copy for your own
   reading is your business; leave those fields blank, pick any shelf, and it's
   in. (Only the shared **review queue** — a certified library for others —

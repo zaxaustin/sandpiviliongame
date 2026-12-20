@@ -322,3 +322,26 @@ checked before entries). intents.mjs +4 cases (incl. "add milk to my list" still
 a to-do); the three note cases failed on the old code before the fix (3 of 293).
 MANUAL's command table names it. Pure parse; the bar renders a note reading the
 same way whatever words made it (butler-bar.mjs drives a note end to end).
+
+==== S4 · A HAND-ADDED BOOK, AND EVERY BATCH, LAND UNFILED ====
+
+The scout's hand-added book went to Theravada. Worse than reported: the
+batch-drop handler's own comment says "the picker DEFAULTS to unfiled", and
+the picker had NO unfiled option, so the first shelf (Theravada) was the
+default for every batch drop too. That is the trap the comment was written
+about: a mixed pile on a named shelf is the one state the sorter will not
+touch ("deliberately leaves alone anything you have already placed").
+
+  · '📥 Unfiled — the sorting pile' is the first option, and selected
+    (value '', which shelveAsPersonal already files as 'Personal').
+  · The success line says "in your Unfiled pile" (it used to say "the
+    Personal shelf", a place nobody can find), and has 📖 Open it now
+    (continueBook: the text, not the cover).
+
+test/live/add-by-hand.mjs (new, in CLAUDE.md's list): the picker starts on
+Unfiled; one book typed in by mouse lands there and says so; Open it now opens
+the text; a two-file batch with the picker untouched lands Unfiled. Broken on
+purpose (option removed): 4 FAILs, the batch landing "Theravada, Theravada".
+Picture read: add-1-done. Green: book-resume, preflight, every-room,
+dogfood-walk, librarian-safety, bundle, butler-bar; golden master identical.
+
