@@ -404,6 +404,19 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 
 ## What's next
 
+> ## 🧭 THE ORDER OF WORK NOW LIVES IN [`ROADMAP.md`](ROADMAP.md) — 2026-12-19
+>
+> After a pause (last code 2026-09-30), the steward asked for the codebase to be
+> built "like senior engineers" as a **modular monolith**, guided by four
+> founding documents written from the code as measured:
+> [`DESIGN-PRINCIPLES.md`](DESIGN-PRINCIPLES.md) ·
+> [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
+> [`DATA-ARCHITECTURE.md`](DATA-ARCHITECTURE.md) · [`ROADMAP.md`](ROADMAP.md).
+> **They are PROPOSED until the steward agrees them** (ROADMAP Phase 0). The
+> next code is ROADMAP step 1: `systems/owners.js` and the write ratchet. The
+> entries below are history, kept until this file is trimmed (ROADMAP health
+> track).
+
 > ## 🚪 THE COURSE BOARD IS A ROOM NOW, AND THE DAY IS FINDABLE — 2026-09-04
 >
 > Full account in [`archive/dev-log-2026-09-04.txt`](archive/dev-log-2026-09-04.txt).

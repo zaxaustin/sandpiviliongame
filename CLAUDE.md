@@ -13,6 +13,11 @@ before starting. This project asks to be built with care, not rushed.
 
 ## Get oriented, in order
 
+0. **The four founding documents (2026-12-19)**: `DESIGN-PRINCIPLES.md` (the
+   four objectives, and the test every feature must pass), `ARCHITECTURE.md`
+   (the modular monolith: systems, owners, layers), `DATA-ARCHITECTURE.md`
+   (every save field and its owner) and `ROADMAP.md` (the agreed order of work).
+   A change that contradicts them changes them in the same commit.
 1. **`MAINTAINING.md`** — what's built, the invariants, the code map, what's
    next. A snapshot of *now*. Trust it over your own guesses.
 2. **The latest `archive/dev-log-*.txt`** — what was tried, what broke, what was

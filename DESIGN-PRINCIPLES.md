@@ -1,0 +1,182 @@
+# Design principles: what the Sand Pavilion is for
+
+*Written 2026-12-19, one of four founding documents, alongside
+[ARCHITECTURE.md](ARCHITECTURE.md), [DATA-ARCHITECTURE.md](DATA-ARCHITECTURE.md)
+and [ROADMAP.md](ROADMAP.md).*
+
+**Status: draft for the steward's agreement.** The four objectives are the
+steward's own words from 2026-12-19. Everything else here is gathered from rules
+the project has already paid for (CLAUDE.md, MAINTAINING.md and the plans), so
+nothing below is new policy except where it says *proposed*.
+
+This is the document to open when a feature is being argued about. ARCHITECTURE
+says *how* the code is built. This says *why the thing exists at all*, and
+therefore what to cut.
+
+---
+
+## The four objectives
+
+> *"We have already built what I want the Sand Pavilion to be … what I want to
+> do is be able to streamline what we currently have to fit these four
+> objectives."* (the steward, 2026-12-19)
+
+Every room, panel, notification and number in the Pavilion should serve at least
+one of these. A feature that serves none of them is **moved to the Inner court**
+(see [THE-THREE-COURTS](plans/THE-THREE-COURTS.md)), not deleted. *Demoting is
+reversible; cutting is not.*
+
+### 1 · A place to arrive, not a dashboard demanding attention
+
+> *When you open the Pavilion, it should feel like entering a place. It should
+> gently show what's happening in your world without presenting twenty urgent
+> things to do.*
+
+**What it asks of the code:**
+- **One arrival surface.** Today it is spread across ☀ Today, Still Open,
+  Upcoming, the Stand-up, the calendar, the due badge and Welcome back. Five
+  of them answer the same question: *what is waiting for me?*
+- **A short list, capped, with the remainder named.** "3 things, and 4 more
+  when you want them", never a wall. `data/the-day.js` already has the four
+  rules that keep the day from becoming a nag; the arrival surface is built on
+  those rules, not beside them.
+- **Nothing is "late".** Things are *past their date* (changed 2026-09-29).
+  Coming back after a month is a welcome, not a bill.
+- **Passive, never pushed.** A glanceable badge you can ignore; no pop-up, and
+  never on by default. Reminders fire only because you set them.
+
+**It forbids:** red counts, urgency colour, a menu of 29 doors as the first
+thing a person sees, and "you haven't visited in N days".
+
+### 2 · Growth that is visible but not coercive
+
+> *Your garden, learning tree, projects, library, and world can reflect the
+> things you've invested in. Progress should represent real development, not
+> simply time spent clicking.*
+
+**What it asks of the code:**
+- **Growth is DERIVED from artifacts, never stored as points.** The living tree
+  grows from notes you wrote, modules you finished, books you brought in
+  (`data/growth.js`). The quest is `stageState()` and your own courses, rendered
+  (`data/tutorial.js` refuses to be a second progress system). There is no XP,
+  no level and no score anywhere, and that is a rule, not an accident.
+- **No numbers on the tree.** Decided 2026-09-26.
+- **Every mark of growth points at the thing that made it.** Click a leaf and
+  you reach the note. Growth you cannot trace to your own work is decoration
+  that lies.
+- **Nothing locks the learning.** *The gate is on the claim, never on the
+  learning.* Reading a mission, a course or a book is open to everyone on day
+  one.
+
+**It forbids:** rewarding a click for being a click, streak pressure, loss
+framing ("your tree will wilt"), and any comparison with another person.
+
+**⚠ Where the code contradicts this today, for the steward to decide:**
+
+| what | why it conflicts | proposal |
+|---|---|---|
+| Badge `first-menu`, "Knowing the Way Out": opening the pause menu | rewards a click, not development | keep it as tutorial guidance but stop calling it an achievement, or retire it |
+| Badges `first-steps` (walk anywhere) and `first-cast` (cast a line) | the same | the same |
+| The daily-task streak (`🔥 N days in a row`, plus badges `streak-3/7/30`) | **a stated exception** kept 2026-08-09 at the steward's instruction; `data/daily-tasks.js` admits it is "a stick however gently drawn" | **ask again** in the light of objective 2. Its honest replacement already exists: "25 days of work, whenever they were" (`twentyfive-tasks`) counts what you did without punishing a gap |
+
+### 3 · Turn intentions into meaningful action
+
+> *A person might arrive wanting to learn electronics, understand a Buddhist
+> text, write a story, or improve their livelihood. The Pavilion should help
+> them turn that intention into manageable steps.*
+
+**What it asks of the code:**
+- **One road from "I want to…" to "today I will…".** The pieces exist: an idea
+  becomes a Path, a Path or a course becomes steps, a step becomes a daily task,
+  and a finished task leaves an artifact. Today the road runs through about six
+  rooms with different words for the same move. It should be one verb chain
+  with one vocabulary.
+- **Steps are small enough to start today.** The model may *draft* steps; the
+  person promotes them (rule 9). A step names where it happens and what it
+  leaves behind.
+- **Three tiers that are not the same word** (THE-THREE-TIERS): a *daily task*
+  is one day; a *quest* is the path to graduation and is derived, not stored; a
+  *mission* comes after graduation and is gated only on the claim.
+- **Sebastian is the fast lane.** One keystroke and one sentence ("remind me at
+  4", "open the Library", "note: …") turns an intention into an action without
+  walking anywhere. That is [SEBASTIAN-AT-A-WORD](plans/SEBASTIAN-AT-A-WORD.md).
+
+**It forbids:** plans nobody can act on today, dead ends (every artifact must be
+reachable *and* actionable from where you see it), and a model writing steps
+into your plan without a press.
+
+### 4 · Community based on contribution, not popularity
+
+> *I would reward useful teaching, thoughtful feedback, collaboration, and
+> sharing knowledge. I would avoid follower counts, popularity rankings, and
+> competitive leaderboards as the primary measure of value.*
+
+**What it asks of the code:**
+- **What is recorded is what was GIVEN and what it was USED FOR.** A receipt
+  ("your course was walked by someone who wrote back") is the unit of standing,
+  not a count of likes or followers (CREDIT-AND-COMMONS S1).
+- **Credit flows back to the giver** with provenance: who made it, from what,
+  under what licence. `data/sourcing.js` and `visibility.js` are the
+  vocabulary.
+- **Contribution opens the Inner court**: having authored a course, not having
+  been popular. That gate is already specified (THE-THREE-COURTS).
+- **Nothing moves by itself.** Work becomes shared only because a person
+  deliberately handed it over. No feed decides for you.
+
+**It forbids:** follower counts, public leaderboards, ranking people against
+each other, and an engagement-maximising feed. Mission ranks F→S are a record
+of *your own* path and must never be shown as a comparison between people.
+
+---
+
+## The principles underneath, already paid for
+
+These come from earlier scars. Each is in CLAUDE.md with its story; they're
+listed here because every one of the four objectives leans on them.
+
+1. **The visitor is the author.** Writing into a person's record or moving them
+   needs a press. A model's words are stamped as the model's and never read
+   back as theirs. Speed is free; authorship is not. *(CLAUDE.md rule 9.)*
+2. **The pace is a person, not a spinner.** Slowness lives only where it *is*
+   someone, as a character's speaking rate. Machine latency is a cost, never
+   dressed up as pace.
+3. **No background work, ever.** Every AI call is triggered by a human action.
+   No polling, no sync, no upload.
+4. **Deterministic code first.** Counting, matching and de-duplicating are done
+   in code. The model is for what code cannot do.
+5. **Say "I don't know".** A wrong answer is worse than none, because a note
+   will cite it.
+6. **Absent or locked, never degraded.** A feature that needs something missing
+   says so plainly and says how to turn it on.
+7. **Nothing is a dead end. One keystroke to anywhere.** Built but unreachable
+   is the same as unbuilt.
+8. **Local-first, and labelled.** No cloud account is required. Anything that
+   leaves the machine says ☁ where the person is looking.
+9. **Ownership through making.** The Library starts empty because *filling it
+   yourself* is the point. The same holds for the tree and the courses.
+10. **Guidance, not enforcement.** The line is at *spreading*, not *holding*.
+    Never audit a person's own shelf.
+11. **The low-res look is a resource choice.** The machine's power goes to the
+    model and the index.
+
+---
+
+## The feature test
+
+Before building or keeping anything, answer these in order. A "no" on 1 means
+Inner court or out. A "no" on 2 to 5 means redesign.
+
+1. **Which of the four objectives does it serve?** Name one. "It's cool" means
+   Inner court.
+2. **Does it pass rule 9?** Does it write or move without a press? Whose words
+   end up in the record?
+3. **Does it add to the arrival surface?** If yes, is it capped, passive and
+   free of urgency?
+4. **Does it show growth?** If yes, is that growth derived from an artifact
+   and traceable to it, and free of numbers that judge?
+5. **Does it touch another person?** If yes, does it record contribution
+   rather than popularity, and does it move only on a deliberate hand-off?
+
+**What no test can measure:** whether a person actually *feels* like the
+author, or feels arrived rather than summoned. That is measured by use and by
+looking at it (rule 2), never by `npm test`.
