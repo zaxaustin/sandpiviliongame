@@ -368,6 +368,12 @@ order, each its own branch (today's record: `archive/dev-log-2026-12-21.txt`):
 5. **The Today extraction, under the ownership rule** (P1, the calendar).
 6. **A fresh beta installer** (0.1.0-beta.8.1), used as the daily environment.
 
+**Then, still Stage 1: the six dependability bugs two scouts found** by mouse
+and in the code, 2026-12-21 ([plans/STREAMLINE-FINDINGS-2026-12-21.md](plans/STREAMLINE-FINDINGS-2026-12-21.md)):
+a book reopens at page 1; Today calls a half-read book unopened; "add a note"
+becomes a to-do; a hand-added book is filed under Theravada; "overdue" in
+Upcoming; with no model, an unknown phrase opens a chat that fails.
+
 **Stage 2, recorded so it is not lost and not built yet:** the missions and
 badges standard ([plans/MISSIONS-AND-BADGES-STANDARD.md](plans/MISSIONS-AND-BADGES-STANDARD.md)),
 the code-health backlog (plans/OVERLAYS-TOMORROW-2026-12-21.md §4), the

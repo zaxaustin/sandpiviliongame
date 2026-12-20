@@ -76,6 +76,7 @@ sweep.
 | OPEN-COMMONS | not started | feeds, filtering, download safety, web search | COM |
 | OVERLAYS-INTO-THE-MONOLITH | planned 2026-12-20 | a panel leaves only after its system owns its writes · Today first · 14,751 lines against a 2,500 target | INFRA |
 | OVERLAYS-TOMORROW-2026-12-21 | planned 2026-12-20 | the swarm's findings: S0 (golden master, a deterministic mover, re-anchored sabotage, alias writes), pilots with corrected lines, the agent protocol, the code-health backlog, what others do | INFRA |
+| STREAMLINE-FINDINGS-2026-12-21 | findings 2026-12-21 | two scouts (by mouse, and in the code): a book reopens at page 1; the menu is 58 buttons not 29; seven places to put a thought; one panel, two names. Six Stage 1 bugs queued | INFRA |
 | MISSIONS-AND-BADGES-STANDARD | decided 2026-12-21, Stage 2 | growth badges once per subject (all 25 old ones kept); one mission standard: every package one sitting, one thing made, a stated proof; F carryable before graduation | GROWTH |
 | OVERLAYS-SPLIT | superseded (order) | its method is kept; its order moved to OVERLAYS-INTO-THE-MONOLITH | INFRA |
 | THE-PAVILION-ONLINE | not started (sketch 2026-09-30) | the website and the Inner Pavilion online; why nobody has a reason to join yet, and the order that gives them one · §4 | COM·RET |

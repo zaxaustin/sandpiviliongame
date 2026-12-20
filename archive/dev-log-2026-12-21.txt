@@ -90,3 +90,13 @@ that day) and butler-bar.mjs (§9: typed, answered with no model, no judging
 word, the door opens the room and the bar steps aside). Pictures read:
 bar-9-week, _tr-1-top.
 
+==== THE SCOUTS (the steward: "dont be afraid to use agents to scout") ====
+
+Two read-only agents: one drove the built app by mouse (a new visitor; a
+daily morning, clock pinned, no model), one read the menu and the panels.
+Findings in plans/STREAMLINE-FINDINGS-2026-12-21.md. The worst, SEEN: a book
+reopened from the Shelf starts at page 1 (openFullText passes no page;
+rememberPage runs only when a book is pocketed). The menu is 58 buttons, not
+the 29 DESIGN-PRINCIPLES warns against. Six dependability bugs are queued
+right after the six Stage 1 items. Zero page errors in every scout run.
+
