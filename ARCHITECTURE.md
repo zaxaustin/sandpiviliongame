@@ -130,12 +130,13 @@ and nothing anyone built is lost.
 Without these, the systems above are only folder names.
 
 1. **ONE OWNER PER FIELD.** Every top-level field of the save belongs to exactly
-   one system, listed in `DATA-ARCHITECTURE.md` and (from ROADMAP step 1) in
-   code as `OWNERS`. Only the owner's files write it. Everyone else calls the
-   owner. `npm test` derives the check from `OWNERS` and fails on a write from
-   anywhere else.
-   *Today: UI code writes the save directly in **163 places**, and
-   `overlays.js` alone calls `persist()` **173 times**. This is the single
+   one system, listed in `DATA-ARCHITECTURE.md` and in code as `OWNERS` in
+   [`src/game/systems/owners.js`](src/game/systems/owners.js) (built
+   2026-12-19). Only the owner's files write it. Everyone else calls the owner.
+   `test/architecture.mjs` counts every write from outside the owner and holds
+   the count as a **ratchet**: it may only fall.
+   *Today: **151 writes** from outside their owner (the ratchet's own count),
+   and `overlays.js` alone calls `persist()` **173 times**. This is the single
    biggest health problem, and `overlays.js`'s size is its symptom.*
 2. **EACH SYSTEM HAS ONE FRONT DOOR.** `systems/<name>/index.js` exports the
    commands (verbs that change state, each ending in one `persist()`) and the
@@ -143,7 +144,7 @@ Without these, the systems above are only folder names.
 3. **COMMANDS ARE WHERE RULE 9 LIVES.** A command that writes visitor words
    takes an `author` (`'visitor'` or a resident key). A command that moves the
    visitor is only reachable from a handler bound to a press. One choke point
-   per system instead of 163 scattered writes is what makes authorship
+   per system instead of 151 scattered writes is what makes authorship
    enforceable rather than hoped for.
 4. **DERIVED, NEVER STORED.** If it can be computed from what is saved (stage,
    quest, growth, what is waiting today, standing in a course, the records

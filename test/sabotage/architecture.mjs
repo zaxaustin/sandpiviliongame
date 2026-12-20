@@ -1,0 +1,97 @@
+/* Break the architecture guards (test/architecture.mjs) on purpose.
+   CLAUDE.md rule 3. Each case edits one file in place, runs the guard,
+   checks it failed FOR THE RIGHT REASON, and puts the file back. The last
+   two cases are the other direction: changes that must stay GREEN, because a
+   guard that fails on legal code gets switched off. */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+
+const run = () => {
+  try { return { ok: true, out: execSync('node test/architecture.mjs', { encoding: 'utf8', stdio: 'pipe' }) }; }
+  catch (e) { return { ok: false, out: (e.stdout || '') + (e.stderr || '') }; }
+};
+const base = run();
+if (!base.ok) { console.error('BASELINE IS RED, nothing below means anything.\n' + base.out); process.exit(1); }
+console.log('baseline: green\n');
+
+const OV = 'src/game/ui/overlays.js';
+const OWN = 'src/game/systems/owners.js';
+const ANCHOR = 'export function openCalendar(){';   // a stable line to add code before
+
+const CASES = [
+  { f: OV, name: 'a new write to notes from overlays (the ratchet)',
+    find: ANCHOR, with: 'function _sab(){ data.notes.push({}); }\n' + ANCHOR,
+    expect: /data\.notes is written from outside records 12 times; the ratchet allows 11/ },
+  { f: OV, name: 'a new write through a mutator two levels deep',
+    find: ANCHOR, with: 'function _sab(){ data.hall.builds.splice(0,1); }\n' + ANCHOR,
+    expect: /data\.hall is written from outside research/ },
+  { f: OV, name: 'a new delete of a field',
+    find: ANCHOR, with: 'function _sab(){ delete data.readingPos.x; }\n' + ANCHOR,
+    expect: /data\.readingPos is written from outside library/ },
+  { f: OV, name: 'a new write to a settings key is charged to the key owner',
+    find: ANCHOR, with: 'function _sab(){ data.settings.localBookCap = 9; }\n' + ANCHOR,
+    expect: /data\.settings\.localBookCap is written from outside library/ },
+  { f: OWN, name: 'a save field loses its owner',
+    find: "  badges: 'growth',\n", with: '',
+    expect: /save field 'badges' has no owner/ },
+  { f: OWN, name: 'an owner names a field that does not exist',
+    find: "  badges: 'growth',", with: "  badges: 'growth', ghostField: 'today',",
+    expect: /names 'ghostField', which freshData\(\) does not declare/ },
+  { f: OWN, name: 'an owner that is not a system',
+    find: "  badges: 'growth',", with: "  badges: 'garden',",
+    expect: /OWNERS\.badges = 'garden'/ },
+  { f: OWN, name: 'a file listed under two systems',
+    find: "  growth:    ['data/growth.js',", with: "  growth:    ['data/the-day.js', 'data/growth.js',",
+    expect: /'data\/the-day\.js' is listed under both/ },
+  { f: OV, name: 'a settings key with no owner',
+    find: ANCHOR, with: 'function _sab(){ return data.settings.brandNewKey; }\n' + ANCHOR,
+    expect: /data\.settings\.brandNewKey has no owner/ },
+  { f: OV, name: 'a mention of a field that is not in the save (typo)',
+    find: ANCHOR, with: 'function _sab(){ return data.notez; }\n' + ANCHOR,
+    expect: /mentions data\.notez, which is not a save field/ },
+  { f: OV, name: 'a WRITE to a field that may only be read (NOT_YET_IN_SAVE)',
+    find: ANCHOR, with: 'function _sab(){ data.profile = {}; }\n' + ANCHOR,
+    expect: /writes data\.profile, which is only allowed to be READ/ },
+  { f: 'src/game/data/the-day.js', name: 'a data/ rule imports UI',
+    find: '/*', with: "import { esc } from '../ui/dom.js';\n/*",
+    expect: /data\/the-day\.js imports '\.\.\/ui\/dom\.js'/ },
+  { f: 'src/game/entities.js', name: 'the migration zone marker disappears',
+    find: 'export function persist(', with: 'export function persistX(',
+    expect: /MIGRATION_ZONE markers not found/ },
+  { f: OV, name: 'removing a write without lowering the baseline',
+    find: '  data.waypoints.unshift(', with: '  [].unshift(',
+    expect: /data\.waypoints fell from 2 to 1 outside writes/ },
+  // ---- must stay GREEN ----
+  { f: OV, name: 'GREEN: a write hidden in a comment is not a write',
+    find: ANCHOR, with: '/* data.notes.push({}) */ // data.notes = []\n' + ANCHOR, green: true },
+  { f: 'src/game/ui/daily-tasks.js', name: 'GREEN: the owner writing its own field',
+    find: 'const stats = ()', with: 'function _sab(){ data.dailyTasks.push({}); }\nconst stats = ()', green: true },
+];
+
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const asRe = s => new RegExp(esc(s).replace(/\\?\n/g, '\\r?\\n'));
+
+let bad = 0;
+for (const c of CASES) {
+  const original = readFileSync(c.f, 'utf8');
+  const re = asRe(c.find);
+  if (!re.test(original)) {
+    if (c.maybeAbsent) { console.log('  --   ' + c.name + '  (pattern not present; skipped)'); continue; }
+    console.log('  ??   ' + c.name + '  (the line to break is not there)'); bad++; continue;
+  }
+  writeFileSync(c.f, original.replace(re, c.with), 'utf8');
+  const r = run();
+  writeFileSync(c.f, original, 'utf8');
+  if (c.green) {
+    if (r.ok) console.log('  ok   ' + c.name);
+    else { console.log('  RED  ' + c.name + '  (a legal change failed)\n' + r.out); bad++; }
+    continue;
+  }
+  if (r.ok) { console.log('  MISS ' + c.name + '  (still green)'); bad++; }
+  else if (!c.expect.test(r.out)) { console.log('  ???  ' + c.name + '  (failed, but for another reason)\n' + r.out.slice(0, 600)); bad++; }
+  else console.log('  ok   ' + c.name);
+}
+const after = run();
+if (!after.ok) { console.error('\nRESTORE FAILED: the guard is red after putting everything back.\n' + after.out); process.exit(1); }
+console.log(`\n${CASES.length - bad} of ${CASES.length} behaved; restore clean.`);
+process.exit(bad ? 1 : 0);

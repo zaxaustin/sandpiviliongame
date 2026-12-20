@@ -1,0 +1,113 @@
+/* ================================================================
+   [SYSTEMS] owners: who may write each part of the save
+   ================================================================
+   ARCHITECTURE.md §4 rule 1: ONE OWNER PER FIELD. Every top-level field of
+   the save (freshData() in entities.js) belongs to exactly one system, and
+   only that system's files may write it. Everyone else asks the owner.
+
+   This table is the code form of DATA-ARCHITECTURE.md §2. Change one and you
+   change the other, in the same commit.
+
+   `npm test` (test/architecture.mjs) holds it in four ways:
+     1. every save field has exactly one owner, and every owner names a field
+        that really exists (derived from freshData(), both directions);
+     2. every data.settings key has an owner;
+     3. every data.<field> the code mentions is a real field;
+     4. THE WRITE RATCHET: writes to a field from outside its owner's files
+        are counted, and the count may only go DOWN.
+
+   Pure data. Imports nothing, so anything (including the tests) can read it.
+   ================================================================ */
+
+/* The nine systems (ARCHITECTURE.md §3), plus the storage service, which owns
+   the two fields that describe the save itself. */
+export const SYSTEMS = ['world', 'today', 'library', 'records', 'learning',
+  'growth', 'residents', 'research', 'community'];
+export const SERVICES = ['storage'];
+
+/* Field → owner. Ordered as DATA-ARCHITECTURE.md §2 lists them. */
+export const OWNERS = {
+  // World
+  pos: 'world', waypoints: 'world', fish: 'world', fishLog: 'world', seenWelcome: 'world',
+  // Today
+  planner: 'today', calendar: 'today', dailyTasks: 'today', taskStats: 'today',
+  paths: 'today', ideas: 'today',
+  // Library
+  personalLibrary: 'library', myShelves: 'library', catalogEdits: 'library', read: 'library',
+  readingPos: 'library', bookMarks: 'library', bookRequests: 'library', reviewQueue: 'library',
+  // Records
+  notes: 'records', noteMeta: 'records', noteReach: 'records', bookNotes: 'records',
+  chatNotes: 'records', activityLog: 'records', carrying: 'records',
+  inventory: 'records',   // VESTIGIAL: read once by carryMigrate(), deleted in ROADMAP step 2
+  // Learning
+  courses: 'learning', curriculum: 'learning', myLessons: 'learning', courseWork: 'learning',
+  courseArtifacts: 'learning', study: 'learning', tutorial: 'learning', temple: 'learning',
+  // Growth: everything else it shows is derived on read
+  badges: 'growth',
+  // Residents
+  aiConnections: 'residents', agentMemory: 'residents', standing: 'residents',
+  messages: 'residents', ttsSettings: 'residents',
+  // Research (Inner court)
+  hall: 'research', workshop: 'research', grantProjects: 'research',
+  // Community
+  commons: 'community', grove: 'community', missions: 'community',
+  // The storage service
+  saveVersion: 'storage', settings: 'storage',
+};
+
+/* `settings` is a bag of keys owned by the storage service as a CONTAINER,
+   but each key inside it belongs to one system (DATA-ARCHITECTURE.md §2). A
+   new key names its owner here, or npm test fails. */
+export const SETTINGS_OWNERS = {
+  carryForwardSparks: 'today',
+  localBookCap: 'library',
+  sebMode: 'residents',
+  showContextMeter: 'residents',
+  showThinking: 'residents',
+};
+
+/* Read by the code but NOT in the save yet, each with the reason. A field
+   listed here may be READ but never written; npm test fails on a write. Keep
+   this list short. An entry belongs here only while the feature that will
+   create the field is planned and named. */
+export const NOT_YET_IN_SAVE = {
+  profile: 'THE-TUTORIAL-AND-SIGNING-IN.md §3: initNoteAuthor() reads it and says "user 1" until a profile exists',
+};
+
+/* Which files belong to which system TODAY, before anything has moved. A write
+   from a file listed under a field's owner is legal; a write from any other
+   file counts against the ratchet. ui/overlays.js belongs to no system, so
+   every write it makes counts, and that is the point: it is the number that
+   has to fall.
+
+   Files move into src/game/systems/<name>/ as ROADMAP step 3 onward extracts
+   them; when one moves, its path changes here in the same commit. */
+export const SYSTEM_FILES = {
+  world:     ['main.js', 'scenes.js', 'render.js', 'data/places.js'],
+  today:     ['ui/daily-tasks.js', 'data/daily-tasks.js', 'data/the-day.js'],
+  library:   ['ui/study-table.js', 'data/book-storage.js', 'data/chapters.js', 'data/marks.js',
+              'data/shelf-rules.js', 'data/book-title.js', 'data/demo-shelf.js'],
+  records:   ['data/carrying.js', 'data/note-reach.js', 'data/note-versions.js', 'data/records.js'],
+  learning:  ['ui/course-board.js', 'ui/course-tree.js', 'ui/learning-desk.js', 'ui/lesson-tree.js',
+              'ui/tutorial.js', 'data/course-format.js', 'data/course-tree.js', 'data/tutorial.js',
+              'data/course-prompt.js', 'data/starter-courses.js', 'data/plan-to-lesson.js',
+              'data/lesson-doc.js', 'data/course-folder.js'],
+  growth:    ['data/growth.js', 'data/badges.js', 'ui/tree-canvas.js'],
+  residents: ['ui/residents.js', 'ui/messages.js', 'data/messages.js', 'data/roles.js', 'data/memory.js'],
+  research:  [],
+  community: ['ui/missions.js', 'data/missions.js', 'data/commons-packets.js', 'data/bequests.js',
+              'data/sourcing.js'],
+  storage:   ['data/store.js'],
+};
+
+/* The storage service performs MIGRATIONS, and a migration necessarily writes
+   every field. In entities.js that is the block from the `data` declaration
+   down to persist(): those lines are the storage service's, whatever field
+   they touch. Everything else in entities.js (logActivity, awardBadge, the
+   pond…) is held to the ratchet like any other file. ROADMAP step 2 moves the
+   migrations into the storage service proper, and this marker goes with them. */
+export const MIGRATION_ZONE = {
+  file: 'entities.js',
+  from: 'export const data = ',
+  to: 'export function persist(',
+};

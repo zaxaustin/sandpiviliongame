@@ -1,7 +1,7 @@
 # Sebastian, at a word — the first step toward JARVIS
 
 *Written 2026-09-30. **APPROVED 2026-12-19, on one condition: "as long as it
-follows the 8fold path"** (see §0). Nothing here is built yet. It is ROADMAP
+follows the 8fold path"** (see §0), and with the steward's three requirements in §0½, which override the rest. Nothing here is built yet. It is ROADMAP
 step 4, built as the first customer of the **Today** system (ROADMAP step 3), so
 the "pure store helpers" of §2 become Today's commands, and the note and log
 helpers become Records commands.*
@@ -29,6 +29,80 @@ is a property of the bar, and where a test can hold it, the test is named.
 
 **If a later feature would break a fold, the fold wins** and the feature is
 redesigned, the same way DESIGN-PRINCIPLES' feature test works.
+
+## 0½ · The steward's three requirements (2026-12-19)
+
+These **override** anything below that disagrees.
+
+### 1 · Undo must be real: a history, like a git repository
+
+> *"the undo must be real and we should be able to undo what he done like some
+> kind of git depository"*
+
+"Undo the last thing" is not enough. Every action Sebastian takes is recorded
+in **his ledger**, and any entry in it can be undone:
+
+- **Each entry records:** when, the words you typed, the kind of action, which
+  system command ran, and **the exact change**: what the touched records looked
+  like before and after. It is a commit, not a description.
+- **Undo reverts that one entry**, the way `git revert` does: it applies the
+  inverse change and records the undo as its own entry, so the history is never
+  rewritten and an undo can itself be undone.
+- **A conflict is said, never guessed.** If you have since edited the same note
+  or reminder by hand, undo shows both versions and asks, rather than
+  overwriting your later work (Right Speech; rule 6).
+- **The ledger is readable:** "What Sebastian has done", newest first, each with
+  [Undo]. Capped (200 entries) with the remainder named.
+- **How the architecture makes this cheap:** Sebastian never writes the save.
+  He calls Today and Records **commands**, and each command returns the inverse
+  of what it did. The ledger stores those. This is a direct payoff of ROADMAP
+  Phase C: with 151 scattered writes, a real undo would be impossible to trust.
+- **Where it lives:** a new save field, `butlerLog`, owned by **Residents**
+  (it is Sebastian's record of his own actions). It goes into `owners.js`,
+  DATA-ARCHITECTURE §2 and `DATA_MAP` in the same commit.
+
+### 2 · Permissions are narrow until understanding is reached
+
+> *"Permission to add reminders must not imply permission to create notes,
+> publish content, or move the character."*
+
+- **One permission is exactly one kind of action.** No kind implies another,
+  and there is no "allow all".
+- **All off by default.** Without a permission, every action shows its card and
+  waits for [Do it].
+- **Understanding first** (*proposed detail*): **[Always do this kind]** is
+  offered only after you have pressed [Do it] for that kind three times. By
+  then you have seen exactly what it does, three times, in your own day.
+- **Never grantable in this slice:** publishing or sharing anything, deleting
+  anything, and moving the character. Opening a room by command is a move, so
+  it always takes your Enter on the card (rule 9, question 2).
+- **Revoking is one press** and takes effect immediately.
+- `npm test` holds it: permissions default to empty; each permission key maps
+  to exactly one intent kind; publish, delete and move kinds cannot be stored
+  as permissions at all.
+
+### 3 · Start with a small command set
+
+> *"Open a room, read today's plan, add a note, add a task, and create a
+> reminder. Expand only after those work reliably."*
+
+**The first slice has five commands, and only five:**
+
+| command | kind | writes? | system |
+|---|---|---|---|
+| open a room | `open` | no, but moves you, so always your press | World (places) |
+| read today's plan | `today` | no | Today (query) |
+| add a note | `note` | yes | Records (command) |
+| add a task | `todo` | yes | Today (command) |
+| create a reminder | `remind` | yes | Today (command) |
+
+Anything else is handed to his chat **as your words** (`ask`), which acts on
+nothing. **`find` is deferred** to the next slice, along with desktop
+notifications and voice. A command joins the set only after the first five
+have been used for real and have their live tests green.
+
+**So the tables and lists below are trimmed by this section:** `find` (§1) and
+the desktop-notification permission (§4) wait for the second slice.
 
 ## Context
 

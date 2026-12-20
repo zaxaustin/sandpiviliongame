@@ -12249,9 +12249,12 @@ export async function searchSuttaCentral(){
   try{
     const url=`${SC_API}/search/instant?query=${encodeURIComponent(q)}&limit=12&language=en&restrict=&matchpartial=true`;
     const res=await fetch(url); if(!res.ok) throw new Error('status '+res.status);
-    const data=await res.json();
+    /* `found`, not `data`: a local named `data` shadowed the save itself, and
+       the architecture guard (test/architecture.mjs, check C) reads every
+       data.<field> as the save. Renamed 2026-12-19, behaviour unchanged. */
+    const found=await res.json();
     const seen=new Set();
-    state.reviewView.results = (data.hits||[]).filter(h=>{
+    state.reviewView.results = (found.hits||[]).filter(h=>{
       if(seen.has(h.uid)) return false; seen.add(h.uid); return true;
     }).map(h=>({ uid:h.uid, name:h.heading?.title||h.name||h.uid, author:h.author, author_uid:h.author_uid }));
   }catch(e){

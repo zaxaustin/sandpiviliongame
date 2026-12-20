@@ -413,7 +413,11 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
 > [`DATA-ARCHITECTURE.md`](DATA-ARCHITECTURE.md) · [`ROADMAP.md`](ROADMAP.md).
 > **The steward AGREED all four the same day** (ROADMAP Phase 0). The
-> next code is ROADMAP step 1: `systems/owners.js` and the write ratchet. The
+> **Step 1 is built** (branch `arch-1-owners`): `src/game/systems/owners.js`
+> and `test/architecture.mjs`, whose write ratchet holds **151** writes from
+> outside their owner and lets the number only fall. Next: step 1½, the nine
+> front doors. Day account in
+> [`archive/dev-log-2026-12-19.txt`](archive/dev-log-2026-12-19.txt). The
 > entries below are history, kept until this file is trimmed (ROADMAP health
 > track).
 

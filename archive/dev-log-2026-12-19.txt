@@ -1,0 +1,63 @@
+Sand Pavilion dev log, 2026-12-19
+=================================
+
+Back after a pause (last code 2026-09-30). The day in three parts.
+
+1. TAKING STOCK, AND THE LOOSE ENDS
+   - All September work pushed to GitHub (32 commits). CI web build green.
+   - test/live/receive-course.mjs: six stale failures fixed. They were tests
+     written before modules became rooms (2026-09-04) and before the
+     exemplars led the Receive panel (2026-09-05), not app bugs. Broken on
+     purpose afterwards: caught four ways. All ten live suites green.
+   - plans/SEBASTIAN-AT-A-WORD.md recreated in the repo from conversation
+     context; its only copy had been in a cleared side folder.
+
+2. THE FOUR FOUNDING DOCUMENTS
+   The steward asked for the codebase to be built "like senior engineers", as
+   a modular monolith, and set four objectives: a place to arrive, not a
+   dashboard · growth visible but not coercive · intentions into action ·
+   community by contribution, not popularity.
+   Written from the code as measured, and AGREED the same day:
+     DESIGN-PRINCIPLES.md · ARCHITECTURE.md · DATA-ARCHITECTURE.md · ROADMAP.md
+   Decisions: the nine systems as drawn; direct calls, no event bus ("better
+   for debugging"); every room merge yes ("merge the interface, not the
+   underlying capabilities"; "demoting is not deleting"); badges and the
+   streak stay for momentum, pausable if buggy; the day stays in the save for
+   now; Sebastian's plan approved "as long as it follows the 8fold path".
+   Sebastian then got three requirements that override his plan: a real undo
+   (a ledger, like git revert, not "undo last"), permissions narrow and one
+   kind each, and a first slice of exactly five commands.
+
+3. ROADMAP STEP 1 (PHASE A): OWNERS AND THE GUARDS, branch arch-1-owners
+   - src/game/systems/owners.js: nine systems, 49 save fields, 5 settings
+     keys, the files each system has today, the migration zone.
+   - test/architecture.mjs, chained into npm test: ownership both ways,
+     settings both ways, every data.<field> mention is real, the WRITE
+     RATCHET, and the layer guard (data/ imports only data/).
+   - THE NUMBER: 151 writes to the save from outside their owner. records 39
+     · research 27 · today 23 · residents 21 · library 21 · world 6 ·
+     learning 5 · community 4 · storage 4 · growth 1. The earlier "about 163"
+     came from a looser grep; 151 is the guard's own count.
+   - test/sabotage/architecture.mjs: 14 violations caught for the right
+     reason + 2 legal changes that must stay green = 16 of 16.
+     What it found: its OWN first version skipped a case because the target
+     line did not exist. A skipped case would have read as a pass. It now
+     targets a real write (data.waypoints.unshift) and proves the ratchet
+     demands a --lower when a count falls.
+   - A first-run false alarm in the guard itself: "owners.js must import
+     nothing" matched the key `from:` in MIGRATION_ZONE. Tightened to real
+     import syntax.
+   - data.hits was a fetch result in a local variable named `data`,
+     shadowing the save. Renamed to `found`; behaviour unchanged.
+   - smoke.mjs now reads freshData() through test/_source.mjs, the same
+     reader architecture.mjs uses (rule 4). Its DATA_MAP guard re-proved by
+     test/sabotage/desk-reachable.mjs: 4 of 4 caught.
+   - No visible change: build:beta verified, preflight and every-room green
+     against the real build, zero page errors, zero external requests.
+
+   KNOWN BLIND SPOT, stated: the ratchet counts direct writes. A write
+   through an alias (const st = data.taskStats; st.done++) is invisible until
+   Phase C puts each slice behind its front door.
+
+NEXT: ROADMAP step 1½ (Phase B), the nine front doors, re-exports only.
+Then step 2 (real migrations) and step 3 (Today, end to end).

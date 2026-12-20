@@ -31,6 +31,57 @@ every individual plan.
 5. **One step per branch, and one pull request on GitHub,** merged only when
    green and looked at (CLAUDE.md rules 2 and 3).
 
+### Splitting files is not building systems
+
+> *"Simply moving 400 lines from overlays.js into ui/computer.js makes the
+> original file smaller. But it doesn't necessarily make the application more
+> maintainable. The new file might still reach into the global save, change
+> data owned by other features, and depend on dozens of unrelated functions."*
+> (the steward, 2026-12-19)
+
+So the older [OVERLAYS-SPLIT-PLAN](plans/OVERLAYS-SPLIT-PLAN.md) is **adapted to
+this roadmap, not followed on its own.** A panel leaves `overlays.js` only as
+part of its system's extraction (Phase C below), and it leaves asking its
+system to write, not writing the save itself.
+
+### The steward's five rules for not breaking the Pavilion
+
+1. **Keep existing behaviour first.** Move code verbatim wherever possible.
+   Never redesign an interface, change a save format and reorganise logic in
+   the same move.
+2. **Keep the old entry points working.** `main.js` keeps opening rooms through
+   the existing routing until the system's own interface is ready.
+3. **Never move everything in one commit.** One extraction per commit. If a test
+   fails, stop and fix that extraction before continuing.
+4. **Test actual visitor behaviour.** `npm test` is necessary, not sufficient.
+   Open the real Pavilion: the affected room, its buttons, save behaviour,
+   navigation, console errors.
+5. **Keep a working branch.** Every completed step is independently reversible.
+   Never experiment on the only working version.
+
+### The three phases of the structural work
+
+- **Phase A · safety before moving panels** = step 1. Make the tangle
+  *visible and unable to grow* before trying to remove it.
+- **Phase B · the front doors** = step 1½. Nine `systems/<name>/index.js` files
+  that at first only re-export existing functions. The point is to establish
+  where future calls must go.
+- **Phase C · one system at a time** = steps 3 and 5 to 10. Each follows the
+  same eight-part checklist:
+  1. identify its functions and dependencies, from the code (never from a
+     guess), and list every capability its rooms have today;
+  2. create its command and query interface (`commands.js`, `queries.js`);
+  3. route its writes through that interface, so its ratchet numbers reach 0;
+  4. move its panels into `systems/<name>/ui/`, verbatim;
+  5. wire it through one `initX(deps)` call;
+  6. reconnect its window handlers through the existing export block;
+  7. run `npm test`, the live suites, and look at it in the real Pavilion;
+  8. commit the completed extraction, then the next one.
+
+  The exact module names come from the code, not from this document. For
+  example, Records might become `index.js`, `commands.js`, `queries.js` and
+  `ui/notes.js`, `ui/records-room.js`, `ui/archive.js`.
+
 ---
 
 ## Phase 0 · Agree the foundation ✅ *done 2026-12-19*
@@ -52,21 +103,50 @@ every individual plan.
 
 ## Phase 1 · The foundation (no visible change to the visitor)
 
-### Step 1 · Owners and the guards that hold them
-- `src/game/systems/owners.js`: every save field → its system, exactly as in
-  DATA-ARCHITECTURE §2. Plus `settings` keys.
-- `npm test` guards, each **broken on purpose** before it is trusted:
-  - every field in `freshData()` has exactly one owner, and every owner names
-    a real field (derived both ways; rule 4)
-  - **the write ratchet:** writes to each field from outside its owner's files
-    are counted, the count is stored in the test, and the test fails if any
-    count rises. Starting total: about 163
-  - **the layer guard:** `data/` never imports `ui/`, `entities.js` or
-    `main.js` (true today; it must stay true)
-- Resolve `data.profile` and `data.hits` (DATA-ARCHITECTURE §2).
+### Step 1 · Owners and the guards that hold them (Phase A) ✅ *done 2026-12-19*
+- [x] [`src/game/systems/owners.js`](src/game/systems/owners.js): the nine
+  systems, all **49 save fields** with one owner each, the **5 `settings`
+  keys** with theirs, which files belong to which system today, and the
+  migration zone the storage service may write from.
+- [x] [`test/architecture.mjs`](test/architecture.mjs), run by `npm test`:
+  - **A** every save field has exactly one owner, and every owner names a real
+    field (derived from `freshData()`, both directions)
+  - **B** every `data.settings` key has an owner (both directions)
+  - **C** every `data.<field>` the code mentions is a real field
+  - **D THE WRITE RATCHET**: writes from outside each field's owner are
+    counted against [`test/architecture-baseline.json`](test/architecture-baseline.json)
+    and may only fall. `node test/architecture.mjs --lower` locks in a fall;
+    no flag can write a rise. **Measured: 151** (records 39 · research 27 ·
+    today 23 · residents 21 · library 21 · world 6 · learning 5 · community 4
+    · storage 4 · growth 1). The "about 163" estimated earlier used a looser
+    count; 151 is the guard's own number.
+  - **E** `data/` imports only from `data/`; `owners.js` imports nothing
+- [x] **Broken on purpose:** [`test/sabotage/architecture.mjs`](test/sabotage/architecture.mjs),
+  14 planted violations each caught for the right reason, plus 2 legal changes
+  that must stay green (a write inside a comment; an owner writing its own
+  field). 16 of 16.
+- [x] `data.hits` was a local variable shadowing the save; renamed to `found`.
+  `data.profile` is listed in `NOT_YET_IN_SAVE`: it may be read, never written,
+  until signing in exists.
+- [x] No visible change: `npm run build:beta`, then `preflight` and `every-room`
+  are green against the real build.
 
-**Done when:** the guards are red on a planted violation and green on the tree,
-and the ratchet numbers are printed by `npm test`.
+**The ratchet's known blind spot, stated so the number is not mistaken for the
+whole truth:** it counts *direct* writes. A write through an alias
+(`const st = data.taskStats; st.done++`) or through a call result is invisible.
+Phase C closes that, because once a system owns its slice behind a front door,
+nothing outside it holds the object at all.
+
+### Step 1½ · The nine front doors (Phase B)
+- `src/game/systems/<name>/index.js` for all nine systems. At first each only
+  **re-exports** what already exists (for Today: the daily-tasks commands, the
+  day queries).
+- A guard: code outside a system that reaches a system's internals directly,
+  when a front door exists for it, counts against a second ratchet.
+- No code moves and nothing visible changes.
+
+**Done when:** nine front doors exist, each documented with what it will own,
+and `npm test` knows about them.
 
 ### Step 2 · The storage service and real migrations
 - `saveVersion` becomes the migration key; the ~30 lazy lines become
@@ -86,8 +166,9 @@ the same shape, proven live.
   calendar, The Day, Still Open, Upcoming, Stand-up, Paths, Idea capture. Today's
   Tasks moves from `ui/daily-tasks.js`.
 - **Merge** The Day, Still Open, Upcoming and the Stand-up into one ☀ Today
-  (if agreed in Phase 0). This is the arrival surface: capped, passive, the
-  rest named.
+  (agreed). This is the arrival surface: capped, passive, the rest named.
+  **First the extraction, verbatim, in its own commits; then the merge** (rule
+  1 above: never move and redesign at once).
 - The Today guards move from `smoke.mjs` into `test/systems/today.test.mjs`,
   the pattern for splitting the 9,811-line smoke file.
 
@@ -117,7 +198,8 @@ Reminders that fire while a panel is open; desktop notifications.
   learning-desk, lesson-tree and study-table modules move under Learning.
 - **Merge** the Learning Tree into the course tree. The Greenhouse is the one
   place growth is shown, and every leaf links to what made it.
-- Apply the steward's decision on click-badges and the streak.
+- The click-badges and the streak stay (decided 2026-12-19); they move with
+  Growth unchanged.
 
 ### Step 7 · Library, and the welcome packet (objectives 1, 2)
 - `systems/library/`; **merge** Your Shelf, the Index and the Stacks into one

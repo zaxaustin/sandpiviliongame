@@ -444,22 +444,12 @@ for (const [key, s] of Object.entries(scenes)) {
   // entities.js can't be imported here (it touches the DOM), so the store list
   // is read straight out of its freshData() source text — crude, and it works.
   const src = readFileSync(new URL('../src/game/entities.js', import.meta.url), 'utf8');
-  const m = src.match(/export function freshData\(\)\{ return \{([\s\S]*?)\}; \}/);
-  if (!m) fail('entities.js: could not find freshData() to check the data map against');
+  /* The reader is shared with test/architecture.mjs since 2026-12-19: two
+     copies of "what are the save's fields" is rule 4's exact shape. */
+  const { saveFields } = await import('./_source.mjs');
+  const keys = saveFields(src);
+  if (!keys) fail('entities.js: could not find freshData() to check the data map against');
   else {
-    // top-level keys only — walk the text tracking depth, since a plain regex
-    // also matches the keys of nested objects (grove.plantings, hall.experiments…)
-    const body = m[1];
-    const keys = [];
-    let depth = 0, atKey = true, word = '';
-    for (const ch of body) {
-      if (ch === '{' || ch === '[' || ch === '(') { depth++; atKey = false; word = ''; continue; }
-      if (ch === '}' || ch === ']' || ch === ')') { depth--; word = ''; continue; }
-      if (ch === ',' && depth === 0) { atKey = true; word = ''; continue; }
-      if (depth !== 0) continue;
-      if (ch === ':') { if (atKey && word) keys.push(word); atKey = false; word = ''; continue; }
-      if (/[a-zA-Z0-9_]/.test(ch)) { word += ch; } else { word = ''; }
-    }
     // Small, boring, or self-evident stores that need no privacy line of their own.
     const ignore = new Set(['saveVersion', 'pos', 'seenWelcome', 'settings', 'ttsSettings',
       'fish', 'fishLog', 'read', 'inventory', 'waypoints', 'bookRequests', 'reviewQueue', 'noteMeta']);
