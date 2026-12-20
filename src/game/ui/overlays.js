@@ -5224,6 +5224,12 @@ export function rememberPage(slug, page){
   if(data.readingPos[slug]===page) return;        // no write for no change
   data.readingPos[slug]=page; persist();
 }
+/* Today's "📖 continue from page N" (S2): the book, opened at the text where
+   you left it rather than at its cover. One press from Today, one place. */
+export async function continueBook(slug){
+  openReader(slug);
+  await openFullText(slug);   // no page asked for: resumes, and says so (S1)
+}
 export function pageIn(slug){
   const p=data.readingPos && data.readingPos[slug];
   return Number.isInteger(p) ? p : null;
@@ -7571,6 +7577,7 @@ export function currentDayItems(){
     curriculum: data.curriculum||{},
     books: personalBooks(),
     read: data.read||{},
+    readingPos: data.readingPos||{},  // a book you are partway through is not "unopened" (S2)
     dissections: (data.hall&&data.hall.dissections)||[],
     catalogue: Store.allDocs(),
     notes: notesForRules(),
@@ -14487,7 +14494,7 @@ Object.assign(window, {
   aiSummariseChapter,
   openFullText, backToSummary, fullTextNextPage, fullTextPrevPage, fullTextFromStart, toggleFullTextReadAloud, skipReadAloud,
   aiBookImpression, aiAnalyzePage, askSebastianAboutBook,
-  minimizeReader, restoreReader, dismissReaderPocket,
+  minimizeReader, restoreReader, dismissReaderPocket, continueBook,
   selectBook, shelfOpenSelected,
   openPlanner, cycleBlock, savePlanner, viewPastDay, backToPlanner,
   fillPlannerPrompt, sendPlannerMessage, usePlannerReplyAsIntention, setDeskAgent,

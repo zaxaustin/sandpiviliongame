@@ -81,6 +81,22 @@ ok('and the save follows you there', ((await save(page1)).readingPos || {})[A_BO
 await clickText(page1, '#readerOv button', /^Next →$/);
 ok('once you turn a page, the "left off" line is gone', await page1.evaluate(() => document.getElementById('rdResumed').offsetParent === null));
 
+console.log('\n4 · ☀ Today offers it to CONTINUE, never as unopened (S2)\n');
+/* The scout's Today called Walden at page 4 "one of 2 you have not opened". */
+await clickText(page1, '#readerOv button', /^Next →$/);
+await clickText(page1, '#readerOv button', /^Next →$/);          // page 4 again
+const at = ((await save(page1)).readingPos || {})[A_BOOK];
+await page1.evaluate(() => { window.closeUI(); window.openTheDay(); }); await wait(400);
+const rows = await page1.evaluate(() => [...document.querySelectorAll('#thedayPanel .card')].map(c => c.innerText.replace(/\s+/g, ' ').trim()));
+const row = rows.find(r => /Walden/.test(r)) || '';
+ok('Today names the book you are in the middle of, with its page', new RegExp('continue from page ' + (at + 1) + ', where you left off').test(row), row);
+ok('and does NOT call it unopened', !rows.some(r => /not opened|never opened it/.test(r)), JSON.stringify(rows));
+if (SHOTS) await page1.screenshot({ path: SHOTS + '/resume-2-today.png' });
+await clickText(page1, '#thedayPanel .card', /Walden/);
+await wait(600);
+ok('one click on it opens the TEXT at that page, not the cover', /^Page 4 of/.test(await pageNum(page1))
+  && await page1.evaluate(() => document.getElementById('rdFullTextView').style.display === 'block'), await pageNum(page1));
+
 ok('zero page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
 await b.close();
 console.log(failed ? `\n✗ ${failed} failed` : '\n✓ a book opens where you left it, says so, and opening alone writes nothing');

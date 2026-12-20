@@ -190,6 +190,28 @@ export function theDayItems(ctx = {}) {
     note: best.l.title + ' · step ' + (best.nextIdx + 1) + ' of ' + best.total,
     fn: 'openLesson', arg: best.l.id });
 
+  /* 2b — A BOOK YOU ARE PARTWAY THROUGH (S2, 2026-12-21). The usability
+        scout read Walden to page 4, and Today offered it back as "one of 2
+        you have not opened": rule 6 looked at data.read only and never at
+        data.readingPos. Continuing is easier than choosing (section 2's whole
+        argument), so a book you are in the middle of is offered the same way,
+        and its press opens it at the page (continueBook), not at the cover.
+
+        ONE, rotating by the day among the books you are partway through, for
+        rule 6's reason: the same one forever is a nag with better manners. */
+  const readingPos = ctx.readingPos || {};
+  const partway = b => !read[b.slug] && readingPos[b.slug] > 0;
+  const going = books.filter(partway);
+  if (going.length) {
+    let seed = 0;
+    for (const c of String(today)) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+    const g = going[seed % going.length];
+    push({ key: 'reading', icon: '📖', title: g.title,
+      note: 'continue from page ' + (readingPos[g.slug] + 1) + ', where you left off'
+            + (going.length > 1 ? ' · ' + (going.length - 1) + ' more you are partway through' : ''),
+      fn: 'continueBook', arg: g.slug });
+  }
+
   /* 3 — something you have moved along repeatedly. An observation, made
         once, in plain words. Only surfaces past three days so it cannot
         become a daily scold. */
@@ -266,7 +288,7 @@ export function theDayItems(ctx = {}) {
         Readable ones first. A shelf here holds both real full texts and
         Pavilion summaries of books it does not ship, and "read a page of this"
         is a poor offer when there is no page. */
-  const unread = books.filter(b => !read[b.slug]);
+  const unread = books.filter(b => !read[b.slug] && !partway(b));   // partway is not unopened (2b)
   if (unread.length) {
     const hasText = b => !!(b.doc && b.doc.fullText);
     const pool = unread.filter(hasText).length ? unread.filter(hasText) : unread;

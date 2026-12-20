@@ -293,3 +293,22 @@ text (a hidden #rdResumed line), and openReport (Build: 0.1.0-beta.8.1, from
 the version bump). Green: preflight, study-table, note-authorship,
 dogfood-walk, every-room, track-record, module-checklist, save-safety.
 
+==== S2 · TODAY STOPS CALLING A HALF-READ BOOK UNOPENED ====
+
+Walden at p.4 was "one of 2 you have not opened": the-day.js rule 6 read
+data.read only. Now theDayItems gets readingPos, and:
+
+  2b (new)  a book with readingPos > 0, not marked read: "📖 Walden —
+            continue from page 4, where you left off", press = continueBook
+            (openReader + openFullText with no page = S1's resume). One,
+            rotating by the day among books partway through (rule 6's reason).
+  6         "unopened" excludes books partway through.
+
+Also a guard that was missing: every fn Today offers (derived from the-day.js
+'fn:' strings, 13 of them) must be a window export, since a row is pressed as
+window[fn](arg). Broken on purpose: the unread filter reverted -> "Walden at
+page 4 was still counted as unopened"; continueBook dropped from the window
+block -> "a row whose press is continueBook(), which is not a window export".
+book-resume.mjs §4: Today names Walden with its page, never "unopened", and
+one click lands in the TEXT at page 4. Picture read: resume-2-today.
+

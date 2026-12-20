@@ -2507,6 +2507,36 @@ const UI_SOURCE = readdirSync(new URL('../src/game/ui/', import.meta.url))
     dissections: [{ title: 'Attention Is All You Need' }] });
   if (done.some(i => i.fn === 'openScienceHall')) fail('the-day: it re-offered a paper already pulled apart');
 
+  /* ---- A BOOK YOU ARE PARTWAY THROUGH (S2, 2026-12-21) ----
+     The scout read Walden to page 4 and Today called it "one of 2 you have not
+     opened". A book with readingPos > 0 is being read: offered to CONTINUE, at
+     its page, and never counted as unopened. */
+  const walden = bk('wal', 'Walden', { doc: { fullText: { text: 'x' } } });
+  const emma = bk('emm', 'Emma', { doc: { fullText: { text: 'x' } } });
+  const midway = theDayItems({ today: TODAY, books: [walden, emma], read: {}, readingPos: { wal: 3 } });
+  const goOn = midway.find(i => i.key === 'reading');
+  if (!goOn || goOn.arg !== 'wal' || goOn.fn !== 'continueBook') fail('the-day: a book read to page 4 was not offered to continue: ' + JSON.stringify(goOn));
+  else if (!/page 4, where you left off/.test(goOn.note)) fail('the-day: the continue line should name the page you reached (index 3 = page 4): ' + goOn.note);
+  const stillUnread = midway.find(i => i.key === 'unread');
+  if (!stillUnread || stillUnread.arg !== 'emm') fail('the-day: the unopened pick should be Emma, the one book NOT begun: ' + JSON.stringify(stillUnread));
+  else if (!/you added this and never opened it/.test(stillUnread.note)) fail('the-day: Walden at page 4 was still counted as unopened: ' + stillUnread.note);
+  if (theDayItems({ today: TODAY, books: [walden], read: {}, readingPos: { wal: 0 } }).some(i => i.key === 'reading'))
+    fail('the-day: a book at page 1 (readingPos 0) is not partway through');
+  if (theDayItems({ today: TODAY, books: [walden], read: { wal: true }, readingPos: { wal: 3 } }).some(i => i.key === 'reading'))
+    fail('the-day: a book you marked read is not offered to continue');
+  /* EVERY DOOR TODAY OFFERS IS A REAL ONE. Each item is pressed as
+     window[it.fn](it.arg); a fn that is not a window export is a row that
+     does nothing (rule 5). Derived from the-day.js's own `fn: '…'` strings. */
+  {
+    const dayFns = [...new Set([...readFileSync(new URL('../src/game/data/the-day.js', import.meta.url), 'utf8')
+      .matchAll(/\bfn:\s*'([A-Za-z_$][\w$]*)'/g)].map(m => m[1]))];
+    const ovW = readFileSync(new URL('../src/game/ui/overlays.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const wAt = ovW.indexOf('\nObject.assign(window, {');
+    const wBlock = wAt >= 0 ? ovW.slice(wAt, ovW.indexOf('\n});', wAt)) : '';
+    if (dayFns.length < 8 || !wBlock) fail(`the-day: the door scan read ${dayFns.length} fns and a ${wBlock.length}-char export block — it has drifted`);
+    for (const f of dayFns) if (!new RegExp('\\b' + f + '\\b').test(wBlock)) fail(`the-day: Today offers a row whose press is ${f}(), which is not a window export — a row that does nothing`);
+  }
+
   /* ---- WHAT YOU WROTE TODAY, 2026-08-10 ----
      A note's only route back into ☀ Today opened after a FORTNIGHT
      (forgottenNotes). Write six in a morning and the day knew about none.

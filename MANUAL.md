@@ -894,7 +894,10 @@ your own standing instructions, so you can watch them take effect.
   something has grown this week a small **🌱** sits on the bar at the top; press
   it to see your tree. Nothing pops up by itself. And if you have been away a
   few days, **☀ Today** opens with *"Welcome back. Your tree kept everything you
-  grew."* — it never says how long you were gone.
+  grew."* — it never says how long you were gone. A book you are partway
+  through shows there as **📖 continue from page N, where you left off**, and
+  one press opens the text at that page; ☀ Today never calls a book you have
+  begun "unopened".
 
   **📜 Your track record** (pause menu, under *Your day*) is the same growth
   in words, and it is **a mirror, not a judge**. At the top sits **your
