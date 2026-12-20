@@ -1,5 +1,12 @@
 # Breaking up `overlays.js` — the plan that maintains itself
 
+> **⚠ ITS ORDER IS SUPERSEDED (2026-12-20) by
+> [OVERLAYS-INTO-THE-MONOLITH.md](OVERLAYS-INTO-THE-MONOLITH.md).** A panel
+> now leaves `overlays.js` only after its *system* owns its writes, in the
+> ROADMAP's order (Today first). The **method** below — verbatim moves,
+> `initX(deps)` seams, one region per commit, one region per session — is
+> still the method. Kept whole for that, and for its history.
+
 **Rewritten 2026-08-10.** The previous version was written 2026-08-04 against
 12,115 lines and 719 definitions as of an earlier session, and hand-listed the
 order. Both had gone

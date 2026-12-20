@@ -129,6 +129,10 @@ body { font-family:var(--font-mono); touch-action:none; }
 #butlerBar.show { display:block; }
 #butlerBar .bbTop { display:flex; align-items:center; gap:8px; }
 #butlerBar .bbHat { font-size:20px; }
+#butlerBar .bbX { flex:none; }
+#butlerOut .bbTry { margin-top:8px; line-height:1.9; }
+#butlerOut .bbEx { background:none; border:1px dashed #5a4630; color:#d9c7a3; border-radius:4px; padding:1px 7px; font:inherit; font-size:12px; cursor:pointer; }
+#butlerOut .bbEx:hover { border-color:#e0a83a; color:#f3dfb0; }
 #butlerInput { flex:1; font-size:15px; }
 #butlerOut { margin-top:8px; font-size:13px; line-height:1.5; }
 #butlerOut .bbLine { padding:2px 4px; }

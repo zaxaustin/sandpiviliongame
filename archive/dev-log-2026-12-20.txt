@@ -63,3 +63,74 @@ then desktop notifications, then .ics export to the phone.
   Mac lines say plainly that Mac is still beta.7.2. NOT tagged, NOT
   published: that is the steward's call.
   SHA-256 D8C51ED884C51127D18179E86F253BF1E3B193D700D5CB79CB2D3EF0D36F0AEA
+
+----------------------------------------------------------------------
+A pause, checked: the full sweep, the morning walk, the overlays plan
+----------------------------------------------------------------------
+The steward asked for a good pausing point: everything on GitHub, nothing
+broken, the features sensible and easy to reach for their own daily use,
+a plan for overlays.js, and a plan for tomorrow.
+
+THE SWEEP (fresh build:beta). npm test green. All 21 browser live suites
+green. The four Electron database suites green. docker-home skipped loudly
+(container down) -- by design, not a pass.
+
+THE MORNING WALK -- test/live/dogfood-walk.mjs (new). The feature suites
+prove behaviour; none asked whether a PERSON can find it. This one goes by
+mouse wherever a person would (the hat, the menu, the X), with a player's
+book on the shelf and the clock pinned to a Monday 08:30, and photographs
+every step. Its first run: 13 FAILs. Triaged by reading the pictures before
+fixing anything:
+
+  real, fixed --
+  1. The calendar was in the menu only as "Sebastian's Calendar" under THE
+     WORKSHOP, below the fold. Now also 📅 Calendar in Your day (STATED_TWICE
+     in smoke.mjs, beside Your Notes' identical precedent), with
+     🎩 Sebastian, at a word next to it.
+  2. Press [Do it] with the MOUSE and focus leaves the bar's input; Esc then
+     fell through main.js and opened the pause menu UNDER the bar, which
+     stayed up. The house failure. main.js now closes the bar first.
+  3. "call mum at 4pm for an hour" -- how people actually write an
+     appointment -- fell through to Ask, which needs a model. A time with no
+     verb now offers: the entry, a plain reminder, or asking. Offered, never
+     guessed. 6 new checks; broken on purpose (5 FAILs), restored.
+  4. The calendar opened on a month grid, one click from the day the
+     steward opens it to manage. It opens on today; the month is one press
+     back.
+  5. The bar's only teaching was a placeholder cut off mid-word that never
+     mentioned the calendar. Short placeholder now, a ✕, and a row of
+     examples that fill the box when pressed (write nothing).
+  6. Beside a belled row, a button read "🔕 No reminder" -- a status, not a
+     switch. Now "🔕 Turn the bell off" / "🔔 Ring me at the start".
+
+  the walk's own mistakes, fixed in the walk --
+  - clickText dropped the regex's i flag ("Calendar" never matched)
+  - it expected ▶ now at 08:30 on a block that starts at 08:45
+  - the rest cascaded from #3
+
+Green after: the walk, butler-bar, sebastian-calendar, today-commands,
+preflight, every-room. Broken on purpose: no 🎩 in the page -> step 1 fails.
+Pictures read: the empty bar with examples, the menu, the day view, the
+ledger, both screen sizes.
+
+Noticed, NOT fixed (tomorrow's list): the "New badge" toast covers the top of
+a panel for a few seconds; the calendar's advisory line ("4 things on the
+books... something may have to give") is a judgement worth checking against
+DESIGN-PRINCIPLES.
+
+⚠ The beta.8 installer in release/ was built BEFORE these fixes. It works;
+it has the Esc-under-the-bar bug and the buried calendar. A 0.1.0-beta.8.1
+is a ten-minute cut whenever the steward wants it.
+
+THE OVERLAYS PLAN -- plans/OVERLAYS-INTO-THE-MONOLITH.md. Supersedes the
+old split plan's ORDER (its method stays). The rule: a panel leaves only
+after its system owns its writes. Measured: 14,751 lines, 721 functions;
+course-board.js, split out in September, is 1,910 lines and still writes
+Today's dailyTasks directly -- the steward's "splitting files is not
+building systems", proven by our own history. Map by system, the eight-part
+method per system, three new guards (door ratchet, size ratchet, a 1,400
+ceiling), the order = ROADMAP (Today first).
+
+TOMORROW (ROADMAP "Tomorrow"): feedback/ first; the walk's leftovers; step 2
+migrations; step 3 first slice (Paths + Log commands, the calendar moved
+verbatim into systems/today/ui/); desktop notifications if time.

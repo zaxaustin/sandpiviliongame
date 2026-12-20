@@ -172,6 +172,16 @@ export function butlerInputChanged() {
   ui.sel = 0; ui.card = null; ui.result = null; ui.conflict = null;
   render();
 }
+/* THE EXAMPLES ARE THE MANUAL. Found by the morning walk (2026-12-20): the
+   only teaching was a placeholder, cut off mid-word, that never mentioned the
+   calendar. Pressing one fills the box and shows the preview; it writes
+   nothing — the card still comes first, exactly as if you had typed it. */
+export const TRY = ['block 2-4pm for writing', 'call mum at 4 for an hour', 'push lunch back 30 minutes',
+  "what's next", 'when am I free', 'remind me at 5 to stretch', 'todo: buy milk', 'fix: what got in my way'];
+export function butlerTry(i) {
+  const t = TRY[i]; if (t == null) return;
+  $('butlerInput').value = t; $('butlerInput').focus(); butlerInputChanged();
+}
 export function butlerKey(e) {
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (ui.card || ui.conflict) butlerCancel(); else closeButlerBar(); return; }
   if (e.key === 'ArrowDown' && ui.readings.length) { e.preventDefault(); ui.sel = (ui.sel + 1) % ui.readings.length; render(); return; }
@@ -271,7 +281,10 @@ function render() {
     else if (ui.result.free) html += freeBlock(ui.result.date);
     else html += `<div class="bbResult${ui.result.bad ? ' bad' : ''}">${esc(ui.result.text)}${ui.result.undo ? ` <button class="btn ghost bbSmall" id="bbUndoLast" onclick="butlerUndo('${ui.result.undo}')">Undo</button>` : ''}</div>`;
   }
-  if (!ui.readings.length && !ui.card && !ui.conflict && !(ui.result && (ui.result.today || ui.result.now || ui.result.free))) html += nowBlock(true) + todayBlock();
+  if (!ui.readings.length && !ui.card && !ui.conflict && !(ui.result && (ui.result.today || ui.result.now || ui.result.free))) {
+    html += nowBlock(true) + todayBlock();
+    if (!ui.result) html += `<div class="bbTry"><span class="bbQuiet">Try:</span> ${TRY.map((t, i) => `<button class="bbEx" onclick="butlerTry(${i})">${esc(t)}</button>`).join(' ')}</div>`;
+  }
   html += `<div class="bbFoot"><button class="btn ghost bbSmall" onclick="butlerShowLedger(true)">What Sebastian has done (${data.butlerLog.filter(e => e.revert && !e.undone).length})</button> <span class="bbQuiet">Esc closes · works with no AI at all</span></div>`;
   out.innerHTML = html;
 }

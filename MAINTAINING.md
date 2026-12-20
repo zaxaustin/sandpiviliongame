@@ -423,7 +423,23 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > (the bar, five commands, the ledger with real undo, narrow permissions) **— BUILT the same night; press ` in the app**,
 > then the positive loop (friction capture and export are BUILT, and slice 2, Sebastian and the calendar, is BUILT: the now strip, block/move/free by typing; the personal
 > installer 0.1.0-beta.8 is BUILT and verified in release/, not published) — a personal build lived in for a
-> week). The order changed on purpose; ROADMAP says why. Day account in
+> week). The order changed on purpose; ROADMAP says why.
+>
+> **2026-12-20 — a pause, checked.** Every live suite green (21 browser + 4
+> Electron; Docker skipped loudly, container down). A new **morning walk**,
+> `test/live/dogfood-walk.mjs`, goes by mouse and photographs each step; it
+> found five places a person would get lost and they are fixed (the calendar
+> was only under The Workshop; Esc after a mouse press opened the menu UNDER
+> the bar; "call mum at 4pm" needed a model; the calendar opened on a month;
+> the bar taught nothing about the calendar). **The overlays plan is written:**
+> [`plans/OVERLAYS-INTO-THE-MONOLITH.md`](plans/OVERLAYS-INTO-THE-MONOLITH.md)
+> — a panel leaves only after its system owns its writes.
+>
+> **TOMORROW, in order** (ROADMAP "Tomorrow"): ① read `feedback/` first ② the
+> walk's leftovers ③ **step 2, real migrations** — the steward's save now holds
+> real days ④ **step 3, first slice**: Paths + the Log commands, then the
+> calendar moved verbatim into `systems/today/ui/` ⑤ desktop notifications if
+> time. Day account in
 > [`archive/dev-log-2026-12-19.txt`](archive/dev-log-2026-12-19.txt). The
 > entries below are history, kept until this file is trimmed (ROADMAP health
 > track).

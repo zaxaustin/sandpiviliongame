@@ -459,6 +459,7 @@ node test/live/publish-reason.mjs          # the outlet, and the packet round tr
 node test/live/today-commands.mjs          # calendar, notes, Sebastian's plan, through the Today/Records commands
 node test/live/butler-bar.mjs              # Sebastian at a word with NO model: five commands, real undo, narrow permissions
 node test/live/sebastian-calendar.mjs      # now strip, block/move/undo, free time, Tell Sebastian on a day (clock pinned)
+node test/live/dogfood-walk.mjs            # the steward's morning BY MOUSE: can a person find it? SHOTS=<dir> for the pictures
 node test/live/lab.mjs  bench.mjs  bundle.mjs  librarian-safety.mjs  backend.mjs
 env -u ELECTRON_RUN_AS_NODE ./node_modules/.bin/electron test/live/packaged-boot.cjs
 env -u ELECTRON_RUN_AS_NODE node test/live/packaged-exe.mjs   # the REAL .exe, after a build

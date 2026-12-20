@@ -7,7 +7,7 @@ import {
   blocked, facingTile, opposite, MOVE_TIME, dueSoon, todayKey,
   startFishing, fishingAction, updateFishing, updateNPCs, logActivity, awardBadge,
 } from './entities.js';
-import { openDialog, openChatDialog, advanceDialog, closeDialog, closeUI, openPlanner, openLearningDesk, openCourses, openArchive, openResearchDesk, openComputer, openRequests, openNoticeBoard, openResidentsBoard, openHearth, openGrantDesk, openCoffee, openReviewQueue, openRecordsHall, openCalendar, openShelf, shelfTraditionFor, openConnections, openMenu, refreshAIStatus, refreshLibraryStorageStatus, openWelcome, sweepReminders, sweepMessages, openFoldReflection, openMissions, openInheritanceHall, openPlantHere, openPlanting, openCommonsTable, openMyLibrary, openAlexandria, openLearningTree, openLab, openGreenhouse, openLift, openBookIntake, openNotesLog, initGlobalDrop, refreshBackendStatus, carryMigrate, loadDemoShelf, demoShelfLoaded } from './ui/overlays.js';
+import { openDialog, isButlerBarOpen, closeButlerBar, openChatDialog, advanceDialog, closeDialog, closeUI, openPlanner, openLearningDesk, openCourses, openArchive, openResearchDesk, openComputer, openRequests, openNoticeBoard, openResidentsBoard, openHearth, openGrantDesk, openCoffee, openReviewQueue, openRecordsHall, openCalendar, openShelf, shelfTraditionFor, openConnections, openMenu, refreshAIStatus, refreshLibraryStorageStatus, openWelcome, sweepReminders, sweepMessages, openFoldReflection, openMissions, openInheritanceHall, openPlantHere, openPlanting, openCommonsTable, openMyLibrary, openAlexandria, openLearningTree, openLab, openGreenhouse, openLift, openBookIntake, openNotesLog, initGlobalDrop, refreshBackendStatus, carryMigrate, loadDemoShelf, demoShelfLoaded } from './ui/overlays.js';
 import { growthOf, isFresh } from './data/growth.js';
 import { atTitleScreen } from './ui/dom.js';
 import { render } from './render.js';
@@ -64,6 +64,12 @@ window.addEventListener('keydown',e=>{
      typing — the line above returned). The bar is not a panel: state.ui is
      untouched, so the room underneath is exactly as you left it. */
   if(e.key==='`' && !atTitleScreen()){ e.preventDefault(); window.openButlerBar(); return; }
+  /* ESC CLOSES THE BAR FIRST, wherever the focus went. Found by the morning
+     walk (2026-12-20): press [Do it] with the MOUSE and the focus leaves the
+     bar's input, so Esc fell through to here and opened the pause menu
+     UNDERNEATH a bar that stayed up — the house failure, a thing that will
+     not close. The bar's own input still handles Esc itself while focused. */
+  if(e.key==='Escape' && isButlerBarOpen()){ e.preventDefault(); closeButlerBar(); return; }
   /* 'e'/'enter' are ALWAYS swallowed — they can open a chat input mid-handler,
      and without this the keystroke leaks into it.
 

@@ -9607,6 +9607,7 @@ for (const d of SEED_LIBRARY) {
       openLab: 'the Your-day copy carries "· N waiting"; the Workshop entry does not',
       openReviewQueue: 'filed under What you are carrying since before PLACES; no count either side',
       openNotesLog: 'a daily door in Your day, and a room in The Study',
+      openCalendar: 'the schedule in Your day (where a person looks for it), and Sebastian\'s Calendar in The Workshop',
     };
     const twice = [...new Set(all.filter((d, i) => all.indexOf(d) !== i))].filter(d => !STATED_TWICE[d]);
     for (const d of Object.keys(STATED_TWICE)) {

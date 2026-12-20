@@ -25,8 +25,9 @@
 <div id="butlerBar" role="dialog" aria-label="Sebastian, at a word">
   <div class="bbTop"><span class="bbHat">🎩</span>
     <input type="text" id="butlerInput" autocomplete="off" spellcheck="false"
-      placeholder="remind me at 4 to stretch · note: … · todo: … · today · open the calendar"
+      placeholder="Say it plainly: block 2-4pm for writing"
       oninput="butlerInputChanged()" onkeydown="butlerKey(event)">
+    <button class="btn ghost bbSmall bbX" onclick="closeButlerBar()" title="Close (Esc)" aria-label="Close">✕</button>
   </div>
   <div id="butlerOut"></div>
 </div>

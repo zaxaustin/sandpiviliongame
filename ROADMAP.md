@@ -82,6 +82,12 @@ system to write, not writing the save itself.
   example, Records might become `index.js`, `commands.js`, `queries.js` and
   `ui/notes.js`, `ui/records-room.js`, `ui/archive.js`.
 
+  **How this empties `overlays.js`** — the map by system, the new guards (a
+  door ratchet, a size ratchet, a 1,400-line ceiling) and the order — is
+  [plans/OVERLAYS-INTO-THE-MONOLITH.md](plans/OVERLAYS-INTO-THE-MONOLITH.md)
+  (2026-12-20). Its one rule: **a panel leaves only after its system owns its
+  writes.**
+
 ---
 
 ## Phase 0 · Agree the foundation ✅ *done 2026-12-19*
@@ -282,6 +288,32 @@ fix"*). Still no model.
 - Next for the schedule: desktop notifications (reminders with the app in the
   background), then `.ics` export to the phone's calendar.
 
+**The morning walk ✅ 2026-12-20** — `test/live/dogfood-walk.mjs` goes by
+MOUSE, the way a person does, and photographs each step. Its first run found
+five places a person gets lost, all fixed the same day: 📅 Calendar and 🎩
+Sebastian are in the menu's *Your day*; Esc closes the bar wherever the focus
+went (it opened the menu *under* it); a time with no verb ("call mum at 4pm
+for an hour") offers an entry, a reminder, or asking; the calendar opens on
+today; the empty bar shows clickable examples. Broken on purpose: no 🎩 →
+fails at step 1.
+
+## Tomorrow (2026-12-21), in order — each its own branch
+
+1. **Read `feedback/` first.** Real friction from living in beta.8 outranks
+   everything below.
+2. **The walk's leftovers:** the "New badge" toast covers the top of a panel
+   for its few seconds; Sebastian's calendar line ("4 things on the books…
+   something may have to give") is a judgement — check it against
+   DESIGN-PRINCIPLES' "the numbers do not judge them".
+3. **Step 2 — real migrations.** Urgent now rather than tidy: from today the
+   steward's save holds real days, and it must survive every later step.
+4. **Step 3, first slice — Today begins to leave `overlays.js`:** `paths` and
+   `ideas` commands (ratchet 19 → about 9), then the calendar region moved
+   verbatim into `systems/today/ui/calendar.js` with one init call. Proven by
+   `sebastian-calendar`, `today-commands` and the morning walk, unchanged.
+5. **If time:** desktop notifications for reminders while the app is in the
+   background (opt-in, the same clock comparison).
+
 ### Step 5 · Records (objectives 2, 3)
 - `systems/records/`: notes, noteMeta, noteReach, bookNotes, chatNotes,
   activityLog, carrying. Every room that writes a note calls
@@ -353,11 +385,11 @@ In rough order, each needing its own go-ahead:
 
 | what | today | the move | done when |
 |---|---|---|---|
-| `ui/overlays.js` | 14,691 lines | shrinks as each system leaves (steps 3, 5–8, 10) | ≤ 2,500, assembly only |
+| `ui/overlays.js` | 14,751 lines (2026-12-20) | shrinks as each system leaves (steps 3, 5–8, 10) — [OVERLAYS-INTO-THE-MONOLITH](plans/OVERLAYS-INTO-THE-MONOLITH.md) | ≤ 2,500, assembly only; nothing in `ui/` over 1,400 |
 | `test/smoke.mjs` | 9,811 lines, one file | each system's guards move to `test/systems/<name>.test.mjs` with it; `npm test` runs them all | smoke holds only cross-system guards |
 | `MAINTAINING.md` | 2,816 lines | trim to a handoff of about 400 lines; history moves to `archive/` | a new session can read it in one sitting |
 | `plans/` | ~68 open | move parked plans to `plans/parked/` (below) | INDEX lists only live plans |
-| releases | last installer 0.1.0-beta.7.2 (2026-08-19) | cut a beta after step 3 and after step 8 (`npm run build:beta` + both artifact suites) | the September work and the new arrival reach testers |
+| releases | personal installer 0.1.0-beta.8 built 2026-12-20, not published; last public 0.1.0-beta.7.2 (2026-08-19) | cut a beta after step 3 and after step 8 (`npm run build:beta` + both artifact suites) | the September work and the new arrival reach testers |
 
 ### Parked (good ideas that need people in the Pavilion first)
 OPEN-COMMONS, AGENT-EMBODIMENT, LIVING-VILLAGE, CAPTURE-PATHWAYS, PHONE-APPS,

@@ -10,8 +10,11 @@ import { parseScheduleTime } from '../data/intents.js';
 /* Sebastian, at a word (ROADMAP step 4): the bar lives in its own module, on
    the same seam as ui/daily-tasks.js. */
 import { initButlerBar, openButlerBar, closeButlerBar, butlerChoose, butlerCancel, butlerUndo,
-  butlerKeepMine, butlerShowLedger, revokeButlerPermission, butlerInputChanged, butlerKey,
-  refreshNowStrip, nowStripGo } from './butler-bar.js';
+  butlerKeepMine, butlerShowLedger, revokeButlerPermission, butlerInputChanged, butlerKey, butlerTry,
+  refreshNowStrip, nowStripGo, isButlerBarOpen } from './butler-bar.js';
+/* main.js asks through this file, like every other room: Esc closes the bar
+   first, wherever the focus went (see main.js). */
+export { isButlerBarOpen, closeButlerBar };
 import { GATE_BEQUESTS } from '../data/bequests.js';
 import { COMMONS_PACKETS, PACKET_KINDS } from '../data/commons-packets.js';
 import { VIS, visBadge, visLine, DATA_MAP } from '../data/visibility.js';
@@ -1259,9 +1262,13 @@ function butlerAdvisoryLine(){
 }
 
 export function openCalendar(){
-  // Always land on the current month in the grid view — a calendar you
-  // open should show "now," not wherever you last paged to.
-  state.calView={ mode:'month', ym:calYm(todayKey()), day:null };
+  /* Always land on "now", not wherever you last paged to — and since
+     2026-12-20 "now" means TODAY, not this month. The morning walk
+     (test/live/dogfood-walk.mjs) found the steward opening the calendar to
+     manage the day and landing on a grid of 31 squares, one click away from
+     ▶ now, the free stretches and 🎩 Tell Sebastian. The month is one press
+     back: the "‹ <Month>" button at the top of the day. */
+  state.calView={ mode:'day', ym:calYm(todayKey()), day:todayKey() };
   state.ui='calendar'; hideAllOv(); renderCalendar(); showOv('calendarOv');
 }
 function renderCalendar(){
@@ -1314,7 +1321,7 @@ function renderCalendarDay(){
       <div class="t">${e.id===nowId?'<span style="color:#f0c46a">▶ now</span>  ':''}${e.start?`<span style="color:#e0a43c">${esc(e.start)}${e.end?'–'+esc(e.end):''}</span>  `:''}${esc(e.title)}${e.remind?' <span title="Sebastian will remind you">🔔</span>':''}</div>
       ${e.note?`<div class="s">${esc(e.note)}</div>`:''}
       <div class="row" style="margin-top:8px">
-        ${e.start?`<button class="btn ghost" onclick="toggleEventReminder(${e.id})">${e.remind?'🔕 No reminder':'🔔 Remind me'}</button>`:''}
+        ${e.start?`<button class="btn ghost" onclick="toggleEventReminder(${e.id})">${e.remind?'🔕 Turn the bell off':'🔔 Ring me at the start'}</button>`:''}${/* was "🔕 No reminder" beside a row showing 🔔 — read as a status, not a switch (the morning walk, 2026-12-20) */''}
         <button class="btn ghost" onclick="removeCalendarEvent(${e.id})">Remove</button>
       </div>
     </div>`).join('') : `<p style="color:#9c8b74">Nothing scheduled on this day yet.</p>`;
@@ -2743,6 +2750,15 @@ function renderMenu(){
     <button class="btn menuResume" onclick="closeUI()">▸ Resume</button>
     ${section('Your day', [
       item('openTheDay()', `☀ Today${(function(){const l=theDayLine(currentDayItems());return l?' · '+l:'';})()}`),
+      /* ★ THE SCHEDULE, WHERE A PERSON LOOKS FOR IT (2026-12-20). The calendar
+         was reachable from the menu only as "Sebastian's Calendar" under The
+         Workshop, below the fold — found by the morning walk, the day the
+         steward started living in beta.8 to manage their schedule. It stays in
+         the Workshop too (a room has its place in the world); see
+         STATED_TWICE in test/smoke.mjs. The bar is here for anyone who never
+         notices the 🎩: the menu closes first, so Esc then means the bar. */
+      item('openCalendar()', '📅 Calendar'),
+      item('closeUI();openButlerBar()', '🎩 Sebastian, at a word ( ` )'),
       /* ★ MOVED HERE 2026-09-04, from "What you are carrying" — the BACKPACK
          section, three rows under Inventory and Steward Review. Today's Tasks
          is the one surface in the Pavilion that is literally a plan for today,
@@ -14580,7 +14596,7 @@ export async function generateQuillReport(){
 Object.assign(window, {
   /* ui/butler-bar.js — Sebastian, at a word */
   openButlerBar, closeButlerBar, butlerChoose, butlerCancel, butlerUndo, butlerKeepMine,
-  butlerShowLedger, revokeButlerPermission, butlerInputChanged, butlerKey, exportFriction,
+  butlerShowLedger, revokeButlerPermission, butlerInputChanged, butlerKey, butlerTry, exportFriction,
   refreshNowStrip, nowStripGo,
   closeUI, openReader, markRead, backToShelf, addBookNote, sendNoteToToday, removeSpark, toggleBookNotesFilter,
   aiSummariseChapter,

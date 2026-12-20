@@ -334,6 +334,27 @@ export function parseIntent(input, ctx = {}) {
       label: places[k].label, door: places[k].door, summary: 'Open ' + places[k].icon + ' ' + places[k].label })) };
     return { readings: [{ kind: 'ask', text, summary: 'No room called “' + m[1] + '”. Ask Sebastian instead' }] };
   }
+  /* A TIME WITH NO VERB — "call mum at 4pm for an hour", "dentist friday
+     2:30". Found by the morning walk (test/live/dogfood-walk.mjs, 2026-12-20):
+     it is how people actually write an appointment, and it fell through to
+     "Ask Sebastian", which needs a model. Never a guess: the entry is offered
+     first, a reminder second, asking him last, and nothing is written until
+     you press. Checked before a room's name, because a time makes it a plan. */
+  {
+    const w = parseWhen(text, now);
+    const what = cap1(w.rest.replace(/\s+(?:on|at|for|from|in|by)$/i, '').trim());
+    if (w.slots.length && what && /[a-z]{2}/i.test(what)) {
+      const dated = (s) => goneToday(w, s.start) ? keyOf(plusDays(now, 1)) : (w.date || day0);
+      const s0 = w.slots[0];
+      return { readings: [
+        ...w.slots.slice(0, 2).map(s => ({ kind: 'event', title: what, date: dated(s), start: s.start, end: s.end || '', remind: true,
+          summary: 'On the calendar: “' + what + '” · ' + niceDate(dated(s), now) + ' ' + range(s) + ' 🔔' })),
+        { kind: 'remind', title: what, date: dated(s0), start: s0.start,
+          summary: 'Or just a reminder: “' + what + '” · ' + niceDate(dated(s0), now) + ' ' + s0.start },
+        { kind: 'ask', text, summary: 'Or ask Sebastian' }] };
+    }
+  }
+
   /* a room's own name, said alone */
   if (text.split(/\s+/).length <= 4) {
     const hits = matchPlaces(text, places);

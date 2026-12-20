@@ -48,8 +48,11 @@ under the Inheritance Hall, and so on down to the pond's Hearth. One keystroke
 to anywhere. You can walk to any of them too, and walking is worth doing; it is
 just never the only way in. If a room exists, it is in that menu.
 
-**Sebastian, at a word.** Press **`** (the key above Tab) or the **🎩**
-button, and type. He understands five things without any AI at all, so this
+**Sebastian, at a word.** Press **`** (the key above Tab), the **🎩**
+button, or **🎩 Sebastian, at a word** in the menu's *Your day*, and type. An
+empty bar shows your day and a row of examples; pressing one fills the box so
+you can see what it does (it still writes nothing until you press). **Esc**
+or **✕** closes it. He understands five things without any AI at all, so this
 works the same on a slow model or on none:
 
 | You type | He does |
@@ -61,6 +64,7 @@ works the same on a slow model or on none:
 | `fix: the reader lost my page` (or `bug:` / `friction:`) | a note tagged **friction**, stamped with where you were — so what annoyed you can be found and fixed |
 | `open the calendar` · `go to the lab` · `the library` | opens that room |
 | `block 2-4pm for writing` · `book a call with Sam tomorrow at 3 for an hour` · `schedule the dentist friday at 2:30pm` | an entry on the calendar, belled so it reaches you when it starts |
+| `call mum at 4pm for an hour` · `dentist friday 2:30pm` (a time, no verb) | offers an entry first, a plain reminder second, or asking him — you choose |
 | `move the dentist to 5pm` · `push stand-up to monday` · `push lunch back 30 minutes` | moves it (changing only the start keeps its length) |
 | `what's next` · `what should I be doing` | what you're on now, until when, and what comes next |
 | `when am I free` · `when am I free tomorrow` | the open stretches of the day, between 08:00 and 22:00 |
@@ -81,7 +85,9 @@ each with **Ask me first** to take it back.
 **Staying on topic.** Under the top-left corner, a quiet line says what you're
 on and what's next, for example *▶ Now: Deep work · until 11:00 · then Dentist
 14:30*. It never pops up or chimes, it disappears when nothing timed is left
-today, and clicking it opens today's calendar. The calendar's day view marks the
+today, and clicking it opens today's calendar. **📅 Calendar** sits in the
+menu's *Your day*, and opens on **today** (the month is one press back, at the
+top). The day view marks the
 entry you're in with **▶ now**, lists your free stretches, and has a **🎩 Tell
 Sebastian** button: anything you type there without a day lands on the day
 you're looking at.
@@ -974,8 +980,9 @@ of the day, not three.
 
 ## 6. The Workshop — Sebastian, the calendar, and the working desks
 
-- **Sebastian's Calendar** (the red-banded desk pad by his desk) — a month
-  grid and day view. At its top sits his **advisory read** of the day
+- **Sebastian's Calendar** (the red-banded desk pad by his desk, or **📅
+  Calendar** in the menu's *Your day*) — opens on today; the month grid is
+  one press back. At its top sits his **advisory read** of the day
   ("three things on the books — something may have to give"), computed the
   moment you open it, never on a timer. Add events with times; they fold
   into the same Upcoming spine as everything else.

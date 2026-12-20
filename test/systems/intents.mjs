@@ -113,6 +113,22 @@ for (const [t, kind, check] of CASES) {
   ok(n[0] && n[0].kind === 'event', '"noon to 1pm" still makes an entry');
 }
 
+/* ---- a time with no verb: how people actually write an appointment
+   (found by the morning walk, 2026-12-20). Entry first, reminder second,
+   asking last — offered, never guessed. ---- */
+{
+  const c = R('call mum at 4pm for an hour');
+  ok(c[0] && c[0].kind === 'event' && c[0].title === 'Call mum' && c[0].start === '16:00' && c[0].end === '17:00',
+    `"call mum at 4pm for an hour" → an entry 16:00–17:00 first (got ${JSON.stringify(c[0])})`);
+  ok(c.some(x => x.kind === 'remind' && x.start === '16:00') && c[c.length - 1].kind === 'ask', '…then a reminder, then asking him');
+  const d = R('dentist friday 2:30pm');
+  ok(d[0] && d[0].kind === 'event' && d[0].title === 'Dentist' && d[0].date === '2026-12-25' && d[0].start === '14:30', `"dentist friday 2:30pm" → Friday 14:30 (got ${JSON.stringify(d[0])})`);
+  const a = R('gym at 6');
+  ok(a.filter(x => x.kind === 'event').length === 2 && a[0].start === '18:00', `"gym at 6" at 10:00 → 18:00 first, 06:00 offered too (got ${a.map(x => x.kind + ' ' + x.start)})`);
+  ok(one('the library').kind !== 'event' && one('hello there').kind === 'ask', 'no time, no entry: rooms and chat are untouched');
+  ok(R('what is 2 + 2').every(x => x.kind !== 'event'), 'a number that is not a time is not an appointment');
+}
+
 /* ---- nothing here can move or write without the bar's press ---- */
 ok(R('').length === 0, 'empty input has no readings');
 for (const [t] of CASES) for (const r of R(t)) ok(!('run' in r) && typeof r !== 'function', 'a reading is data, never an action');
