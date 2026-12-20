@@ -56,7 +56,7 @@ sweep.
 | COURSE-BOARD | mostly superseded | stage 1 built; the 09-26 tree replaces the rest | COM |
 | COURSE-PROGRESSION-AND-DISPLAY | partial | module room, rail, artifact slot, tree · the single merged surface | KNOW |
 | COURSE-PROGRESSION | partial | 101 → mastery with required reading · a 101 for most subjects | KNOW |
-| CREDIT-AND-COMMONS-FRAMEWORK | partial | S0 (`sourcing.js`) only · receipts, record view, reputation, money | COM |
+| CREDIT-AND-COMMONS-FRAMEWORK | partial · **next** | S0 (`sourcing.js`) built · **Part 2½ YOUR TRACK RECORD designed 2026-12-20, S2a–S2d, ROADMAP step 4½, tomorrow** · receipts, reputation, money after | COM |
 | CYBERSECURITY | not started | defensive track (a planned stub in the Learning Tree) | SELF |
 | DAILY-HEAVY-LIFTING | reference | the July order of the daily loop, largely realised | RET |
 | FOUNDATION-AND-EXTRAS | reference | core vs extras | INFRA |

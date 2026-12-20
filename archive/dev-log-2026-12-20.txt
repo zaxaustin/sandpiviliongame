@@ -134,3 +134,34 @@ ceiling), the order = ROADMAP (Today first).
 TOMORROW (ROADMAP "Tomorrow"): feedback/ first; the walk's leftovers; step 2
 migrations; step 3 first slice (Paths + Log commands, the calendar moved
 verbatim into systems/today/ui/); desktop notifications if time.
+
+----------------------------------------------------------------------
+Evening: a credibility system -- found half-planned, written out
+----------------------------------------------------------------------
+The steward: "a credibility system not only for other users but also a
+system for me personally" -- what level of course to make, what to read,
+what a good or bad schedule is, notes that keep understanding, a sense of a
+mission and of not cutting corners; "only truly successful when it happens
+with everybody".
+
+Searched the plans first. TRUST-LEVELS-AND-GATEWAYS sounds like it and is
+about AI cost. CREDIT-AND-COMMONS-FRAMEWORK (2026-08-02) IS it: "reputation
+is a RECORD, not a SCORE", five anti-gaming rules, S0..S4. Only S0
+(sourcing.js) was ever built. S2 -- "your own record, on your own machine"
+-- is exactly the personal half, and was one paragraph.
+
+Written out as Part 2½, YOUR TRACK RECORD, rather than a rival plan:
+- credibility starts at home; the shared record (S3) is the same receipts
+  handed over by choice, which is how it reaches everybody
+- a mirror, not a judge: derived from artifacts, every line clickable, no
+  score, no stored field (no migration, cannot drift), works with no model
+- five structural rules against cutting corners: read is not understood;
+  ticked is not finished; the model's words are the model's; corrections
+  count FOR you; slow is shown as strength
+- the schedule question answered without breaking "no numbers that judge":
+  it says what the schedule DOES (kept vs planned, fed the mission, plain
+  observations with reasons and the visitor's own thresholds, cited from
+  their own Library where possible) and asks if that is what they meant
+- slices S2a-S2d; ROADMAP step 4½; tomorrow after migrations, ahead of the
+  overlays work.
+Nothing built tonight: designed, so tomorrow starts on the right foot.

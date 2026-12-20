@@ -256,6 +256,133 @@ pointed at is not shown.**
 
 ---
 
+## Part 2½ — YOUR TRACK RECORD: credibility you can use on yourself (2026-12-20)
+
+> *"What we really need for the Sand Pavilion right now is a credibility
+> system not only for other users but also a system for me personally … that
+> would help me understand what kind of level of courses I should make, books
+> I should read, recommending what kind of schedule I should keep — what's a
+> good schedule, what's a bad schedule — and being able to take notes on things
+> while maintaining an understanding of things … a sense of accomplishing a
+> mission with a good sense of quality, understanding of direction, … that I am
+> following the righteous path, not cutting corners but gaining knowledge
+> slowly and steadily and accumulating things without end. This will only be
+> truly successful when it happens with everybody."* (the steward, 2026-12-20)
+
+**The move: credibility starts at home.** Part 2 above was written for
+strangers judging each other. But the first person who needs to know whether
+your work is real is *you* — and a record honest enough to show yourself is the
+only kind worth showing anyone else. So the personal record is not a side
+feature of the commons; **it is the commons' foundation, built first.** When it
+is shared (S3), others see the same receipts you already see, by your choice.
+That is how it becomes "everybody": not a second system for the public, the
+same record handed over.
+
+**Its name in the Pavilion is *Your track record*** — plain English for a
+record, not a score, and it avoids colliding with the Records system (notes)
+and `courseStanding()` (one course's quality).
+
+### What it is, in one line
+
+> **A mirror, not a judge.** It shows what your own work says — what you made,
+> how deep it goes, where it is heading, and what the next honest step is —
+> derived from artifacts, every line clickable, no number that grades you.
+
+### Its five questions — each answered from things already in the save
+
+| the steward asked | the track record answers from | already built |
+|---|---|---|
+| **Am I on the right path, not cutting corners?** | **depth, not speed**: notes in your own words linked to a passage · modules finished *with* their evidence (`moduleChecklist`) · practice attempts kept (`attemptsFor`) · bench predictions made *before* measuring · findings you corrected · AI-drafted work shown as the model's, never counted as yours | authorship stamps (`note-versions.js`), the checklist, the Bench, the Hall |
+| **What level of course should I make?** | the courses you have *finished* and *written*, by subject: their levels, their `courseStanding().missing`, what their prerequisites point at. **The next honest level is one past what you can show** — a 201 is suggested only where a 101 is finished with evidence | `course-format.js` (`level`, `prerequisites`, `courseStanding`) |
+| **What should I read next?** | the `reading` of the course you are on, unshelved → a named gap (the Request Board); shelved and unread → named; read with no note in your own words → *"read, not yet understood"* | course reading lists, `forgottenNotes`, the shelf |
+| **Is my schedule good or bad?** | see *The schedule mirror* below | the calendar, day blocks, Today's Tasks |
+| **Where am I going — the mission?** | one sentence *you* wrote (your direction), and under it what this week's work actually fed: which courses, which books, which builds. Work that fed nothing is shown too, without blame | Paths, courses, missions |
+
+### Not cutting corners — made structural, not moral
+
+The same move as Part 2's anti-gaming rules, pointed inward. You cannot
+inflate your own record, because:
+
+1. **Read is not understood.** A book counts as *read*; it counts toward
+   *understood* only with a note in your own words that cites it.
+2. **Ticked is not finished.** A module counts when its checklist's evidence
+   exists (`moduleChecklist` already counts this from evidence, not ticks).
+3. **The model's words are the model's.** A drafted lesson, a summary, a plan
+   — shown, credited to the model, and never counted as your understanding
+   (rule 9, guard B).
+4. **Corrections count *for* you.** "I was wrong about X, here's what changed
+   my mind" is the highest line in the record, as in Part 2.
+5. **Slow is shown as strength.** *"14 notes in your own words on one book over
+   three weeks"* is a line the record is proud of. Volume is never ranked
+   above depth, and there is no rate, no per-day number, no speed.
+
+### The schedule mirror — "a good schedule, a bad schedule", answered honestly
+
+DESIGN-PRINCIPLES forbids *numbers that judge*. The steward asked for
+judgement. Both are kept like this: **the Pavilion does not grade the
+schedule. It says, in plain sentences, what the schedule *does*, and asks
+whether that is what you meant.** Deterministic, from the calendar and the day:
+
+- **Kept, not just planned** — the only measure that is really about *you*:
+  of what you planned this week, what happened (blocks done, tasks finished).
+  A good schedule, by the only definition the Pavilion can check, is one you
+  actually keep.
+- **Fed the mission** — how much of the planned time went to the direction
+  you wrote, and what the rest went to. Named, not scored.
+- **Plain observations, each with its reason**, from rules of thumb you can
+  read and change:
+  *"9 hours booked and no stretch longer than 15 minutes free"* ·
+  *"three switches before noon"* · *"nothing protected for today's task"* ·
+  *"entries after 23:00 on four nights"*. The thresholds are **your settings**,
+  shown with their defaults and where the default came from; where a rule of
+  thumb has no good source, it says so (rule 6: "I don't know" is allowed).
+- **Better yet, grounded in your own Library.** When you shelve a book on
+  time, sleep or focus, its advice can be cited beside the observation —
+  the same "evidence, not volume" creed as the Hall. The Pavilion's opinion
+  is never the authority; a source you chose is.
+
+**Never:** a schedule score, red, "bad week", a comparison with anyone, or an
+observation pushed at you. It is in the record when you open it, and in
+Sebastian's `today` only if you ask *"how's my week"*.
+
+### What stays true from Part 2 — restated because the personal half is where they would slip first
+
+- **No score, no level, no XP for the person** (DESIGN-PRINCIPLES 2). Courses
+  have levels; people do not.
+- **Every line links to its artifact.** A line you cannot click through is not
+  shown.
+- **Derived, never stored.** No `data.trackRecord` field: it is computed from
+  the save every time it is opened (`tutorial.js` already refuses to be a
+  second progress system; this obeys the same rule — and so it needs no
+  migration and cannot drift).
+- **Local first.** It works offline, with no model, from day one. A model may
+  only *phrase* a summary on a press, stamped as the model's.
+- **Per domain.** Electronics and Pali never merge into one standing.
+
+### Built in slices (this replaces S2 below)
+
+- **S2a — the derivation, pure.** `data/track-record.js`, owned by **Growth**,
+  exported through `systems/growth/index.js`: `trackRecord(data, {today})` →
+  per subject `{made, understood, read, finished, corrected, nextLevel,
+  nextReads, gaps}`, each item carrying its artifact link. Tested in `npm test`
+  against `test/live/_books.mjs` and a real save shape (rule 1), every
+  corner-cutting rule above with its own check, each broken on purpose.
+- **S2b — the room.** *📜 Your track record* in the menu's *Your day*:
+  direction at the top (one sentence, yours), then by subject — made · read and
+  understood · next honest step · what to read next. Capped and named-remainder
+  like everything else. Screenshot and read (rule 2).
+- **S2c — the schedule mirror.** `scheduleMirror(data, {week})`, pure, in the
+  same module: kept vs planned, fed the mission, the observations with their
+  reasons and your thresholds. A *"how's my week"* phrase for Sebastian's bar.
+- **S2d — the next honest step reaches Today.** Each subject's next step can be
+  taken into Today's Tasks *with a press* (the existing `taskFromChecklist`
+  road), so the record is actionable, never a dead end.
+
+Then S3 (sharing your receipts) is mostly a matter of choosing which lines of
+an already-honest record to hand over — which is why this order is right.
+
+---
+
 ## Part 3 — where money is allowed
 
 The request was exact, and sharpened again on 2026-08-02:
@@ -338,7 +465,10 @@ it is the natural unit for the commons protocol already specified.
 
 **S2 — the record view.** Your own record, on your own machine, built from your
 receipts. Not a profile — a ledger. Purely local at first; it needs no server to
-be useful and no server to be honest.
+be useful and no server to be honest. **Expanded 2026-12-20 into *Your track
+record* (Part 2½, slices S2a–S2d), and moved FIRST** — ahead of S1 — because
+the steward needs it personally now, and receipts are easier to design once
+the record they feed exists.
 
 **S3 — reputation signals**, once a shared server actually exists
 (`COMMONS-BACKEND-PLAN.md`). taken / built on / reproduced / corrected, per

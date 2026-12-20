@@ -299,20 +299,45 @@ fails at step 1.
 
 ## Tomorrow (2026-12-21), in order — each its own branch
 
+**Re-ordered 2026-12-20, evening, at the steward's word:** *"what we really need
+for the Sand Pavilion right now is a credibility system … for me personally"*.
+The track record (step 4½ below) goes ahead of the overlays work. Migrations
+stay ahead of it, because the track record reads the save and the save now
+holds real days.
+
 1. **Read `feedback/` first.** Real friction from living in beta.8 outranks
    everything below.
-2. **The walk's leftovers:** the "New badge" toast covers the top of a panel
-   for its few seconds; Sebastian's calendar line ("4 things on the books…
-   something may have to give") is a judgement — check it against
-   DESIGN-PRINCIPLES' "the numbers do not judge them".
-3. **Step 2 — real migrations.** Urgent now rather than tidy: from today the
+2. **Step 2 — real migrations.** Urgent now rather than tidy: from today the
    steward's save holds real days, and it must survive every later step.
-4. **Step 3, first slice — Today begins to leave `overlays.js`:** `paths` and
-   `ideas` commands (ratchet 19 → about 9), then the calendar region moved
-   verbatim into `systems/today/ui/calendar.js` with one init call. Proven by
-   `sebastian-calendar`, `today-commands` and the morning walk, unchanged.
-5. **If time:** desktop notifications for reminders while the app is in the
-   background (opt-in, the same clock comparison).
+3. **Step 4½, slices S2a + S2b — Your track record.** The pure derivation
+   (`data/track-record.js`, Growth, tested against real book fixtures, every
+   anti-corner-cutting rule broken on purpose), then the room in *Your day*.
+4. **The walk's leftovers:** the "New badge" toast covers the top of a panel
+   for its few seconds; Sebastian's calendar line ("4 things on the books…
+   something may have to give") is a judgement — fold it into the schedule
+   mirror's plain-observation style (S2c) rather than fix it twice.
+5. **Then (the day after, unless time):** step 3's first slice — `paths` and
+   `ideas` commands, the calendar moved verbatim into `systems/today/ui/` —
+   and desktop notifications.
+
+### Step 4½ · Your track record — credibility that starts at home *(objectives 2, 3, 4; added 2026-12-20)*
+> *"a credibility system not only for other users but also a system for me
+> personally … not cutting corners but gaining knowledge slowly and steadily …
+> this will only be truly successful when it happens with everybody."*
+
+A **mirror, not a judge**: what your own work says — made, read *and
+understood*, finished *with evidence*, corrected — and the next honest step per
+subject (the course level to write next, the books to read next), plus a
+**schedule mirror** (kept vs planned, fed the mission, plain observations with
+their reasons). **Derived, never stored; no score; every line clickable;
+works with no model.** It is CREDIT-AND-COMMONS S2, expanded and moved first,
+because the record a person trusts about themselves is the one worth sharing
+later (S3).
+→ [plans/CREDIT-AND-COMMONS-FRAMEWORK.md](plans/CREDIT-AND-COMMONS-FRAMEWORK.md), Part 2½
+- [ ] S2a `data/track-record.js` (pure, Growth's door), in `npm test`
+- [ ] S2b *📜 Your track record* in *Your day*
+- [ ] S2c the schedule mirror, and *"how's my week"* in Sebastian's bar
+- [ ] S2d the next honest step → Today's Tasks, with a press
 
 ### Step 5 · Records (objectives 2, 3)
 - `systems/records/`: notes, noteMeta, noteReach, bookNotes, chatNotes,

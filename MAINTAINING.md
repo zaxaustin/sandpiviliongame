@@ -435,11 +435,15 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > [`plans/OVERLAYS-INTO-THE-MONOLITH.md`](plans/OVERLAYS-INTO-THE-MONOLITH.md)
 > — a panel leaves only after its system owns its writes.
 >
-> **TOMORROW, in order** (ROADMAP "Tomorrow"): ① read `feedback/` first ② the
-> walk's leftovers ③ **step 2, real migrations** — the steward's save now holds
-> real days ④ **step 3, first slice**: Paths + the Log commands, then the
-> calendar moved verbatim into `systems/today/ui/` ⑤ desktop notifications if
-> time. Day account in
+> **TOMORROW, in order** (ROADMAP "Tomorrow", re-ordered the same evening):
+> ① read `feedback/` first ② **step 2, real migrations** — the steward's save
+> now holds real days ③ **step 4½, YOUR TRACK RECORD** (S2a the pure
+> derivation, S2b the room) — the steward: *"what we really need right now is
+> a credibility system … for me personally"*; designed in
+> [`plans/CREDIT-AND-COMMONS-FRAMEWORK.md`](plans/CREDIT-AND-COMMONS-FRAMEWORK.md)
+> Part 2½: a mirror, not a judge; derived, never stored; no score ④ the walk's
+> leftovers ⑤ then step 3's first slice (Today out of overlays) and desktop
+> notifications. Day account in
 > [`archive/dev-log-2026-12-19.txt`](archive/dev-log-2026-12-19.txt). The
 > entries below are history, kept until this file is trimmed (ROADMAP health
 > track).
