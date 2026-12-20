@@ -43,3 +43,23 @@ speaking-pace, study-chain. Screens read: the strip, the day view, free time.
 
 NEXT: the personal installer (0.1.0-beta.8) so the steward can live in it;
 then desktop notifications, then .ics export to the phone.
+
+----------------------------------------------------------------------
+0.1.0-beta.8: the personal build (Windows), cut and verified
+----------------------------------------------------------------------
+- Version bumped and committed first, so the build stamp is clean
+  (5daf449). electron-builder hit the known EPERM on release/ (an editor
+  watching it); built to $TEMP/sp-build8 per CLAUDE.md and copied back.
+- packaged-exe.mjs: SHIPPABLE (loads from app.asar, names itself
+  0.1.0-beta.8, embedded database up with schema, Enter works, voices
+  packed). packaged-boot.cjs: SHIPPABLE. verify:release: hash verified.
+- CAUGHT: packaged-exe.mjs took the FIRST candidate that existed, so an
+  August build left in $TEMP/sp-build was launched instead of the new one,
+  and its failure was reported as beta.8's. It now takes the newest
+  (SP_UNPACKED still wins). A test that runs the wrong artifact is rule 8's
+  exact failure, one level down.
+- Docs: Windows name, size (117 MB) and SHA-256 updated in SHIPPING,
+  BETA-RELEASE-NOTES and FRESH-INSTALL; a beta.8 section in the notes. The
+  Mac lines say plainly that Mac is still beta.7.2. NOT tagged, NOT
+  published: that is the steward's call.
+  SHA-256 D8C51ED884C51127D18179E86F253BF1E3B193D700D5CB79CB2D3EF0D36F0AEA

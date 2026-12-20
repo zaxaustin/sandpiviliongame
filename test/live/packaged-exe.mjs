@@ -57,7 +57,13 @@ const CANDIDATES = [
   join(process.env.TEMP || tmpdir(), 'sp-build', 'win-unpacked', 'Sand Pavilion.exe'),
   join(ROOT, 'release', 'win-unpacked', 'Sand Pavilion.exe'),
 ].filter(Boolean);
-const EXE = CANDIDATES.find(p => existsSync(p));
+/* THE NEWEST, not the first that exists (2026-12-20). It used to take the
+   first: a months-old $TEMP/sp-build left over from August won over a fresh
+   release/win-unpacked, and the suite launched the OLD binary and reported its
+   failure as the new build's. SP_UNPACKED still wins outright when set. */
+const { statSync } = await import('node:fs');
+const EXE = process.env.SP_UNPACKED && existsSync(process.env.SP_UNPACKED) ? process.env.SP_UNPACKED
+  : CANDIDATES.filter(p => existsSync(p)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
 
 if (!EXE) {
   console.log('\n  SKIPPED — no unpacked build on disk. Looked in:');

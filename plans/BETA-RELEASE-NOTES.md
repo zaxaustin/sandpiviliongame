@@ -1,4 +1,4 @@
-**Sand Pavilion 0.1.0-beta.7.2** — a small world for reading, thinking, and the
+**Sand Pavilion 0.1.0-beta.8** — a small world for reading, thinking, and the
 quiet work of a day, kept entirely on your own machine.
 
 This is a **beta**. Expect rough edges, and please tell me about them.
@@ -7,11 +7,11 @@ This is a **beta**. Expect rough edges, and please tell me about them.
 
 ### Installing
 
-**Windows:** download `Sand Pavilion Setup 0.1.0-beta.7.2.exe` below and run it.
+**Windows:** download `Sand Pavilion Setup 0.1.0-beta.8.exe` below and run it.
 It installs for you only — no administrator password — and appears in the Start
 menu.
 
-**macOS:** `Sand Pavilion 0.1.0-beta.7.2 arm64.dmg` (Apple Silicon — M1 and
+**macOS:** (the Mac build is still beta.7.2: beta.8 was cut for Windows first) `Sand Pavilion 0.1.0-beta.7.2 arm64.dmg` (Apple Silicon — M1 and
 later) or `… x64.dmg` (Intel Macs). It is **not notarised**, so macOS will
 likely say *"Sand Pavilion is damaged and can't be opened"* — that is what it
 says about every unsigned app, and it is not true. **Right-click the app →
@@ -32,8 +32,8 @@ then **Run anyway**. That's because I haven't bought a code-signing certificate
 because anything is wrong. If you'd like to check the download:
 
 ```powershell
-Get-FileHash "Sand Pavilion Setup 0.1.0-beta.7.2.exe" -Algorithm SHA256
-# 195725783D9E602C092DF840080E133711D44081DD70AD81715F9B6525F12ECC
+Get-FileHash "Sand Pavilion Setup 0.1.0-beta.8.exe" -Algorithm SHA256
+# D8C51ED884C51127D18179E86F253BF1E3B193D700D5CB79CB2D3EF0D36F0AEA
 ```
 
 Nothing else is needed. No Node, no Docker, no account, no key.
@@ -64,6 +64,25 @@ the app makes **zero** network requests on startup. Sharing, when you want it,
 happens by writing a file and handing it over.
 
 ---
+
+### beta.8 — Sebastian, at a word
+
+Cut 2026-12-20 as the steward's own daily build. Everything below works with
+**no AI connected at all**.
+
+- **Press ` (backtick) or 🎩 anywhere** and type: `today`, `remind me at 4pm to
+  stretch`, `todo: buy milk`, `note: …`, `open the calendar`.
+- **The calendar by typing:** `block 2-4pm for writing`, `book a call with Sam
+  tomorrow at 3 for an hour`, `move the dentist to 5pm`, `push lunch back 30
+  minutes`, `what's next`, `when am I free`.
+- **A quiet line under the top-left corner** says what you're on now, until
+  when, and what's next. It never pops up.
+- **Nothing is written until you press**, and everything Sebastian does can be
+  undone from *What Sebastian has done*. You can let him do one kind of thing
+  without asking (reminders, say), and take it back with one press.
+- **`fix: what got in your way`** keeps a note of friction; **📤 Export
+  friction** in Your Notes turns them into one file to send back.
+- Reminders now reach you while a panel is open.
 
 ### beta.7.2 — the same Pavilion, cut properly
 
