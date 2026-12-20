@@ -466,6 +466,7 @@ node test/live/butler-bar.mjs              # Sebastian at a word with NO model: 
 node test/live/sebastian-calendar.mjs      # now strip, block/move/undo, free time, Tell Sebastian on a day (clock pinned)
 node test/live/sebastian-watch.mjs         # notifications off by default, on by mouse, a fired bell never moves you, one decider, quiet for today; 🎯 check-ins answered by press, undone exactly; 📍 drift in the strip, never a popup
 node test/live/dogfood-walk.mjs            # the steward's morning BY MOUSE: can a person find it? SHOTS=<dir> for the pictures
+node test/live/save-safety.mjs             # an unreadable save is KEPT under its own key and said aloud, never written over
 node test/live/track-record.mjs            # 📜 your track record by mouse: a mirror, your direction on a press, every line a door
 node test/live/lab.mjs  bench.mjs  bundle.mjs  librarian-safety.mjs  backend.mjs
 env -u ELECTRON_RUN_AS_NODE ./node_modules/.bin/electron test/live/packaged-boot.cjs

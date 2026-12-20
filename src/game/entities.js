@@ -41,12 +41,26 @@ Store.registerPersonalDocs(()=>data.personalLibrary);
 Store.registerCatalogOverrides(()=>data.catalogEdits);
 setTTSSettings(data.ttsSettings);
 let saveWarned=false; // only interrupt the visitor once per session, not on every failed micro-save
+/* SAID OUT LOUD, ONCE, AT BOOT (2026-12-20): a save that could not be read.
+   Loud on purpose (rule 5): this is the one failure that costs everything. */
+if(Store.corrupt && typeof window!=='undefined' && window.alert){
+  const c=Store.corrupt;
+  window.alert(c.kept
+    ? "Your saved Pavilion could not be read, so it has started fresh. NOTHING WAS DELETED: "
+      +"the unreadable save ("+c.bytes+" characters) is kept, untouched, under the name \""+c.key+"\" in this app's storage. "
+      +"Export Save from the pause menu backs up what you do from here; the kept copy can be repaired by hand."
+    : "Your saved Pavilion could not be read, and it could not be copied somewhere safe either ("+c.why+"). "
+      +"So the Pavilion will NOT save over it: everything you do now lasts only until you close it. "
+      +"Use Export Save in the pause menu to keep anything you need.");
+}
 export function persist(){
   data.pos = { scene:state.scene, x:state.player.x, y:state.player.y };
   const ok = Store.save(data);
   if(!ok && !saveWarned){
     saveWarned=true;
-    window.alert("Your browser couldn't save just now — storage may be full or blocked. "
+    window.alert(Store.corrupt && !Store.corrupt.kept
+      ? "Not saving: your earlier save could not be read or copied, so the Pavilion will not write over it. Export Save from the pause menu keeps what you do now."
+      : "The Pavilion couldn't save just now (storage may be full or blocked). "
       +"Progress from here on may not persist; Export Save from the pause menu is a good backup right now.");
   }
 }

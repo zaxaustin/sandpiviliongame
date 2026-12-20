@@ -541,6 +541,14 @@ export async function syncRecords(records, opts = {}){
 export const Store = (() => {
   const KEY = 'sandPavilionSave.v2';
   let mem = null, ls = null;
+  /* AN UNREADABLE SAVE IS KEPT, NEVER OVERWRITTEN (2026-12-20, the code-health
+     audit). load() used to swallow a JSON.parse failure and return null;
+     entities.js then started a fresh Pavilion and its first persist() wrote
+     the empty save over the only copy of everything, with no word. Now the
+     unreadable text is copied, untouched, to its own key first, and save()
+     refuses to write over the main key unless that copy is safely made.
+     `corrupt` says what happened so the boot can say it out loud. */
+  let corrupt = null;   // { key, bytes, kept:boolean, why }
   try { // feature-detect: works when deployed; falls back to memory in previews
     const t = '__sp_probe'; window.localStorage.setItem(t,'1'); window.localStorage.removeItem(t);
     ls = window.localStorage;
@@ -548,13 +556,30 @@ export const Store = (() => {
   return {
     mode: ls ? 'local' : 'memory',
     load(){
-      if(ls){ try { return JSON.parse(ls.getItem(KEY) || 'null'); } catch(e){} }
+      if(ls){
+        let raw = null;
+        try { raw = ls.getItem(KEY); } catch(e) { corrupt = { key: null, bytes: 0, kept: false, why: 'could not be read at all (' + (e && e.message || e) + ')' }; return mem; }
+        try { return JSON.parse(raw || 'null'); }
+        catch(e) {
+          const key = KEY + '.unreadable-' + Date.now();
+          let kept = false, copyWhy = '';
+          try { ls.setItem(key, raw); kept = ls.getItem(key) === raw; if (!kept) copyWhy = 'the copy did not read back the same'; }
+          catch(e2) { kept = false; copyWhy = String(e2 && e2.message || e2); }
+          corrupt = { key: kept ? key : null, bytes: (raw || '').length, kept, why: kept ? String(e && e.message || e) : copyWhy };
+          return null;
+        }
+      }
       return mem;
     },
+    /** null, or what happened to a save that could not be read at boot. */
+    get corrupt(){ return corrupt; },
     // returns false if the write actually failed (e.g. quota exceeded) so a
     // caller can warn the visitor instead of silently losing their progress
     save(data){
       mem = data;
+      /* the one copy of an unreadable save was NOT kept elsewhere: never write
+         over it. The session runs in memory, and the boot said so. */
+      if(corrupt && !corrupt.kept) return false;
       if(ls){ try { ls.setItem(KEY, JSON.stringify(data)); return true; } catch(e){ return false; } }
       return true; // memory-only mode "succeeds" by design — already surfaced via the preview-mode banner
     },

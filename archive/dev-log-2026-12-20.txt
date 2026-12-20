@@ -510,3 +510,24 @@ BROKEN ON PURPOSE, one build: calendar counted as away, the strip back under
 the panels, drift ignoring Quiet -> each named; restored and rebuilt. Green
 after: butler-bar, sebastian-calendar, today-commands, dogfood-walk,
 preflight, every-room (18). Pictures read: the picker, drift over Your Shelf.
+
+
+==== SAVE SAFETY: AN UNREADABLE SAVE IS KEPT, NEVER OVERWRITTEN (branch save-safety) ====
+
+FOUND BY THE CODE-HEALTH AUDIT (a read-only agent), confirmed by reading:
+Store.load() swallowed a JSON.parse failure and returned null; entities.js
+then built a fresh Pavilion, and the first persist() (moments after boot)
+wrote it over the only copy of everything. No message. On the desktop app
+that is the steward's days, notes and calendar.
+FIX: load() copies the unreadable text, untouched, to
+sandPavilionSave.v2.unreadable-<ms> and checks it reads back; save() refuses
+to write the main key if that copy could not be made; the boot says which,
+out loud (rule 5). Persist's own failure alert no longer says "your browser"
+in the desktop app.
+TESTED: test/live/save-safety.mjs (new): a truncated save is kept byte for
+byte and named in the alert, the game carries on fresh beside it; with the
+copy refused, the original survives play untouched and the failed save is
+said; a good save loads with no alert. BROKEN ON PURPOSE: the old load()
+-> 7 failures, and "THE ORIGINAL IS UNTOUCHED" showed the fresh empty save
+in its place: the bug itself, on screen.
+
