@@ -100,6 +100,39 @@ body { font-family:var(--font-mono); touch-action:none; }
   color:#e0a43c; font-size:16px; padding:3px 10px; cursor:pointer; font-family:inherit;
 }
 #inventoryBtn:hover { background:#e0a43c; color:#2a2118; }
+#butlerBtn {
+  position:fixed; top:10px; right:148px; z-index:5;
+  background:rgba(26,19,12,.85); border:2px solid #4a6a8a; border-radius:6px;
+  color:#e0a43c; font-size:16px; padding:3px 10px; cursor:pointer; font-family:inherit;
+}
+#butlerBtn:hover { background:#4a6a8a; }
+
+/* Sebastian, at a word — floats ABOVE any open panel (overlays are 9–12) and
+   never replaces it. */
+#butlerBar {
+  position:fixed; left:50%; top:64px; transform:translateX(-50%); z-index:30;
+  width:min(640px,94vw); display:none;
+  background:#241b12; color:#f5e9d4; border:2px solid #4a6a8a; border-radius:10px;
+  box-shadow:0 10px 34px rgba(0,0,0,.6); padding:10px 12px; font-family:inherit;
+}
+#butlerBar.show { display:block; }
+#butlerBar .bbTop { display:flex; align-items:center; gap:8px; }
+#butlerBar .bbHat { font-size:20px; }
+#butlerInput { flex:1; font-size:15px; }
+#butlerOut { margin-top:8px; font-size:13px; line-height:1.5; }
+#butlerOut .bbLine { padding:2px 4px; }
+#butlerOut .bbQuiet, #butlerOut .bbMore { color:#a89a84; font-size:12px; }
+#butlerOut .bbMore { padding:2px 4px; }
+#butlerOut .bbReading { padding:4px 6px; border-radius:6px; cursor:pointer; }
+#butlerOut .bbReading.sel { background:#3a2c1c; color:#f0c46a; }
+#butlerOut .bbCard { border:1px solid #5a4a36; border-radius:8px; padding:8px; margin:4px 0; }
+#butlerOut .bbBtns { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+#butlerOut .bbResult { padding:4px 6px; color:#a9d8a0; }
+#butlerOut .bbResult.bad { color:#e0a0a0; }
+#butlerOut .bbSmall { font-size:11px; padding:1px 8px; }
+#butlerOut .bbHead { font-weight:bold; color:#e0a43c; display:flex; justify-content:space-between; margin-bottom:4px; }
+#butlerOut .bbLedgerRow { padding:3px 4px; border-bottom:1px solid #3a2c1c; }
+#butlerOut .bbFoot { margin-top:8px; padding-top:6px; border-top:1px solid #3a2c1c; display:flex; justify-content:space-between; align-items:center; }
 
 #dialog {
   position:fixed; left:50%; bottom:14px; transform:translateX(-50%);

@@ -235,6 +235,31 @@ Reminders that fire while a panel is open. Slice 1 is the five commands, the
 ledger with real undo, and narrow permissions; desktop notifications are slice 2.
 → [plans/SEBASTIAN-AT-A-WORD.md](plans/SEBASTIAN-AT-A-WORD.md)
 
+**Slice 1 ✅ built 2026-12-19, with no model in the save:**
+- [x] `data/intents.js` (pure): `parseIntent` → readings for open / today /
+  note / todo / remind / ask, plus `fix:` friction notes; `parseWhen`;
+  `parseScheduleTime` moved here (one definition); `GRANTABLE` and
+  `cleanPermissions` (publish, delete, move and "all" cannot be stored).
+  `test/systems/intents.mjs`: 35 real phrasings, 160 checks, in `npm test`.
+- [x] `ui/butler-bar.js`: ` or 🎩 opens it over any panel without touching
+  `state.ui`; live preview; ambiguous phrases offer every reading; a card
+  before any write unless that ONE kind is permitted; "Done" only after the
+  command succeeded.
+- [x] **The ledger** (`data.butlerLog`, owned by Residents, capped at 200):
+  each entry keeps your words and the command's `revert`; Undo is its own
+  entry; a hand edit since shows both versions ([Keep it] / [Remove it
+  anyway] via `revert(r, {force})`).
+- [x] **Permissions** (`settings.sebPermissions`): one kind each, all off,
+  "Ask me first" revokes.
+- [x] `sweepReminders()` runs before the panel check in `main.js`, so a
+  reminder reaches you while a panel is open.
+- [x] `test/live/butler-bar.mjs`: 40 checks, no AI connection, green three
+  runs in a row. Broken on purpose: a bar that writes without the card fails
+  it ("Enter shows a card" / "the card has written nothing").
+- [x] The bare-identifier guard in `smoke.mjs` learned `import * as X`.
+- Deferred to slice 2: desktop notifications, `find`, voice, redo of an undo,
+  and the plan-preamble wart from step 3a.
+
 ### Step 5 · Records (objectives 2, 3)
 - `systems/records/`: notes, noteMeta, noteReach, bookNotes, chatNotes,
   activityLog, carrying. Every room that writes a note calls

@@ -100,6 +100,9 @@ export const DATA_MAP = [
 
      Nothing publishes it, and no path to do so is built. */
   { key:'messages',     name:'Messages from the residents', state:'private', leaves:'Never. What they noticed about your work is between you and them.' },
+  /* WHAT SEBASTIAN DID AT YOUR WORD (2026-12-19). Your words as you typed them,
+     what he wrote, and how to take it back. A record of your day, so private. */
+  { key:'butlerLog',    name:'What Sebastian has done for you', state:'private', leaves:'Never. Each entry is your own words and how to undo what he did with them.' },
   { key:'courseWork',   name:'Your work at the Learning Desk', state:'private', leaves:'Never on its own. What you attempted, and where you got stuck, is yours — a course you publish carries none of it.' },
   /* THE THING A MODULE ASKED YOU TO MAKE, and where you put it. A link or a
      line, one per module, written only when you press.

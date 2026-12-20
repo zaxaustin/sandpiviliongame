@@ -2,7 +2,7 @@
 
 *Written 2026-09-30. **APPROVED 2026-12-19, on one condition: "as long as it
 follows the 8fold path"**, reframed the same day as a spirit he keeps rather than
-a rule (see §0), and with the steward's three requirements in §0½, which override the rest. Nothing here is built yet. It is ROADMAP
+a rule (see §0), and with the steward's three requirements in §0½, which override the rest. **Slice 1 BUILT 2026-12-19** (ROADMAP step 4 lists exactly what). It is ROADMAP
 step 4, built as the first customer of the **Today** system (ROADMAP step 3), so
 the "pure store helpers" of §2 become Today's commands, and the note and log
 helpers become Records commands.*

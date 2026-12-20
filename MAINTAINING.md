@@ -418,7 +418,7 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > `systems/<name>/index.js`) and step 3a (the first Today and Records
 > commands, each write returning its own undo; four old doors now write
 > through them; ratchet **151 → 145**). **Next: step 4, Sebastian slice 1**
-> (the bar, five commands, the ledger with real undo, narrow permissions),
+> (the bar, five commands, the ledger with real undo, narrow permissions) **— BUILT the same night; press ` in the app**,
 > then the positive loop (friction capture + a personal build lived in for a
 > week). The order changed on purpose; ROADMAP says why. Day account in
 > [`archive/dev-log-2026-12-19.txt`](archive/dev-log-2026-12-19.txt). The

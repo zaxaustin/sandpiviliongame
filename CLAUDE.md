@@ -452,6 +452,8 @@ node test/live/course-format.mjs           # a paragraph survives write->publish
 node test/live/module-checklist.mjs        # what's left, counted from evidence -> today's tasks
 node test/live/note-authorship.mjs         # the prompt read off the wire — whose words
 node test/live/publish-reason.mjs          # the outlet, and the packet round trip
+node test/live/today-commands.mjs          # calendar, notes, Sebastian's plan, through the Today/Records commands
+node test/live/butler-bar.mjs              # Sebastian at a word with NO model: five commands, real undo, narrow permissions
 node test/live/lab.mjs  bench.mjs  bundle.mjs  librarian-safety.mjs  backend.mjs
 env -u ELECTRON_RUN_AS_NODE ./node_modules/.bin/electron test/live/packaged-boot.cjs
 env -u ELECTRON_RUN_AS_NODE node test/live/packaged-exe.mjs   # the REAL .exe, after a build

@@ -15,6 +15,18 @@
 <button id="menuBtn" title="Menu (Esc)">☰</button>
 <button id="ideaBtn" title="Got an idea? Jot it down — one click, back to what you were doing" onclick="openIdeaCapture()">💡</button>
 <button id="inventoryBtn" title="Your Inventory — carried books and fish caught" onclick="openInventory()">🎒</button>
+<button id="butlerBtn" title="Sebastian, at a word ( ` ) — a reminder, a note, a to-do, today's plan, any room" onclick="openButlerBar()">🎩</button>
+
+<!-- SEBASTIAN, AT A WORD (plans/SEBASTIAN-AT-A-WORD.md, ROADMAP step 4).
+     Floats over whatever is open and never changes it; ui/butler-bar.js. -->
+<div id="butlerBar" role="dialog" aria-label="Sebastian, at a word">
+  <div class="bbTop"><span class="bbHat">🎩</span>
+    <input type="text" id="butlerInput" autocomplete="off" spellcheck="false"
+      placeholder="remind me at 4 to stretch · note: … · todo: … · today · open the calendar"
+      oninput="butlerInputChanged()" onkeydown="butlerKey(event)">
+  </div>
+  <div id="butlerOut"></div>
+</div>
 <div id="hint">Arrows / WASD move · E interact · M meditate (sit / lie / stand) · Esc opens the menu / closes panels</div>
 
 <div id="dialog">

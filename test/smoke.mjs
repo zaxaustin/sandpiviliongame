@@ -836,6 +836,8 @@ for (const [key, s] of Object.entries(scenes)) {
       for (const part of m[1].split(',')) add(part.trim().split(/\s+as\s+/).pop());
     }
     for (const m of src.matchAll(/import\s+([A-Za-z_$][\w$]*)\s+from/g)) add(m[1]);
+    // namespace imports, `import * as Today from …` (the systems' front doors, 2026-12-19)
+    for (const m of src.matchAll(/import\s*\*\s*as\s+([A-Za-z_$][\w$]*)\s+from/g)) add(m[1]);
     for (const m of code.matchAll(/\{([^{}]*)\}\s*=/g)) addPattern(m[1]);         // { a, b } =
     for (const m of code.matchAll(/\[([^[\]]*)\]\s*=/g)) addPattern(m[1]);        // [ t, ...rest ] =
     for (const m of code.matchAll(/function[^(]*\(([^)]*)\)|\(([^)]*)\)\s*=>/g)) addPattern(m[1] || m[2]);
@@ -859,7 +861,8 @@ for (const [key, s] of Object.entries(scenes)) {
        by deleting an import and watching both its call sites still fail. */
     const code = executable(src)
       .replace(/\bimport\s*\{[^}]*\}\s*from\b/g, m => m.replace(/[^\n]/g, ' '))
-      .replace(/\bimport\s+[A-Za-z_$][\w$]*\s*,?\s*(?:\{[^}]*\})?\s*from\b/g, m => m.replace(/[^\n]/g, ' '));
+      .replace(/\bimport\s+[A-Za-z_$][\w$]*\s*,?\s*(?:\{[^}]*\})?\s*from\b/g, m => m.replace(/[^\n]/g, ' '))
+      .replace(/\bimport\s*\*\s*as\s+[A-Za-z_$][\w$]*\s+from\b/g, m => m.replace(/[^\n]/g, ' '));
     const have = declaredIn(src, code);
     const seen = new Set();
     const lines = code.split('\n');

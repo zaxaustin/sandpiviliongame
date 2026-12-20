@@ -100,7 +100,7 @@ export function addTask(text, { source = 'You', date } = {}) {
 }
 
 /* ---- undo ------------------------------------------------------------------ */
-export function revert(r) {
+export function revert(r, { force = false } = {}) {   // force: the person saw both versions and chose to remove it anyway
   const { data } = need();
   if (!r || r.system !== 'today') return { ok: false, why: 'not-today' };
   let list;
@@ -110,7 +110,7 @@ export function revert(r) {
   const i = list.findIndex(x => x && x.id === r.id);
   if (i < 0) return { ok: true, already: true };            // already gone: nothing to undo
   const now = snap(list[i]);
-  if (now !== r.after) return { ok: false, conflict: true, now: list[i], then: JSON.parse(r.after) };
+  if (now !== r.after && !force) return { ok: false, conflict: true, now: list[i], then: JSON.parse(r.after) };
   list.splice(i, 1);
   save();
   return { ok: true };

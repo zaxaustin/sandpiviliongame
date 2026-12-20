@@ -46,7 +46,7 @@ export const OWNERS = {
   badges: 'growth',
   // Residents
   aiConnections: 'residents', agentMemory: 'residents', standing: 'residents',
-  messages: 'residents', ttsSettings: 'residents',
+  messages: 'residents', ttsSettings: 'residents', butlerLog: 'residents',
   // Research (Inner court)
   hall: 'research', workshop: 'research', grantProjects: 'research',
   // Community
@@ -64,6 +64,7 @@ export const SETTINGS_OWNERS = {
   sebMode: 'residents',
   showContextMeter: 'residents',
   showThinking: 'residents',
+  sebPermissions: 'residents',
 };
 
 /* Read by the code but NOT in the save yet, each with the reason. A field
@@ -93,7 +94,8 @@ export const SYSTEM_FILES = {
               'data/course-prompt.js', 'data/starter-courses.js', 'data/plan-to-lesson.js',
               'data/lesson-doc.js', 'data/course-folder.js'],
   growth:    ['data/growth.js', 'data/badges.js', 'ui/tree-canvas.js'],
-  residents: ['ui/residents.js', 'ui/messages.js', 'data/messages.js', 'data/roles.js', 'data/memory.js'],
+  residents: ['ui/residents.js', 'ui/messages.js', 'data/messages.js', 'data/roles.js', 'data/memory.js',
+              'data/intents.js', 'ui/butler-bar.js'],
   research:  [],
   community: ['ui/missions.js', 'data/missions.js', 'data/commons-packets.js', 'data/bequests.js',
               'data/sourcing.js'],

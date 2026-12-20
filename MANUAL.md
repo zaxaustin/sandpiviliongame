@@ -26,6 +26,7 @@ Two promises, up front, that make the rest easy to relax into:
 | **Esc** | Close whatever's open; with nothing open, the pause menu |
 | **☰** (corner button) | The pause menu, same as Esc |
 | **M** | Meditate in place — cycles sitting → lying → standing; any step ends it |
+| **`** (backtick) or **🎩** | Sebastian, at a word: type what you want, from anywhere, over whatever is open |
 
 **With a book open**, the arrows change job rather than doing nothing:
 
@@ -46,6 +47,36 @@ Study, the Grant Desk and the Commons Table under the Café, the Record Stone
 under the Inheritance Hall, and so on down to the pond's Hearth. One keystroke
 to anywhere. You can walk to any of them too, and walking is worth doing; it is
 just never the only way in. If a room exists, it is in that menu.
+
+**Sebastian, at a word.** Press **`** (the key above Tab) or the **🎩**
+button, and type. He understands five things without any AI at all, so this
+works the same on a slow model or on none:
+
+| You type | He does |
+| --- | --- |
+| `today` · `what's on today` · `agenda` | reads you today's calendar and to-dos, four lines at most |
+| `remind me at 4pm to stretch` · `remind me in 20 minutes to check the oven` · `remind me tomorrow at 9am to pay rent` | a reminder on the calendar, with the bell on |
+| `todo: buy milk` · `add call the bank to my list` | a to-do on today |
+| `note: …` · `jot down …` | a note in Your Notes, in your name |
+| `fix: the reader lost my page` (or `bug:` / `friction:`) | a note tagged **friction**, stamped with where you were — so what annoyed you can be found and fixed |
+| `open the calendar` · `go to the lab` · `the library` | opens that room |
+
+Anything else goes to his chat, as your words. While you type he shows what he
+understood; when a phrase could mean two things (`at 3` is 3 am or 3 pm) he
+shows both and you pick with ↑ ↓. **Nothing is written until you press.** The
+first time, each kind shows a card: **Do it**, **Always do this for
+reminders** (or notes, or to-dos, one kind at a time), or **Cancel**. Opening a
+room is always your own Enter.
+
+**Everything he does can be undone.** *What Sebastian has done* lists it,
+newest first, each with **Undo**; undoing is recorded too, so the history is
+never rewritten. If you changed the thing yourself since, Undo shows you both
+versions and asks. The same list shows which kinds he may do without asking,
+each with **Ask me first** to take it back.
+
+**Reminders reach you while you work.** A reminder you set taps you on the
+shoulder even with a panel open: a small card by the phone, once, never a
+popup.
 
 **Saving is automatic.** Every real action persists immediately. The title
 screen tells you plainly whether saving to this device is working.

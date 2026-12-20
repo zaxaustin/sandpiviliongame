@@ -60,6 +60,10 @@ window.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   const typing=e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA');
   if(typing){ if(k==='escape'){ if(state.ui) closeUI(); else if(state.dialog) closeDialog(); } return; } // let the field handle its own keys (space, arrows, etc.)
+  /* ` opens Sebastian's bar from anywhere, over whatever is open (never while
+     typing — the line above returned). The bar is not a panel: state.ui is
+     untouched, so the room underneath is exactly as you left it. */
+  if(e.key==='`' && !atTitleScreen()){ e.preventDefault(); window.openButlerBar(); return; }
   /* 'e'/'enter' are ALWAYS swallowed — they can open a chat input mid-handler,
      and without this the keystroke leaks into it.
 
@@ -365,6 +369,11 @@ function update(dt){
      a latched direction and the player walked off. Clearing on the way past is
      safe because the browser auto-repeats keydown while a key is genuinely
      held, so a direction you are still holding re-arms within a frame or two. */
+  /* Sebastian's reminder sweep runs BEFORE the panel check (2026-12-19): a
+     reminder you set must reach you while you are working in a panel, which is
+     exactly when you need it. Still a clock comparison against reminders the
+     visitor set themselves, throttled inside to ~every 20s; never an AI call. */
+  sweepReminders();
   if(state.ui){ clearKeys(); return; }
   updateFishing(dt);
 
@@ -400,10 +409,7 @@ function update(dt){
   }
 
   updateNPCs(dt);
-  // Sebastian's reminder sweep — a clock comparison against reminders the
-  // visitor set themselves, throttled inside to ~every 20s. Not an AI call;
-  // the no-background-polling rule (which is about AI) stands untouched.
-  sweepReminders();
+  /* (sweepReminders moved to the top of update(), before the panel check.) */
   /* The residents' own noticing — same shape, same reason: a clock comparison
      against dates already saved, never an AI call, and it opens nothing.
      Throttled to ~30s inside, and on guard D's UNPRESSED allowlist beside

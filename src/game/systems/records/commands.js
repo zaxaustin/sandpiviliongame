@@ -42,14 +42,14 @@ export function addNote({ title = 'Untitled note', body = '', by, tags } = {}) {
     revert: { system: 'records', op: 'addNote', field: 'notes', id: note.id, after: snap(note) } };
 }
 
-export function revert(r) {
+export function revert(r, { force = false } = {}) {   // force: the person saw both versions and chose to remove it anyway
   const { data, persist } = need();
   if (!r || r.system !== 'records') return { ok: false, why: 'not-records' };
   if (r.field !== 'notes') return { ok: false, why: 'unknown-field' };
   const i = data.notes.findIndex(n => n && n.id === r.id);
   if (i < 0) return { ok: true, already: true };
   const now = snap(data.notes[i]);
-  if (now !== r.after) return { ok: false, conflict: true, now: data.notes[i], then: JSON.parse(r.after) };
+  if (now !== r.after && !force) return { ok: false, conflict: true, now: data.notes[i], then: JSON.parse(r.after) };
   data.notes.splice(i, 1);
   persist();
   return { ok: true };

@@ -16,6 +16,7 @@ import { OWNERS, SETTINGS_OWNERS } from '../owners.js';
 export * from '../../data/messages.js';
 export * from '../../data/roles.js';
 export * from '../../data/memory.js';
+export * from '../../data/intents.js';
 
 export const SYSTEM = 'residents';
 export const OWNS = Object.freeze(Object.keys(OWNERS).filter(f => OWNERS[f] === SYSTEM));

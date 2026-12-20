@@ -1,0 +1,235 @@
+/* ================================================================
+   [THE BUTLER BAR] — Sebastian, at a word. plans/SEBASTIAN-AT-A-WORD.md,
+   slice 1 (ROADMAP step 4), built 2026-12-19.
+
+   Press ` (backtick) anywhere, or the 🎩 button. Type what you want.
+
+     empty      → today's plan, four lines at most, the rest named
+     typing     → a live line saying what he understood (Right View);
+                  more than one reading → all of them, you choose
+     Enter      → today: read in place · open: goes (your Enter is the press)
+                  note / todo / remind: a card [Do it] [Always do this kind]
+                  [Cancel], unless you already said "always" for that kind
+                  ask: his chat, with your words as yours
+
+   WORKS WITH NO MODEL AT ALL. data/intents.js understands the five commands
+   deterministically; a model is reached only for `ask`.
+
+   EVERY WRITE GOES THROUGH A SYSTEM COMMAND (systems/today, systems/records),
+   and each returns its own undo, which goes into his LEDGER (data.butlerLog).
+   "What Sebastian has done" lists it, newest first, each with [Undo]. An undo
+   is recorded as an entry of its own — the history is never rewritten. If you
+   changed the thing by hand since, Undo shows both versions and asks.
+
+   PERMISSIONS ARE NARROW: one kind each (remind / note / todo), all off until
+   you say "always", one press to stop. Opening a room is a move, so it is
+   never a permission — it is always your Enter. Publishing and deleting are
+   not things the bar can do at all.
+
+   IT FLOATS OVER WHATEVER IS OPEN and never changes state.ui, so the panel
+   underneath is exactly as you left it when the bar closes (Right
+   Concentration). Same seam as ui/daily-tasks.js: initButlerBar() is filled
+   once by overlays.js, and nothing imports backwards.
+   ================================================================ */
+
+import { state, data, persist, todayKey, logActivity } from '../entities.js';
+import { esc } from './dom.js';
+import * as Today from '../systems/today/index.js';
+import * as Records from '../systems/records/index.js';
+import { parseIntent, cleanPermissions } from '../data/intents.js';
+import { PLACES } from '../data/places.js';
+
+let deps = {};
+/** deps: { talkTo, sendCurrentChatMessage, blip, sceneName } — filled by overlays.js */
+export function initButlerBar(d) { deps = d || {}; }
+
+export const LEDGER_CAP = 200;
+const KIND_WORD = { remind: 'reminders', note: 'notes', todo: 'to-dos' };
+const ui = { open: false, readings: [], sel: 0, card: null, view: 'main', result: null, conflict: null };
+const $ = (id) => document.getElementById(id);
+
+/* ---- permissions --------------------------------------------------------- */
+function perms() {
+  data.settings.sebPermissions = cleanPermissions(data.settings.sebPermissions);
+  return data.settings.sebPermissions;
+}
+function grant(kind) { const p = perms(); if (kind in p) { p[kind] = true; persist(); } }
+export function revokeButlerPermission(kind) {
+  const p = perms(); if (kind in p) { p[kind] = false; persist(); }
+  logActivity('Sebastian will ask again before adding ' + (KIND_WORD[kind] || kind) + '.');
+  render();
+}
+
+/* ---- the ledger ------------------------------------------------------------ */
+function record(entry) {
+  data.butlerLog.unshift({ id: 'b' + Date.now() + Math.random().toString(36).slice(2, 5), ts: Date.now(), ...entry });
+  if (data.butlerLog.length > LEDGER_CAP) data.butlerLog.length = LEDGER_CAP;
+  persist();
+}
+const REVERT = { today: (r, o) => Today.revert(r, o), records: (r, o) => Records.revert(r, o) };
+
+export function butlerUndo(id, force) {
+  const e = data.butlerLog.find(x => x.id === id);
+  if (!e || !e.revert || e.undone) return;
+  const r = REVERT[e.revert.system] ? REVERT[e.revert.system](e.revert, { force: !!force }) : { ok: false, why: 'unknown system' };
+  if (r.conflict) { ui.conflict = { id, now: r.now, then: r.then }; render(); return; }
+  ui.conflict = null;
+  if (!r.ok) { ui.result = { bad: true, text: 'Could not undo that (' + (r.why || 'unknown') + '). Nothing was changed.' }; render(); return; }
+  e.undone = Date.now();
+  record({ kind: 'undo', words: '', summary: 'Undid: ' + e.summary, undoOf: e.id });
+  logActivity('Undid what Sebastian did: ' + e.summary);
+  ui.result = { text: 'Undone. ' + (r.already ? '(It was already gone.)' : '') };
+  render();
+}
+export function butlerKeepMine() { ui.conflict = null; ui.result = { text: 'Kept your version. Nothing was undone.' }; render(); }
+
+/* ---- doing it ---------------------------------------------------------------- */
+function where() {
+  return state.ui ? ('the ' + state.ui + ' panel') : ((deps.sceneName && deps.sceneName()) || 'the grounds');
+}
+function execute(r, words) {
+  let res;
+  if (r.kind === 'remind') res = Today.addReminder({ date: r.date, start: r.start, title: r.title });
+  else if (r.kind === 'todo') res = Today.addTask(r.text, { source: 'Sebastian', date: r.date });
+  else if (r.kind === 'note') {
+    const t = new Date();
+    const stamp = r.friction ? '\n\n— friction, noted in ' + where() + ' at ' + todayKey() + ' '
+      + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') : '';
+    /* your words, typed by you: the note is yours (rule 9) */
+    res = Records.addNote({ title: r.title, body: r.body + stamp, by: Records.byLine('you'), tags: r.tags });
+  } else return;
+  if (!res || !res.ok) {   // Right Speech: "Done" only after the write succeeded
+    ui.result = { bad: true, text: 'That did not go through (' + ((res && res.why) || 'unknown') + '). Nothing was written.' };
+    render(); return;
+  }
+  record({ kind: r.kind, words, summary: r.summary, revert: res.revert });
+  logActivity('Sebastian, at your word: ' + r.summary);
+  if (deps.blip) deps.blip(784, .06);
+  ui.card = null;
+  ui.result = { text: 'Done — ' + r.summary, undo: data.butlerLog[0].id };
+  $('butlerInput').value = ''; ui.readings = [];
+  render();
+}
+
+export function butlerChoose(i, how) {
+  const r = ui.readings[i];
+  if (!r) return;
+  const words = $('butlerInput').value.trim();
+  ui.sel = i; ui.result = null;
+  if (r.kind === 'today') { ui.result = { today: true }; $('butlerInput').value = ''; ui.readings = []; render(); return; }
+  if (r.kind === 'open') {
+    closeButlerBar();
+    const door = window[r.door];
+    if (typeof door === 'function') { door(); logActivity('Sebastian opened ' + r.label + ' at your word.'); }
+    return;
+  }
+  if (r.kind === 'ask') {
+    closeButlerBar();
+    if (deps.talkTo) {
+      deps.talkTo('sebastian');
+      setTimeout(() => {
+        const box = $('chatInput');
+        if (box) { box.value = r.text; if (deps.sendCurrentChatMessage) deps.sendCurrentChatMessage(); }
+      }, 60);
+    }
+    return;
+  }
+  if (how === 'always') grant(r.kind);
+  if (how === 'do' || how === 'always' || perms()[r.kind]) { execute(r, words); return; }
+  ui.card = { i }; render();
+}
+export function butlerCancel() { ui.card = null; ui.conflict = null; render(); }
+
+/* ---- open / close ------------------------------------------------------------ */
+export function openButlerBar() {
+  if (!$('butlerBar')) return;
+  ui.open = true; ui.view = 'main'; ui.card = null; ui.result = null; ui.conflict = null; ui.readings = []; ui.sel = 0;
+  $('butlerBar').classList.add('show');
+  $('butlerInput').value = '';
+  render();
+  setTimeout(() => $('butlerInput').focus(), 0);
+}
+export function closeButlerBar() {
+  ui.open = false;
+  if ($('butlerBar')) $('butlerBar').classList.remove('show');
+  if (document.activeElement === $('butlerInput')) $('butlerInput').blur();
+}
+export function isButlerBarOpen() { return ui.open; }
+export function butlerShowLedger(on) { ui.view = on ? 'ledger' : 'main'; ui.card = null; ui.result = null; render(); }
+
+export function butlerInputChanged() {
+  const t = $('butlerInput').value;
+  ui.readings = parseIntent(t, { places: PLACES }).readings;
+  ui.sel = 0; ui.card = null; ui.result = null; ui.conflict = null;
+  render();
+}
+export function butlerKey(e) {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (ui.card || ui.conflict) butlerCancel(); else closeButlerBar(); return; }
+  if (e.key === 'ArrowDown' && ui.readings.length) { e.preventDefault(); ui.sel = (ui.sel + 1) % ui.readings.length; render(); return; }
+  if (e.key === 'ArrowUp' && ui.readings.length) { e.preventDefault(); ui.sel = (ui.sel - 1 + ui.readings.length) % ui.readings.length; render(); return; }
+  if (e.key === 'Enter') {
+    e.preventDefault(); e.stopPropagation();
+    if (ui.card) { butlerChoose(ui.card.i, 'do'); return; }
+    if (ui.readings.length) butlerChoose(ui.sel);
+  }
+}
+
+/* ---- drawing ----------------------------------------------------------------- */
+function todayBlock() {
+  const p = Today.plan({ cap: 4 });
+  const lines = p.lines.map(l => `<div class="bbLine">${l.kind === 'event' ? '🕑' : '☐'} ${esc(l.text)}</div>`).join('');
+  const more = p.more ? `<div class="bbMore">…and ${p.more} more on today's calendar and list</div>` : '';
+  const head = p.intention ? `<div class="bbLine"><b>Today:</b> ${esc(p.intention)}</div>` : '';
+  const empty = !p.lines.length && !p.intention
+    ? `<div class="bbLine bbQuiet">Nothing on today yet. Try “remind me at 4 to stretch” or “todo: buy milk”.</div>` : '';
+  return head + lines + more + empty;
+}
+function ledgerView() {
+  const p = perms();
+  const granted = Object.keys(p).filter(k => p[k]);
+  const permLine = granted.length
+    ? granted.map(k => `<div class="bbLine">✓ May add ${KIND_WORD[k]} without asking · <button class="btn ghost bbSmall" onclick="revokeButlerPermission('${k}')">Ask me first</button></div>`).join('')
+    : `<div class="bbLine bbQuiet">He asks before every reminder, note and to-do. (Say “always” on a card to change that, one kind at a time.)</div>`;
+  const SHOW = 30;
+  const items = data.butlerLog.slice(0, SHOW).map(e => {
+    const when = new Date(e.ts); const hm = String(when.getHours()).padStart(2, '0') + ':' + String(when.getMinutes()).padStart(2, '0');
+    const btn = e.revert && !e.undone ? `<button class="btn ghost bbSmall" onclick="butlerUndo('${e.id}')">Undo</button>`
+      : e.undone ? '<span class="bbQuiet">undone</span>' : '';
+    return `<div class="bbLedgerRow"><span class="bbQuiet">${hm}</span> ${esc(e.summary || '')} ${e.words ? `<span class="bbQuiet">— you said “${esc(e.words)}”</span>` : ''} ${btn}</div>`;
+  }).join('');
+  const rest = data.butlerLog.length > SHOW ? `<div class="bbMore">…and ${data.butlerLog.length - SHOW} older (the last ${LEDGER_CAP} are kept)</div>` : '';
+  return `<div class="bbHead">What Sebastian has done <button class="btn ghost bbSmall" onclick="butlerShowLedger(false)">← back</button></div>
+    ${permLine}${items || '<div class="bbLine bbQuiet">Nothing yet.</div>'}${rest}`;
+}
+function render() {
+  const out = $('butlerOut'); if (!out) return;
+  if (ui.view === 'ledger') { out.innerHTML = ledgerView() + conflictView(); return; }
+  let html = '';
+  if (ui.conflict) html += conflictView();
+  else if (ui.card) {
+    const r = ui.readings[ui.card.i];
+    html += `<div class="bbCard"><div class="bbLine">${esc(r.summary)}</div>
+      <div class="bbBtns"><button class="btn" id="bbDo" onclick="butlerChoose(${ui.card.i},'do')">Do it ⏎</button>
+      <button class="btn ghost" id="bbAlways" onclick="butlerChoose(${ui.card.i},'always')">Always do this for ${KIND_WORD[r.kind]}</button>
+      <button class="btn ghost" onclick="butlerCancel()">Cancel</button></div></div>`;
+  } else if (ui.readings.length) {
+    html += ui.readings.map((r, i) => `<div class="bbReading${i === ui.sel ? ' sel' : ''}" onclick="butlerChoose(${i})">${i === ui.sel ? '▸' : '&nbsp;'} ${esc(r.summary)}</div>`).join('');
+    if (ui.readings.length > 1) html += `<div class="bbMore">More than one way to read that — ↑ ↓ to choose, Enter to take it.</div>`;
+  }
+  if (ui.result) {
+    if (ui.result.today) html += todayBlock();
+    else html += `<div class="bbResult${ui.result.bad ? ' bad' : ''}">${esc(ui.result.text)}${ui.result.undo ? ` <button class="btn ghost bbSmall" id="bbUndoLast" onclick="butlerUndo('${ui.result.undo}')">Undo</button>` : ''}</div>`;
+  }
+  if (!ui.readings.length && !ui.card && !ui.conflict && !(ui.result && ui.result.today)) html += todayBlock();
+  html += `<div class="bbFoot"><button class="btn ghost bbSmall" onclick="butlerShowLedger(true)">What Sebastian has done (${data.butlerLog.filter(e => e.revert && !e.undone).length})</button> <span class="bbQuiet">Esc closes · works with no AI at all</span></div>`;
+  out.innerHTML = html;
+}
+function conflictView() {
+  if (!ui.conflict) return '';
+  const show = (x) => esc(x.title || x.text || '') + (x.start ? ' · ' + esc(x.start) : '') + (x.body ? ' — ' + esc(String(x.body).slice(0, 80)) : '') + (x.done ? ' (done)' : '');
+  return `<div class="bbCard"><div class="bbLine"><b>You changed this since Sebastian made it.</b></div>
+    <div class="bbLine bbQuiet">He made: ${show(ui.conflict.then)}</div>
+    <div class="bbLine">Now: ${show(ui.conflict.now)}</div>
+    <div class="bbBtns"><button class="btn ghost" id="bbKeep" onclick="butlerKeepMine()">Keep it</button>
+    <button class="btn ghost" id="bbForce" onclick="butlerUndo('${ui.conflict.id}',true)">Remove it anyway</button></div></div>`;
+}

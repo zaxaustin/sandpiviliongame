@@ -16,7 +16,7 @@ restate its reasoning.
 
 | Home | Holds | Source of truth? | If it is missing |
 |---|---|---|---|
-| **The save**: one localStorage key, `sandPavilionSave.v2` | everything you did: days, notes, courses, progress, settings. 49 top-level fields (§2) | **yes, for all of it** | always present (per browser origin: `:5173`, `:4173` and the app are three separate saves) |
+| **The save**: one localStorage key, `sandPavilionSave.v2` | everything you did: days, notes, courses, progress, settings. 50 top-level fields (§2) | **yes, for all of it** | always present (per browser origin: `:5173`, `:4173` and the app are three separate saves) |
 | **The database**: Postgres in Docker, or embedded PGlite under userData | the book catalogue, chapters, and a **searchable mirror** of notes and records | **for the catalogue and chapters, yes. For notes and records, NO**: it is a mirror the save rebuilds (`syncNotes` prunes rows whose `save_key` is not in the save) | soft failure: `null`, and features that need search say so |
 | **Book text files** under userData | a personal book's full text, one `.txt` each | yes | the shelf keeps the catalogue row, and the reader says where the text went |
 | **MinIO** (Docker, optional) | book text beyond the local cap, shareable between machines | yes, for what it holds | Inner-court infrastructure; nothing in Outer needs it |
@@ -32,7 +32,7 @@ migration means adding a file to `tools/migrations/` and nothing else.
 
 ## 2 · Every save field, and its owner
 
-The 49 top-level fields of `freshData()` in `entities.js`. The **owner** is the
+The 50 top-level fields of `freshData()` (49 until `butlerLog` joined, 2026-12-19) in `entities.js`. The **owner** is the
 only system that may write the field (ARCHITECTURE §4, rule 1). The **writes**
 column counts places in `src/game/` outside `data/` that mention the field
 (2026-12-19), as a rough measure of how scattered it is today.
@@ -105,6 +105,7 @@ column counts places in `src/game/` outside `data/` that mention the field
 | `agentMemory` | per-resident distilled memory | 10 |
 | `standing` | your standing instructions per resident | 8 |
 | `messages` | the residents' own messages to you | 10 |
+| `butlerLog` | **Sebastian's ledger** (2026-12-19): each thing he did at your word — your words, a summary, and the `revert` record its system command returned. Capped at 200, newest first; an undo is its own entry | new |
 | `ttsSettings` | voice engine, voice and rate. `kokoroReady` is never trusted from the save | 27 |
 
 ### Research (Inner court)
@@ -125,7 +126,7 @@ column counts places in `src/game/` outside `data/` that mention the field
 | field | what it is |
 |---|---|
 | `saveVersion` | **exists and nothing reads it.** Becomes the migration key (§5) |
-| `settings` | a bag of keys. **Each key gets an owner:** `carryForwardSparks` → Today, `localBookCap` → Library, and any new key names its owner in `OWNERS` |
+| `settings` | a bag of keys. **Each key gets an owner:** `carryForwardSparks` → Today, `localBookCap` → Library, `sebPermissions` → Residents (`{remind, note, todo}`, all false until you say "always"; `cleanPermissions()` in `data/intents.js` makes anything else unstorable), and any new key names its owner in `OWNERS` |
 
 **Two stray reads to resolve in step 1:** `data.profile` (read by
 `initNoteAuthor` in `overlays.js`, absent from `freshData()`) and `data.hits`

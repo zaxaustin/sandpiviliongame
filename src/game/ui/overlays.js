@@ -6,6 +6,11 @@ import { state, data, persist, todayKey, DEFAULT_BLOCKS, logActivity, awardBadge
 import * as Today from '../systems/today/index.js';
 import * as Records from '../systems/records/index.js';
 import { newNoteId } from '../systems/records/index.js';
+import { parseScheduleTime } from '../data/intents.js';
+/* Sebastian, at a word (ROADMAP step 4): the bar lives in its own module, on
+   the same seam as ui/daily-tasks.js. */
+import { initButlerBar, openButlerBar, closeButlerBar, butlerChoose, butlerCancel, butlerUndo,
+  butlerKeepMine, butlerShowLedger, revokeButlerPermission, butlerInputChanged, butlerKey } from './butler-bar.js';
 import { GATE_BEQUESTS } from '../data/bequests.js';
 import { COMMONS_PACKETS, PACKET_KINDS } from '../data/commons-packets.js';
 import { VIS, visBadge, visLine, DATA_MAP } from '../data/visibility.js';
@@ -6010,6 +6015,7 @@ initDailyTasks({ hideAllOv, showOv, closeUI, plannerDayFor, setHud });
    two files import each other), so `data` itself is undefined here. */
 Today.initTodayCommands({ getData:()=>data, persist, todayKey, defaultBlocks:()=>DEFAULT_BLOCKS });
 Records.initRecordsCommands({ getData:()=>data, persist, todayKey });
+initButlerBar({ talkTo, sendCurrentChatMessage, blip, sceneName:()=>(scenes[state.scene]||{}).name });
 initStudyTable({
   deskBook,
   getDoc: (slug) => { try { return Store.getDoc(slug); } catch(e){ return null; } },
@@ -8233,26 +8239,10 @@ export function saveLastChatReplyToArchive(){
    plan the visitor already keeps. The lightweight, no-calendar-yet version
    of BUTLER-SEBASTIAN-PLAN.md's "copy it into the daily plan" — until the
    real calendar layer (v1 steps 3-4) exists, the planner IS the day. */
-/* Pull a clock time off the front of a schedule line so Sebastian's plan can
-   become a real timed day, not just a list of to-dos. Handles "9:00 — Sit",
-   "2:00 PM Call", "10:30-11:30 Writing", "9am Meditate". Returns
-   { start:'HH:MM', end?:'HH:MM', title } or null when there's no leading time
-   (those lines stay untimed to-dos). Kept deliberately forgiving: a butler
-   writes for a person, not a parser, so we read what a person would write. */
-export function parseScheduleTime(raw){
-  const m=raw.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:(?:-|–|—|to)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?)?\s*[-–—:.)]?\s*(.+)$/i);
-  if(!m) return null;
-  const to24=(h,min,ap)=>{
-    h=parseInt(h,10); min=min?parseInt(min,10):0;
-    if(ap){ ap=ap.toLowerCase(); if(ap==='pm'&&h<12) h+=12; if(ap==='am'&&h===12) h=0; }
-    if(h>23||min>59) return null;
-    return String(h).padStart(2,'0')+':'+String(min).padStart(2,'0');
-  };
-  const start=to24(m[1],m[2],m[3]); if(!start) return null;
-  const title=(m[7]||'').trim(); if(title.length<2) return null; // a bare time with no activity isn't schedulable
-  const end=m[4]?to24(m[4],m[5],m[6]||m[3]):undefined; // borrow the start's am/pm if the end leaves it off
-  return { start, end, title };
-}
+/* parseScheduleTime ("2:00 PM Call" → {start, title}) lives in data/intents.js
+   since 2026-12-19, so there is ONE reader of a written time; imported above
+   and re-exported here for anything that reached it through this file. */
+export { parseScheduleTime };
 export function sendSebastianPlanToToday(){
   const d=state.dialog; if(!d||!d.chat) return;
   const last=[...d.transcript].reverse().find(m=>m.from==='npc' && m.text); if(!last) return;
@@ -14548,6 +14538,9 @@ export async function generateQuillReport(){
    onclick="..." handlers, which only resolve against `window` —
    module-scoped functions aren't visible there, so wire them up. */
 Object.assign(window, {
+  /* ui/butler-bar.js — Sebastian, at a word */
+  openButlerBar, closeButlerBar, butlerChoose, butlerCancel, butlerUndo, butlerKeepMine,
+  butlerShowLedger, revokeButlerPermission, butlerInputChanged, butlerKey,
   closeUI, openReader, markRead, backToShelf, addBookNote, sendNoteToToday, removeSpark, toggleBookNotesFilter,
   aiSummariseChapter,
   openFullText, backToSummary, fullTextNextPage, fullTextPrevPage, toggleFullTextReadAloud, skipReadAloud,

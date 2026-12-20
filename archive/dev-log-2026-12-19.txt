@@ -106,3 +106,33 @@ Pavilion on their own machine and let that use steer the work.
 
 NEXT: ROADMAP step 4, Sebastian slice 1 (intents, the bar, the ledger,
 narrow permissions, reminders while a panel is open).
+
+----------------------------------------------------------------------
+STEP 4: Sebastian, at a word, slice 1 (built and merged the same night)
+----------------------------------------------------------------------
+` or 🎩 opens a bar over whatever is open. data/intents.js understands
+open / today / note / todo / remind and "fix:" friction notes with NO model;
+anything else goes to his chat as your words. Every write goes through a
+Today or Records command, lands in his ledger (data.butlerLog) with its
+revert, and can be undone from "What Sebastian has done". Permissions are one
+kind each, all off. sweepReminders now runs before main.js's panel check.
+
+What the guards and the live suite caught:
+- smoke's bare-identifier guard did not know `import * as X` and called the
+  import line a ReferenceError. Taught it; a missing namespace import is
+  still caught (re-proved by deleting one).
+- The live suite's first draft looked for #myLibraryOv, which does not exist
+  (it is #myLibOv), so "typing does not move you" could never fail. It now
+  asserts the element exists before asserting it is hidden.
+- One run in two failed "[Keep it] keeps your version": the note editor
+  autosaves after 600 ms and the check read the save sooner. Test fixed to
+  wait for the autosave; three green runs in a row.
+- Broken on purpose: a bar that writes without the card fails the suite on
+  exactly the two checks that guard it.
+Screenshots read: the empty bar over Your Notes, the card ("tomorrow 16:00"
+at 23:47, so the date is visible), the ledger with an undo as its own line,
+the conflict card with both versions.
+
+NEXT: the positive loop. A "📤 Export friction" button (friction notes → one
+markdown file → the repo's feedback/ folder), then a personal build to live
+in for a week.
