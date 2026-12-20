@@ -208,7 +208,9 @@ import { shrinkFigures, shrinkImage, figureBudgetFor, COVER_EDGE, COVER_MAX_BYTE
      the window exports, one initDailyTasks() call, and a menu line.
 
    ── Frame: menu, settings, your data ──────────────────────────────
-     "Pause menu"              every door in one place. Add new rooms here.
+     "Pause menu"              your day, your save, and 🚪 All rooms — the
+                               second page, drawn from data/places.js.
+                               Add a new room THERE, not here.
      "AI status + Connections" Ollama / OpenAI-compatible / Anthropic
      "Can my computer run"     measures the machine instead of asking
      "Voice settings"          read-aloud voice + rate
@@ -2561,7 +2563,15 @@ export function closeUI(){
    the pause menu are how a save moves between machines. */
 
 /* ----- Pause menu — reachable with Esc from the open world, or the ☰ HUD button ----- */
-export function openMenu(){ state.ui='menu'; hideAllOv(); renderMenu(); showOv('menuOv'); awardBadge('first-menu'); }
+export function openMenu(){ state.ui='menu'; hideAllOv(); renderMenu(); showOv('menuOv'); document.getElementById('menuOv').scrollTop=0; awardBadge('first-menu'); }
+/* ★ ALL ROOMS, ONE PRESS BELOW THE MENU (2026-12-21). The menu had grown to
+   58 buttons under 14 headings, 29 of them rooms — and DESIGN-PRINCIPLES
+   says, in so many words, not "a menu of 29 doors". The rooms are not
+   merged and not hidden: placesSections() is exactly what it was, drawn on
+   its own page in the same panel. Esc still closes it like every panel;
+   "← Back to the menu" goes back one step. state.ui stays 'menu' because it
+   IS the menu, turned to its second page. */
+export function openAllRooms(){ state.ui='menu'; hideAllOv(); renderAllRooms(); showOv('menuOv'); document.getElementById('menuOv').scrollTop=0; }
 
 /* PLACES — every room, one keystroke away, DERIVED from data/places.js and
    grouped by the room it stands in. Until 2026-08-10 this menu named about
@@ -2603,10 +2613,14 @@ function renderMenu(){
          was reachable from the menu only as "Sebastian's Calendar" under The
          Workshop, below the fold — found by the morning walk, the day the
          steward started living in beta.8 to manage their schedule. It stays in
-         the Workshop too (a room has its place in the world); see
-         STATED_TWICE in test/smoke.mjs. The bar is here for anyone who never
-         notices the 🎩: the menu closes first, so Esc then means the bar. */
-      item('openCalendar()', '📅 Calendar'),
+         the Workshop too (a room has its place in the world), on the All
+         rooms page. The bar is here for anyone who never
+         notices the 🎩: the menu closes first, so Esc then means the bar.
+         ONE NAME (2026-12-21): it was "📅 Calendar" here and "Sebastian's
+         Calendar" in the Workshop and on the panel itself — one panel, two
+         names. npm test now fails if a door on both menu pages is called two
+         different things. */
+      item('openCalendar()', "📅 Sebastian's Calendar"),
       item('closeUI();openButlerBar()', '🎩 Sebastian, at a word ( ` )'),
       /* ★ MOVED HERE 2026-09-04, from "What you are carrying" — the BACKPACK
          section, three rows under Inventory and Steward Review. Today's Tasks
@@ -2659,15 +2673,25 @@ function renderMenu(){
          who skipped it on day one has to be able to find it on day four. */
       item('openTutorial()', '🚶 A walk through the Pavilion'),
     ])}
+    ${/* EVERY ROOM, ONE PRESS AWAY (2026-12-21). The nine room sections drawn
+          from data/places.js used to sit here, 29 buttons, and pushed Local
+          AI and your save below the fold. They are on their own page now —
+          placesSections() unchanged, so a room added to places.js still
+          appears without anyone touching this menu. */''}
+    ${section('Every room', [
+      item('openAllRooms()', '🚪 All rooms, by where they stand', ' menuWide'),
+    ])}
     ${/* Was "Library", which never described these three and became actively
           misleading on 2026-08-10 when the rooms went in below: a section
           headed LIBRARY sat directly above a section headed THE LIBRARY,
-          meaning something else. Read off a screenshot, not reasoned. */''}
+          meaning something else. Read off a screenshot, not reasoned.
+          ONE NAME EACH (2026-12-21): "Inventory" was the panel titled Your
+          Backpack, and "Steward Review" was the room called The Caravan Desk
+          everywhere else — the same panels under second names. */''}
     ${section('What you are carrying', [
-      item('openInventory()', '🎒 Inventory'),
-      item('openReviewQueue()', '🛡 Steward Review'),
+      item('openInventory()', '🎒 Your Backpack'),
+      item('openReviewQueue()', '🐫 The Caravan Desk'),
     ])}
-    ${placesSections()}
     ${section('Local AI', [
       item('openConnections()', '⚙ Manage AI connections'),
       item('openLocalAIPanel()', '🧠 Local AI'),
@@ -2686,6 +2710,18 @@ function renderMenu(){
       item('returnToTitle()', '← Title screen'),
       item('resetSave()', '⚠ Reset progress', ' menuDanger'),
     ])}`;
+}
+
+/* The menu's second page: every room, under the name of the room it stands
+   in. Nothing here is hand-listed — it is placesSections(), whole. */
+function renderAllRooms(){
+  document.getElementById('menuPanel').innerHTML = `
+    <button class="xbtn" onclick="closeUI()">Esc ✕</button>
+    <h2>🚪 All rooms</h2>
+    <div class="meta">Every room in the Pavilion, under the place it stands in. Press one to go
+      straight there — or walk, if you'd rather. Esc closes this like any panel.</div>
+    <button class="btn menuResume" onclick="openMenu()">← Back to the menu</button>
+    ${placesSections()}`;
 }
 
 /* ----- USER-DATA-MANAGEMENT-PLAN.md steps 1-2 — visibility first (what's
@@ -4286,7 +4322,7 @@ function emptyShelfText(tradition){
       under that shelf.</p>
       <div class="row" style="margin-top:8px">
         <button class="btn" onclick="openBookIntake()">📥 Bring a book in</button>
-        <button class="btn ghost" onclick="openMyLibrary()">👤 Your Library</button>
+        <button class="btn ghost" onclick="openMyLibrary()">📕 Your Shelf</button>
         <button class="btn ghost" onclick="openIndex()">📑 The whole Index</button>
       </div>
       <p class="meta" style="margin-top:10px;opacity:.75">Reading this in a browser tab while your real
@@ -4300,7 +4336,7 @@ function emptyShelfText(tradition){
   }
   return `<p>Nothing on the <b>${esc(tradition||'this')}</b> shelf yet. Books land here when you file them
     under that shelf — bring one in, then set its shelf in
-    <button class="btn ghost" style="font-size:11.5px;padding:3px 10px" onclick="openMyLibrary()">👤 Your Library</button></p>
+    <button class="btn ghost" style="font-size:11.5px;padding:3px 10px" onclick="openMyLibrary()">📕 Your Shelf</button></p>
     <div class="row" style="margin-top:8px">
       <button class="btn" onclick="openBookIntake()">📥 Bring a book in</button>
       <button class="btn ghost" onclick="openIndex()">📑 See the whole Index</button>
@@ -5545,7 +5581,7 @@ function renderIndex(){
     <div class="meta">Every text in one place, sorted by kind rather than lineage — the Library's
       shelves and your own Archive Desk together. Categories with nothing in them yet are still
       shown; the shape's there before the content is.</div>
-    <div class="row" style="margin-top:10px"><button class="btn" onclick="openCatalog()">🗂 Browse by section (The Stacks)</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn" onclick="openCatalog()">📇 Browse by section (The Catalogue)</button></div>
     <input type="text" id="indexSearch" placeholder="Search titles and summaries…"
       value="${esc(state.indexSearch||'')}" oninput="setIndexSearch(this.value)" style="margin-top:12px">
     ${search ? `<div class="meta" style="margin:8px 0 0">
@@ -5642,7 +5678,7 @@ function renderCatalog(){
   });
   const sections=SECTION_ORDER.filter(s=>tree[s]).concat(Object.keys(tree).filter(s=>!SECTION_ORDER.includes(s)));
   const panel=document.getElementById('catalogPanel');
-  const header=`<button class="xbtn" onclick="closeUI()">Esc ✕</button><h2>🗂 The Stacks</h2>`;
+  const header=`<button class="xbtn" onclick="closeUI()">Esc ✕</button><h2>📇 The Catalogue</h2>`;
   if(!v.section){
     /* ⚠ WITH NOTHING SHELVED AND NO NAMED SHELVES, `sections` IS EMPTY AND THIS
        PANEL RENDERED A HEADING, a paragraph about drilling in, and a blank
@@ -6245,7 +6281,7 @@ function renderDeskBookBody(){
     el.innerHTML = `<div class="meta">Nothing on the desk yet. Open any book and press <b>↓ pocket</b> in the
       Reader — it comes with you, and lands here so you can write about it while you work.</div>
       <div class="row" style="margin-top:8px">
-        <button class="btn ghost" onclick="openMyLibrary()">📚 Your shelves</button>
+        <button class="btn ghost" onclick="openMyLibrary()">📕 Your Shelf</button>
         <button class="btn ghost" onclick="openIndex()">🗂 The whole Index</button>
       </div>`;
     return;
@@ -7700,7 +7736,10 @@ function renderTheDay(){
     /* "🌳 The tree" opened the Learning Tree until 2026-09-26, when 🌳 became
        YOUR tree — so this door now goes where its name says. */
     + '<button class="btn ghost" onclick="openGreenhouse()">🌳 Your tree</button>'
-    + '<button class="btn ghost" onclick="openComputer()">🖥 The index</button>'
+    /* Said "🖥 The index" until 2026-12-21 — and The Index is a different
+       room (the Library's whole list). The scout pressed it expecting one and
+       got the other. A door is called what it opens. */
+    + '<button class="btn ghost" onclick="openComputer()">🖥 The Computer</button>'
     + '</div>';
 }
 /* ----- THE COMPUTER, rebuilt 2026-07-28 as a real terminal index.
@@ -7876,7 +7915,7 @@ function termRun(raw){
     const sheets=mine.filter(d=>d.kind==='datasheet');
     if(!sheets.length) return ['No datasheets yet.','',
       'Add the PDF as text (tools/caravan/pdf-to-text.py converts one),',
-      'then open  👤 Your Library  and set its kind to  datasheet.',
+      'then open  📕 Your Shelf  and set its kind to  datasheet.',
       'Give it the part number and  ds <part>  will find it from here.'];
     const pick=arg?sheets.filter(d=>((d.part||'')+' '+(d.title||'')).toLowerCase().includes(arg.toLowerCase())):sheets;
     if(arg&&!pick.length) return ['No datasheet matching "'+arg+'".',
@@ -7902,7 +7941,7 @@ function termRun(raw){
     const own=mine.filter(d=>d.kind==='physical');
     if(!own.length) return ['No paper books recorded yet.','',
       'Own one that matters? Add it by hand (title and author are enough —',
-      'leave the text empty), then set its kind to  physical  in Your Library.',
+      'leave the text empty), then set its kind to  physical  on Your Shelf.',
       'It stays findable and citable here, and the residents will know you',
       'have it — which is the whole point of recording it.'];
     return listing(own,'book'+(own.length===1?'':'s')+' you own on paper');
@@ -9288,7 +9327,7 @@ function renderLab(){
         `<div class="s"><b>${esc(b.part||'—')}</b> · <span style="cursor:pointer;text-decoration:underline" onclick="closeUI();openReader('${esc(b.slug)}')">${esc(b.title||'untitled')}</span></div>`
         ).join('')}${ds.length>8?`<div class="s" style="opacity:.8">…and ${ds.length-8} more</div>`:''}</div>`
         :`<div class="s" style="margin-top:6px;opacity:.85">None yet. Datasheets are PDFs — <code>tools/caravan/pdf-to-text.py</code>
-          turns one into text you can drop in, then set its kind to <b>a datasheet</b> in Your Library and give it the part number.</div>`}
+          turns one into text you can drop in, then set its kind to <b>a datasheet</b> on Your Shelf and give it the part number.</div>`}
       <div class="row" style="margin-top:8px"><button class="btn ghost" style="font-size:11.5px" onclick="openComputer()">🖥 Open the Computer</button></div>
     </div>
     <div class="card" style="cursor:default">
@@ -9301,10 +9340,10 @@ function renderLab(){
         `<div class="s">• ${esc(b.title||'untitled')}${b.attribution?` <span style="opacity:.8">— ${esc(b.attribution)}</span>`:''}</div>`
         ).join('')}${own.length>8?`<div class="s" style="opacity:.8">…and ${own.length-8} more</div>`:''}</div>`
         :`<div class="s" style="margin-top:6px;opacity:.85">None recorded. Add one by hand with just its title and author — leave the
-          text empty, that's expected — then set its kind to <b>owned on paper</b> in Your Library.</div>`}
+          text empty, that's expected — then set its kind to <b>owned on paper</b> on Your Shelf.</div>`}
       <div class="row" style="margin-top:8px">
         <button class="btn ghost" style="font-size:11.5px" onclick="openBookIntake()">📥 Record one</button>
-        <button class="btn ghost" style="font-size:11.5px" onclick="openMyLibrary()">👤 Your Library</button>
+        <button class="btn ghost" style="font-size:11.5px" onclick="openMyLibrary()">📕 Your Shelf</button>
       </div>
     </div>
 
@@ -11903,7 +11942,7 @@ async function bulkShelveDroppedFiles(files, msg){
     `<br>All ${added} went to <b>${esc(tradition)}</b>. Was this batch really all one subject? `
     + `<button class="btn ghost" style="font-size:11px;padding:2px 8px" onclick="unfileShelf('${esc(tradition)}')">`
     + `↩ Send them to the unsorted pile</button> — then the librarian can file them one by one.`);
-  else if(unfiled) parts.push('They are in the unsorted pile, which is where the librarian works: <b>⚙ Sort my books</b>.');
+  else if(unfiled) parts.push('They are in the unsorted pile, which is where the librarian works: <b>📕 Your Shelf → ✨ Have the librarian sort these</b>.');
   msg.innerHTML=parts.join(' ');
 }
 /* SEND A WHOLE SHELF BACK TO THE PILE — 2026-08-03, and the reason is worth
@@ -13624,7 +13663,7 @@ function renderMyLibrary(keepFocus){
       `<optgroup label="The Library's own">${TRADITIONS.map(t=>`<option value="${esc(t)}"${shelfOf(b)===t?' selected':''}>${esc(t)}</option>`).join('')}</optgroup>`].join('');
   el.innerHTML = `
     <button class="xbtn" onclick="closeUI()">Esc ✕</button>
-    <h2>👤 Your Library ${visBadge('private')}</h2>
+    <h2>📕 Your Shelf ${visBadge('private')}</h2>
     <div class="meta">Everything you brought in yourself — <b>${books.length}</b> book${books.length===1?'':'s'}.
       No license and no source needed here, ever: a personal copy is your business, not the commons'.
       Papers, drafts, a manual, something you wrote — all of it belongs on this shelf.</div>
@@ -13938,14 +13977,14 @@ export function openBookIntake(){
         anything that isn't a file yet. Paste the text, give it a title, choose a shelf.</div>
       <div class="row" style="margin-top:8px"><button class="btn" onclick="newReviewManualForm2()">＋ Add a text by hand</button></div>
       <div class="s" style="margin-top:8px;opacity:.85"><b>Adding a paper?</b> Add it exactly like a book —
-        drop the file, or paste the text. Then open <b>👤 Your Library</b> and set its kind to <b>a paper</b>.
+        drop the file, or paste the text. Then open <b>📕 Your Shelf</b> and set its kind to <b>a paper</b>.
         That one setting is what makes it show up under the Computer's <code>papers</code> command, and what lets
         <b>☀ Today</b> notice when you have brought one in and never pulled it apart.</div>
     </div>
 
     <div class="card" style="cursor:default;margin-top:10px;border-color:#8fb4d9">
       <div class="t" style="color:#8fb4d9">3 · A datasheet, or a book you own on paper</div>
-      <div class="s" style="margin-top:5px">Both go in the same way, and both get set in <b>👤 Your Library</b> under
+      <div class="s" style="margin-top:5px">Both go in the same way, and both get set on <b>📕 Your Shelf</b> under
         <i>what kind of thing this is</i>.</div>
       <div class="s" style="margin-top:6px"><b>⚙ A datasheet</b> — the PDF a part comes with.
         <code>tools/caravan/pdf-to-text.py</code> turns one into text you can drop in. Give it the part number and
@@ -14026,7 +14065,7 @@ export function openBookIntake(){
     </div>
 
     <div class="row" style="margin-top:14px;gap:6px;flex-wrap:wrap">
-      <button class="btn ghost" onclick="openMyLibrary()">👤 Your Library — sort what you have</button>
+      <button class="btn ghost" onclick="openMyLibrary()">📕 Your Shelf — sort what you have</button>
       ${/* WAS openReader('filling-your-shelves') — a seed book, deleted with the
            rest of the shelf on 2026-08-10, leaving a button that opened
            nothing. The guide it pointed at is real writing and still exists;
@@ -14383,7 +14422,7 @@ function renderInventory(){
   const held=carried(carryList());
   document.getElementById('inventoryPanel').innerHTML = `
     <button class="xbtn" onclick="closeUI()">Esc ✕</button>
-    <h2>Your Backpack</h2>
+    <h2>🎒 Your Backpack</h2>
     <div class="meta">${held.length ? esc(carryLine(carryList()))+' — ' : ''}read any of these from anywhere,
       no walk back to the shelf required. Nothing is missing from the Library; this is just your own
       copy in hand, and <b>what you carry is what a resident can see</b> — your notes stay private
@@ -14549,7 +14588,7 @@ Object.assign(window, {
   openArchive,
   newArchiveForm, createArchiveDoc, backToArchiveList, openArchiveDoc, deleteArchiveDoc, skipTyping,
   newBulkForm, runBulkImport, generateQuillReport,
-  openConnections, openMenu, returnToTitle, resetSave,
+  openConnections, openMenu, openAllRooms, returnToTitle, resetSave,
   openVoiceSettings, setTTSVoice, setTTSRate, previewTTSVoice, previewSystemVoice,
   openWaypoints, addWaypoint, removeWaypoint, exportSave, triggerImportSave,
   openIdeaCapture, saveIdea, deleteIdea, setLogKind, sendLogEntryToToday,

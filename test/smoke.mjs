@@ -5343,12 +5343,35 @@ for (const d of SEED_LIBRARY) {
     return '';
   };
   const stripP = s => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+  /* MOVED WITH THE ROOMS, 2026-12-21. The rooms left the menu's first page
+     for a second one ("🚪 All rooms"), so this is now a CHAIN, and every
+     link of it is held: the menu has a button for the page, the button's
+     door draws the page, the page composes placesSections(), and the page
+     has a way back. Any one link missing is 29 rooms with no keystroke. */
   const menuBody = stripP(bodyP(ovSrcP, 'renderMenu'));
   const secBody = stripP(bodyP(ovSrcP, 'placesSections'));
+  const roomsDoor = stripP(bodyP(ovSrcP, 'openAllRooms'));
+  const roomsBody = stripP(bodyP(ovSrcP, 'renderAllRooms'));
   if (!menuBody || !secBody) fail('places: could not find renderMenu/placesSections in overlays.js - this guard has drifted');
-  if (!/placesSections\s*\(\s*\)/.test(menuBody)) {
-    fail('THE MENU DOES NOT LIST THE ROOMS. renderMenu() does not compose placesSections() - '
+  if (!roomsDoor || !roomsBody) fail('places: could not find openAllRooms/renderAllRooms in overlays.js - the All rooms page is gone, or this guard has drifted');
+  if (!/item\(\s*'openAllRooms\(\)'/.test(menuBody)) {
+    fail('THE MENU DOES NOT REACH THE ROOMS. renderMenu() has no item(\'openAllRooms()\', ...) - '
+       + 'the All rooms page exists and nothing opens it, which is the Lab\'s scar: built and unreachable.');
+  }
+  if (/placesSections\s*\(\s*\)/.test(menuBody)) {
+    fail('the rooms are back on the menu\'s FIRST page: renderMenu() composes placesSections(). They live on '
+       + '🚪 All rooms, one press below — the first page was 58 buttons when they were on it.');
+  }
+  if (!/renderAllRooms\s*\(\s*\)/.test(roomsDoor) || !/showOv\(\s*'menuOv'\s*\)/.test(roomsDoor)) {
+    fail('openAllRooms() does not draw renderAllRooms() into the menu panel - the All rooms button opens nothing, or something else.');
+  }
+  if (!/placesSections\s*\(\s*\)/.test(roomsBody)) {
+    fail('THE ALL ROOMS PAGE DOES NOT LIST THE ROOMS. renderAllRooms() does not compose placesSections() - '
        + 'the whole table is inert, which is the inert-pure-function bug again.');
+  }
+  if (!/onclick="openMenu\(\)"/.test(roomsBody)) {
+    fail('the All rooms page has no way back to the menu (a button calling openMenu()). Esc closes it, '
+       + 'but a second page you can only leave by closing everything is a door that slams.');
   }
   if (!/placesByScene\s*\(/.test(secBody)) {
     fail('placesSections() does not call placesByScene() - the menu is listing rooms from '
@@ -9754,24 +9777,50 @@ for (const d of SEED_LIBRARY) {
     if (hand.length < 15 || derived.length < 15) {
       fail(`menu door check: found ${hand.length} hand-listed and ${derived.length} derived doors — too few to be the real menu`);
     }
-    const all = [...hand, ...derived];
-    /* FOUND BY THIS GUARD ON ITS FIRST RUN, and left for the steward to
-       decide rather than cut inside a change about courses. Each is stated,
-       so a NEW duplicate still fails. Take a line out when it is settled. */
-    const STATED_TWICE = {
-      openLab: 'the Your-day copy carries "· N waiting"; the Workshop entry does not',
-      openReviewQueue: 'filed under What you are carrying since before PLACES; no count either side',
-      openNotesLog: 'a daily door in Your day, and a room in The Study',
-      openCalendar: 'the schedule in Your day (where a person looks for it), and Sebastian\'s Calendar in The Workshop',
-    };
-    const twice = [...new Set(all.filter((d, i) => all.indexOf(d) !== i))].filter(d => !STATED_TWICE[d]);
-    for (const d of Object.keys(STATED_TWICE)) {
-      if (all.filter(x => x === d).length < 2) fail(`STATED_TWICE still names ${d}(), which the menu now shows once. Take it out of the list.`);
+    /* TWO PAGES, AND THE RULE IS NOW DERIVED RATHER THAN LISTED (2026-12-21).
+
+       Until the rooms moved to their own page this held a hand-kept
+       STATED_TWICE list — Lab, Caravan Desk, Your Notes, Calendar — the four
+       doors the menu showed twice, each under a reason. What made a repeat
+       WRONG was never the repeat: it was "a room listed twice under two
+       names reads as two rooms" (the Course Board and the Learning Tree,
+       2026-09-26). So that is what is checked now:
+
+         · no door twice on the SAME page (a page that names a door twice is
+           still padding, whatever it is called), and
+         · a door on BOTH pages — a daily door on the first, the room it
+           stands in on All rooms — must carry the SAME NAME on both. The
+           calendar was "📅 Calendar" on one and "Sebastian's Calendar" on the
+           other; the Caravan Desk was "🛡 Steward Review". One panel, one
+           name. A count after the name (" · 3 waiting") is not part of it. */
+    const dupesIn = list => [...new Set(list.filter((d, i) => list.indexOf(d) !== i))];
+    if (dupesIn(hand).length) {
+      fail('the pause menu\'s first page shows the same door more than once: ' + dupesIn(hand).map(d => d + '()').join(', ')
+         + '. Take the hand-written item() out.');
     }
-    if (twice.length) {
-      fail('the pause menu shows the same room more than once: ' + twice.map(d => d + '()').join(', ')
-         + '. A room listed twice under two names reads as two rooms. If it is in data/places.js, The '
-         + 'Study (or its own room\'s section) already draws it — take the hand-written item() out.');
+    if (dupesIn(derived).length) {
+      fail('the All rooms page shows the same door more than once: ' + dupesIn(derived).map(d => d + '()').join(', ')
+         + '. Two places in data/places.js share a door — two rooms that are one room.');
+    }
+    /* The name a person reads on the first page: the label's text up to the
+       first ${…} (where a live count starts), trimmed of a trailing · . */
+    const handName = {};
+    for (const m of menuFn[0].matchAll(/item\('([A-Za-z_$][\w$]*)\(\)',\s*(['"`])((?:(?!\2)[^$\\]|\\.|\$(?!\{))*)/g)) {
+      handName[m[1]] = m[3].replace(/\s*·\s*$/, '').trim();
+    }
+    const roomName = {};
+    for (const g of placesByScene(scenes)) for (const i of g.items) roomName[i.door] = `${i.icon} ${i.label}`;
+    const onBoth = hand.filter(d => roomName[d]);
+    if (onBoth.length < 2) {
+      fail(`menu name check: only ${onBoth.length} door(s) found on both menu pages — the scrape is reading nothing, `
+         + 'and nothing found reads as nothing wrong');
+    }
+    for (const d of onBoth) {
+      if (handName[d] === undefined) fail(`menu name check: could not read the first-page label of ${d}() — this guard has drifted`);
+      else if (handName[d] !== roomName[d]) {
+        fail(`ONE PANEL, TWO NAMES: ${d}() is "${handName[d]}" on the menu and "${roomName[d]}" on All rooms. `
+           + 'A person reads two names as two rooms. Use the name data/places.js gives it.');
+      }
     }
     /* One icon, one room, for the learning doors the blind look could not
        tell apart. Scoped to these on purpose: the whole menu has other

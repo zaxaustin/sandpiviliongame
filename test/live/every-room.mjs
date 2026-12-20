@@ -16,6 +16,8 @@
    So this walks nowhere at all. It opens the pause menu once, and from
    there presses every room in the Pavilion in turn, checking each time
    that a real panel came up. That is the feature, stated as a test.
+   (Since 2026-12-21 the rooms are on the menu's second page, 🚪 All rooms,
+   and every press here goes through that button.)
 
      npm run build:beta && npm run preview
      node test/live/every-room.mjs
@@ -51,11 +53,37 @@ await p.evaluate(() => {
 await wait(900);
 
 // ---- 1 · the menu names the rooms at all --------------------------------
+/* TWO PAGES SINCE 2026-12-21. The rooms moved off the menu's first page onto
+   "🚪 All rooms", one press below it, so every check here goes THROUGH that
+   button — pressed, not called — exactly as a person would. A room that is
+   on the second page with no working button to the page is unreachable. */
+const ALL_ROOMS = () => {
+  const b = [...document.querySelectorAll('#menuPanel button')]
+    .find(x => (x.getAttribute('onclick') || '') === 'openAllRooms()');
+  if (!b) return false;
+  b.click(); return true;
+};
 await p.evaluate(() => window.openMenu());
 await wait(400);
-const menuText = await p.evaluate(() => document.getElementById('menuPanel').innerText);
+const firstPage = await p.evaluate(() => ({
+  text: document.getElementById('menuPanel').innerText,
+  sections: [...document.querySelectorAll('#menuPanel .menuSection')].map(e => e.textContent.trim().toLowerCase()),
+  buttons: document.querySelectorAll('#menuPanel button').length,
+}));
+check('the pause menu opens', /Menu/.test(firstPage.text), firstPage.text.slice(0, 60));
+const roomHeadsOnFirst = placesByScene(scenes).filter(g => firstPage.sections.includes(g.name.toLowerCase())).map(g => g.name);
+check('the first page no longer carries the room sections (they are one press below)',
+  roomHeadsOnFirst.length === 0, 'still on the first page: ' + roomHeadsOnFirst.join(', '));
+console.log(`  (the menu's first page: ${firstPage.buttons} buttons, counting Resume and ✕)`);
+await p.screenshot({ path: 'test/live/_every-room-menu.png' });
 
-check('the pause menu opens', /Menu/.test(menuText), menuText.slice(0, 60));
+const pressed = await p.evaluate(ALL_ROOMS);
+check('the first page has a 🚪 All rooms button, and it presses', pressed);
+await wait(400);
+const menuText = await p.evaluate(() => document.getElementById('menuPanel').innerText);
+check('...and it opens the All rooms page in the same panel',
+  /All rooms/.test(menuText) && await p.evaluate(() => document.getElementById('menuOv').classList.contains('open')),
+  menuText.slice(0, 80));
 
 /* THE ROOM HEADINGS ARE THE SCENES' OWN NAMES. If these came from a second
    spelling in places.js, a room renamed in scenes.js would silently keep its
@@ -77,30 +105,46 @@ const missingLabels = PLACE_KEYS.filter(k => !flatMenu.includes(PLACES[k].label.
 check('every room in the table is named in the menu', missingLabels.length === 0,
   'not listed: ' + missingLabels.map(k => PLACES[k].label).join(', '));
 
-await p.screenshot({ path: 'test/live/_every-room-menu.png' });
+await p.screenshot({ path: 'test/live/_every-room-all-rooms.png' });
 
-/* THE MENU IS NOW TALLER THAN THE WINDOW, so "it is in the DOM" and "a
-   person can get to it" have come apart, and only the second one is what
-   this suite is about. Listing every room would be a poor trade if it
-   pushed half of them off the bottom of an unscrollable panel.
+/* "IT IS IN THE DOM" AND "A PERSON CAN GET TO IT" ARE DIFFERENT THINGS.
+   When every room was on the first page the menu was taller than the
+   window, and this checked that it scrolled. The All rooms page may or may
+   not fit, depending on the window, so the check is the one that was always
+   meant: scrolled as far as it goes, the LAST room's button is on screen.
 
    #menuOv is the scroller, not #menuPanel — the panel is overflow:visible
-   and sizes to its content. The first run of this check scrolled the panel,
-   which did nothing, and produced a "bottom" screenshot identical to the
-   top. Measured rather than assumed this time. */
+   and sizes to its content. The first run of the old check scrolled the
+   panel, which did nothing, and produced a "bottom" screenshot identical to
+   the top. Measured rather than assumed. */
 const scroll = await p.evaluate(() => {
   const ov = document.getElementById('menuOv');
   ov.scrollTop = ov.scrollHeight;
-  return { top: ov.scrollTop, scrollH: ov.scrollHeight, clientH: ov.clientHeight };
+  const items = document.querySelectorAll('#menuPanel .menuItem');
+  const last = items[items.length - 1];
+  const r = last ? last.getBoundingClientRect() : null;
+  return { scrollH: ov.scrollHeight, clientH: ov.clientHeight, lastText: last ? last.textContent.trim() : '',
+           lastVisible: !!r && r.top >= 0 && r.bottom <= window.innerHeight + 1 };
 });
-check('the menu is longer than the window (it lists every room now)',
-  scroll.scrollH > scroll.clientH, `${scroll.scrollH}px of menu in a ${scroll.clientH}px window`);
-check('...and it really scrolls, so the last room is reachable',
-  scroll.top > 0 && scroll.top >= scroll.scrollH - scroll.clientH - 2,
-  `scrolled to ${scroll.top} of a possible ${scroll.scrollH - scroll.clientH} — `
-  + 'the rooms at the bottom of this menu cannot be reached by a person');
+check('scrolled to the bottom, the last room on the page is on screen',
+  scroll.lastVisible, `"${scroll.lastText}" — ${scroll.scrollH}px of page in a ${scroll.clientH}px window`);
 await wait(250);
 await p.screenshot({ path: 'test/live/_every-room-menu-bottom.png' });
+
+/* The way back, and the way out. A second page you can only leave by
+   closing everything is a door that slams. */
+await p.evaluate(() => {
+  const b = [...document.querySelectorAll('#menuPanel button')].find(x => (x.getAttribute('onclick') || '') === 'openMenu()');
+  if (b) b.click();
+});
+await wait(300);
+check('← Back to the menu goes back to the first page',
+  await p.evaluate(() => !!document.querySelector('#menuPanel button[onclick="openAllRooms()"]')
+    && document.getElementById('menuOv').classList.contains('open')));
+await p.evaluate(ALL_ROOMS); await wait(300);
+await p.keyboard.press('Escape'); await wait(300);
+check('Esc closes the All rooms page like every panel',
+  await p.evaluate(() => !document.querySelectorAll('.overlay.open').length));
 
 // ---- 2 · press every one of them ----------------------------------------
 /* The real check. `.overlay.open` is how showOv() marks a panel as up, so
@@ -121,6 +165,11 @@ for (const k of PLACE_KEYS) {
   const clear = await p.evaluate(() => document.getElementById('dialog').style.display !== 'block');
   if (!clear) { dud.push(place.label + ' — could not clear the previous dialog, so this check is meaningless'); continue; }
   await p.evaluate(() => window.openMenu());
+  await wait(150);
+  /* Through the All rooms button, every time — the first page also carries
+     a few daily doors (the Lab, Your Notes, the calendar, the Caravan Desk),
+     and finding one THERE would prove nothing about the rooms page. */
+  if (!(await p.evaluate(ALL_ROOMS))) { dud.push(place.label + ' — the menu has no 🚪 All rooms button to press'); continue; }
   await wait(150);
   const res = await p.evaluate((door) => {
     const btn = [...document.querySelectorAll('#menuPanel button')]

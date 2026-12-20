@@ -30,7 +30,17 @@ Neither edited anything. Every claim below was **seen** in a screenshot,
 
 ## The menu: 58 buttons, not 29
 
-`renderMenu()` shows 58 buttons plus Resume, under 14 headings. Its sections:
+✅ *Done 2026-12-21 (branch `worktree-agent-afb3bf322b4b2ff10`).* The first
+page is now **30 buttons plus Resume** (was 58): the nine room sections moved,
+unchanged, to a second page, **🚪 All rooms**, behind one full-width button
+under *Your day*. `placesSections()` is untouched and still the only source;
+"← Back to the menu" returns, Esc closes. The smoke guards moved with it: the
+chain menu → `openAllRooms()` → `renderAllRooms()` → `placesSections()` → back
+button is held link by link, and the rooms coming back to the first page
+fails. `STATED_TWICE` is gone, replaced by a derived rule (below).
+`every-room.mjs` presses every room through the All rooms button.
+
+`renderMenu()` showed 58 buttons plus Resume, under 14 headings. Its sections:
 
 | section | buttons |
 |---|---|
@@ -66,15 +76,27 @@ the first merge. That is ROADMAP step 3 and step 5.
 
 ## One panel, two names
 
-| door | what it is called |
-|---|---|
-| `openCatalog` | Catalogue / The Stacks |
-| `openMyLibrary` | Your Shelf / Your Library / Sort my books |
-| `openInventory` | Inventory / Your Backpack |
-| `openCalendar` | Calendar / Sebastian's Calendar |
-| `openReviewQueue` | Steward Review / Caravan Desk |
+✅ *Done 2026-12-21 (branch `worktree-agent-afb3bf322b4b2ff10`). Labels only:
+no function, id or save field renamed.* Each took the name `data/places.js`
+(or the panel's own title) already gave it:
 
-Today's "🖥 The index" opens the Computer, not The Index.
+| door | what it was called | the one name now |
+|---|---|---|
+| `openCatalog` | Catalogue / The Stacks | **📇 The Catalogue** |
+| `openMyLibrary` | Your Shelf / Your Library / Sort my books | **📕 Your Shelf** |
+| `openInventory` | Inventory / Your Backpack | **🎒 Your Backpack** |
+| `openCalendar` | Calendar / Sebastian's Calendar | **📅 Sebastian's Calendar** |
+| `openReviewQueue` | Steward Review / Caravan Desk | **🐫 The Caravan Desk** |
+
+"⚙ Sort my books" named a button that does not exist; it now says *📕 Your
+Shelf → ✨ Have the librarian sort these*. npm test now fails if a door shown
+on both menu pages carries two names. ⚠ Not swept: activity-log lines still
+say "Steward Review Queue" (they are a record of what happened, and old saves
+carry the old words anyway), and prose that means the whole Library ("Your
+Library starts empty") was left alone on purpose.
+
+✅ Today's "🖥 The index" opens the Computer, not The Index — it now says
+**🖥 The Computer**.
 
 📜 is used for the track record, the Activity Log and the Records Hall alike.
 

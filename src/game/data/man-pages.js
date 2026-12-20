@@ -115,7 +115,7 @@ export const MAN_PAGES = {
   papers: {
     use: 'papers',
     what: 'Only the entries marked as papers.',
-    more: 'Mark one in Your Library — it also lets ☀ Today notice an undissected paper.',
+    more: 'Mark one on Your Shelf — it also lets ☀ Today notice an undissected paper.',
     real: 'No direct equivalent; this is a filter over your own catalogue. The '
         + 'Unix habit it echoes is keeping things tagged so a list can be narrowed.',
   },

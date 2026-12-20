@@ -83,7 +83,9 @@ console.log('\n1 · The board opens, and the whole ladder is on it\n');
    of main.js's own onAction() so a station kind with no dispatch fails. */
 await p.evaluate(() => window.openMenu());
 await wait(400);
-ok('the menu has a door to the missions', await clickText('The Mission Board'));
+/* The rooms are one press below the menu since 2026-12-21 (🚪 All rooms). */
+ok('the menu has a door to every room', await clickText('All rooms'));
+ok('…and All rooms has a door to the missions', await clickText('The Mission Board'));
 await wait(500);
 let t = await panel();
 ok('the board came up', /Missions are the work that outlasts a day/.test(t));

@@ -193,7 +193,7 @@ ok('the menu was read at all', !!sections && sections.length > 2,
 ok("★ Today's Tasks is under Your day", !!tasksIn && /your day/i.test(tasksIn.name),
    tasksIn ? tasksIn.name : 'not in the menu at all');
 ok('and it is no longer filed with the backpack',
-   !((sectionOf('Inventory') || { items: [] }).items.some(i => i.includes("Today's Tasks"))));
+   !((sectionOf('Your Backpack') || { items: [] }).items.some(i => i.includes("Today's Tasks"))));
 
 console.log('\npage errors: ' + (errs.length ? errs.join(' | ') : 'none'));
 if (errs.length) failed++;

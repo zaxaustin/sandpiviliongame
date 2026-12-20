@@ -185,7 +185,8 @@ data/seed.js → data/store.js → scenes.js → entities.js → ui/overlays.js 
   moved. `npm test` now flood-fills every scene from its spawn and fails if
   any warp, station, sign or resident stands where nobody can walk.
 - **`data/places.js`** — **every room, and the one keystroke to it.** The pause
-  menu's PLACES section is derived from here, never hand-listed. Before it
+  menu's second page, **🚪 All rooms** (`openAllRooms()` → `renderAllRooms()` →
+  `placesSections()`, 2026-12-21), is derived from here, never hand-listed. Before it
   existed the menu reached ~25 panels and named **no rooms at all**: eleven
   exported openers were in it nowhere, and `openArchive` was on no window at
   all, so nothing in the whole application could click the Archive Desk open.
@@ -321,8 +322,8 @@ data/seed.js → data/store.js → scenes.js → entities.js → ui/overlays.js 
   **both** directions (a one-way road is a trap); no warp may land you on
   another warp; and every room must have a keystroke door (`data/places.js`,
   crossed against `scenes.js` both ways).
-- **`test/live/every-room.mjs`** — presses every room in the pause menu and
-  checks a real panel came up. `test/live/two-grounds.mjs` — **walks** between
+- **`test/live/every-room.mjs`** — presses every room in the pause menu (through
+  its 🚪 All rooms button, since 2026-12-21) and checks a real panel came up. `test/live/two-grounds.mjs` — **walks** between
   the two Grounds and back. Movement here is **held keys, not `.press()`**, and
   a long walk is a timing measurement rather than a test: seed `data.pos` near
   what you actually want to prove.
@@ -745,7 +746,9 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > **The menu shows each learning room once** (🌳 Board, 🛠 Learning Tree,
 > 🚶 the walk, 🧭 Paths), guarded. ⚠ The guard found **Your Notes, Steward
 > Review and The Lab listed twice** too — held in `STATED_TWICE` for the
-> steward to decide.
+> steward to decide. *(Settled 2026-12-21: the rooms moved to their own page,
+> and `STATED_TWICE` became a derived rule — a door on both menu pages must
+> carry the same name on both.)*
 >
 > ### Found and NOT fixed — each its own job
 > - **A published course packet carries only titles** (`publishFrom('course')`):

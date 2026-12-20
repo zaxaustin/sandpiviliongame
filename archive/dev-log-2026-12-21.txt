@@ -414,3 +414,70 @@ cal-7-edit-form, cal-8-changed, cal-9-add-jump. Golden master re-recorded for
 openCalendar only (the ✎ buttons and ＋ Add). Green: npm test,
 sebastian-calendar, today-commands, sebastian-watch, calm-words,
 dogfood-walk, preflight, butler-bar, track-record.
+
+
+================================================================
+THE MENU, STREAMLINED: 🚪 ALL ROOMS, AND ONE NAME PER PANEL
+(branch worktree-agent-afb3bf322b4b2ff10; plans/STREAMLINE-FINDINGS-2026-12-21.md)
+================================================================
+
+Single focus: make the pause menu shorter without merging or losing a door,
+and give each panel one name.
+
+THE MENU. renderMenu() drew 58 buttons + Resume under 14 headings, 29 of
+them rooms from placesSections(). The room sections now live on a second
+page in the same panel: openAllRooms() -> renderAllRooms() ->
+placesSections(), unchanged. The first page has one full-width
+"🚪 All rooms, by where they stand" under Your day. First page: 30 buttons
++ Resume (was 58). "← Back to the menu" returns to page one; Esc closes it
+like any panel (state.ui stays 'menu'; it IS the menu).
+
+ONE NAME PER PANEL (labels only, no function/id/save field renamed):
+  openCatalog      📇 The Catalogue      (was also "🗂 The Stacks", its h2)
+  openMyLibrary    📕 Your Shelf         (was "👤 Your Library" on its h2, four
+                                          buttons and the how-to lines that send
+                                          you there; "📚 Your shelves" twice)
+  openInventory    🎒 Your Backpack      (menu said "Inventory")
+  openCalendar     📅 Sebastian's Calendar (menu said "📅 Calendar")
+  openReviewQueue  🐫 The Caravan Desk   (menu said "🛡 Steward Review")
+  Today's "🖥 The index" -> "🖥 The Computer" (it opens the Computer).
+  "⚙ Sort my books" named a button that does not exist -> "📕 Your Shelf ->
+  ✨ Have the librarian sort these".
+Left alone on purpose: activity-log lines ("Steward Review Queue"), prose
+meaning the whole Library ("Your Library starts empty"), the 📜 reuse.
+
+GUARDS MOVED, AND BROKEN ON PURPOSE (each restored after):
+  smoke, places §5, now a chain. Broke: the menu item pointed at
+    openRoster -> "THE MENU DOES NOT REACH THE ROOMS"; renderAllRooms without
+    placesSections() -> "THE ALL ROOMS PAGE DOES NOT LIST THE ROOMS"; back
+    button -> closeUI() -> "no way back to the menu"; openAllRooms drawing
+    renderMenu() -> "does not draw renderAllRooms()"; placesSections() put
+    back on the first page -> "the rooms are back on the menu's FIRST page".
+  smoke, ONE DOOR PER ROOM. STATED_TWICE (Lab, Caravan Desk, Your Notes,
+    Calendar) is gone, replaced by a derived rule: no door twice on one page,
+    and a door on BOTH pages carries the same name on both. Broke: calendar
+    back to '📅 Calendar' -> "ONE PANEL, TWO NAMES: openCalendar()"; Caravan
+    Desk back to '🛡 Steward Review' -> same for openReviewQueue; a second
+    openTutorial() item -> "first page shows the same door more than once".
+  live, every-room.mjs: every press now goes THROUGH the All rooms button;
+    new checks: no room heading on page one, back button, Esc closes, the
+    last room is on screen once scrolled. Broke (rebuilt): rooms back on page
+    one + back button closing -> both new checks FAILED, as they should.
+  missions.mjs, teacher.mjs, first-week.mjs follow the move/rename.
+
+PICTURES READ (1280x860, scratchpad, not the repo): the menu top and bottom,
+All rooms top and bottom, the Catalogue, Your Shelf, Your Backpack, Today.
+FOUND BY LOOKING: the lone All rooms button sat half-width under its own
+heading and read as a leftover -> .menuWide spans both columns. Your
+Backpack's h2 was the only one with no icon -> 🎒. Seen, NOT fixed: with
+nothing carried, the backpack's meta begins mid-sentence ("read any of these
+from anywhere") — out of scope here.
+
+Golden master re-recorded for the intended changes only (diffed key by key):
+openMenu, openAllRooms (new), openCatalog, openIndex, openInventory,
+openMyLibrary, openManageLibrary, openShelf, openBookIntake, openLab,
+openTheDay. _note and skipped unchanged.
+Green: npm test; panel-snapshots; every-room, dogfood-walk, preflight,
+butler-bar, first-week, track-record, missions, teacher, messages,
+storage-room, calm-words, library-shelves, empty-library (all on :4176).
+Zero page errors.

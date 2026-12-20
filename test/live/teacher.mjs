@@ -57,6 +57,10 @@ console.log('\nCan he find the door at all\n');
 const findable = await p.evaluate(async () => {
   closeUI(); openMenu();
   await new Promise(r => setTimeout(r, 400));
+  /* The rooms are one press below the menu since 2026-12-21: press 🚪 All rooms. */
+  const allRooms = document.querySelector('#menuPanel button[onclick="openAllRooms()"]');
+  if (allRooms) allRooms.click();
+  await new Promise(r => setTimeout(r, 300));
   const menu = [...document.querySelectorAll('#menuOv button')].map(x => x.textContent.trim());
   return { menu, courseBoard: menu.some(t => /Course Board/.test(t)), tree: menu.some(t => /Learning Tree/.test(t)) };
 });

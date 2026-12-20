@@ -572,6 +572,9 @@ label { display:block; color:var(--muted-light); font-size:12px; margin:12px 0 5
   font-weight:bold; margin:16px 2px 8px; }
 .menuGrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .menuItem { text-align:left; }
+/* The one door to the menu's second page (🚪 All rooms) spans both columns:
+   a lone half-width button under its own heading read as a leftover. */
+.menuWide { grid-column:1 / -1; }
 .menuDanger { border-color:var(--danger); color:var(--danger-soft); }
 @media (max-width:520px){ .menuGrid { grid-template-columns:1fr; } }
 

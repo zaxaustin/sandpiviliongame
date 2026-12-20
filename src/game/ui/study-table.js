@@ -216,7 +216,7 @@ export async function renderStudyTable() {
         <div class="row" style="margin-top:8px;flex-wrap:wrap">
           ${orphans.map(o => `<button class="btn" onclick="studyCarryBook('${jsq(o.slug)}')"
             >\u{1F4D6} Bring ${esc(o.title)}</button>`).join('')}
-          <button class="btn ghost" onclick="openInventory()">\u{1F392} Your backpack</button>
+          <button class="btn ghost" onclick="openInventory()">\u{1F392} Your Backpack</button>
         </div>`;
       return;
     }
@@ -224,8 +224,8 @@ export async function renderStudyTable() {
       from any shelf, or <b>🎒 Take with you</b> in the Reader — and it is here when you sit down.
       Bring notes the same way and they sit beside the part they belong to.</div>
       <div class="row" style="margin-top:8px">
-        <button class="btn ghost" onclick="openInventory()">🎒 Your backpack</button>
-        <button class="btn ghost" onclick="openMyLibrary()">📚 Your shelves</button>
+        <button class="btn ghost" onclick="openInventory()">🎒 Your Backpack</button>
+        <button class="btn ghost" onclick="openMyLibrary()">📕 Your Shelf</button>
         <button class="btn ghost" onclick="openIndex()">🗂 The whole Index</button>
       </div>`;
     return;

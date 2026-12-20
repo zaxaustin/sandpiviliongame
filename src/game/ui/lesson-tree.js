@@ -100,7 +100,7 @@ const CURRICULUM = [
       {title:'Get it as .epub or .txt', body:"Most sites offer both. EPUB is fine — the game unpacks it itself, no conversion."},
       {title:'Drop it on the Caravan Desk', body:"Workshop → face the Caravan Desk (press E) → '+ Add a text by hand' → drag your file onto the drop zone. Title and author fill themselves in.", action:{label:'Open the Caravan Desk', fn:'openReviewQueue'}},
       {title:'Pick its shelf and add it', body:"Choose the shelf (tradition), confirm the license, and press '📚 Add to my Library now.' It appears on that shelf, marked 👤 as yours."},
-      {title:'Go read it', body:"Walk to the shelf you chose (or Your Shelf by the reading nook) and open your book. It's part of your Library now — and you can always find it in the Stacks.", action:{label:'Browse the Stacks', fn:'openCatalog'}},
+      {title:'Go read it', body:"Walk to the shelf you chose (or Your Shelf by the reading nook) and open your book. It's part of your Library now — and you can always find it in the Catalogue.", action:{label:'Browse the Catalogue', fn:'openCatalog'}},
     ]},
   { id:'library-storage', track:'Getting Started', level:201, prereqs:['first-book'],
     title:'Room for a Library — local storage with Docker (optional)',
@@ -119,7 +119,7 @@ const CURRICULUM = [
     steps:[
       {title:'Ask Quill about the shelves', body:"In the Library, ask Quill what's worth reading for something you actually care about. He's grounded in the real books."},
       {title:'Sit with the Monk', body:"In the Keep, bring the Monk a real question of meaning or practice — not trivia. He answers differently than the others."},
-      {title:'Plan a day with Sebastian', body:"In the Workshop, ask Sebastian for a schedule, then use '📋 Send this plan to today' to drop it straight onto your calendar and plan.", action:{label:'Open the Calendar', fn:'openCalendar'}},
+      {title:'Plan a day with Sebastian', body:"In the Workshop, ask Sebastian for a schedule, then use '📋 Send this plan to today' to drop it straight onto your calendar and plan.", action:{label:"Open Sebastian's Calendar", fn:'openCalendar'}},
       {title:'Notice where it all happened', body:"Every one of those conversations ran on your own machine and left it never. That's the whole idea — help that's genuinely yours."},
     ]},
   // ---- Coding (the next track — shown so you can see the shape and what's missing) ----

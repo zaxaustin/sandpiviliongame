@@ -41,12 +41,15 @@ page out from under you.
 
 On a touch screen, an on-screen D-pad and E button appear on their own.
 
-**Esc is the whole map.** The pause menu now lists **every room in both
-Grounds**, grouped under the room it stands in — the Writing Desk under the
-Study, the Grant Desk and the Commons Table under the Café, the Record Stone
-under the Inheritance Hall, and so on down to the pond's Hearth. One keystroke
-to anywhere. You can walk to any of them too, and walking is worth doing; it is
-just never the only way in. If a room exists, it is in that menu.
+**Esc is the whole map.** The pause menu opens on *your day* — ☀ Today, the
+calendar, the Log, your notes — and your save. One button in it, **🚪 All
+rooms**, turns to its second page: **every room in both Grounds**, grouped
+under the room it stands in — the Writing Desk under the Study, the Grant Desk
+and the Commons Table under the Café, the Record Stone under the Inheritance
+Hall, and so on down to the pond's Hearth. **← Back to the menu** goes back a
+page; **Esc** closes it like any panel. You can walk to any of them too, and
+walking is worth doing; it is just never the only way in. If a room exists, it
+is on that page.
 
 **Sebastian, at a word.** Press **`** (the key above Tab), the **🎩**
 button, or **🎩 Sebastian, at a word** in the menu's *Your day*, and type. An
@@ -89,8 +92,8 @@ each with **Ask me first** to take it back.
 **Staying on topic.** Under the top-left corner, a quiet line says what you're
 on and what's next, for example *▶ Now: Deep work · until 11:00 · then Dentist
 14:30*. It never pops up or chimes, it disappears when nothing timed is left
-today, and clicking it opens today's calendar. **📅 Calendar** sits in the
-menu's *Your day*, and opens on **today** (the month is one press back, at the
+today, and clicking it opens today's calendar. **📅 Sebastian's Calendar**
+sits in the menu's *Your day*, and opens on **today** (the month is one press back, at the
 top). The day view marks the
 entry you're in with **▶ now**, lists your free stretches, and has a **🎩 Tell
 Sebastian** button: anything you type there without a day lands on the day
@@ -171,8 +174,8 @@ and a working end.
 Walk **east along the plaza road** to go from the Pavilion to the Works, and
 back west to return. Signposts stand at both ends.
 
-**You never have to walk it.** Press **Esc** and the menu lists *every room in
-both Grounds* under the room it stands in — one keystroke to anywhere. Walking
+**You never have to walk it.** Press **Esc**, then **🚪 All rooms**, and the
+menu lists *every room in both Grounds* under the room it stands in. Walking
 is scenery, not access; nothing in this Pavilion is reachable only on foot.
 
 - **The Pavilion Grounds** — the quiet end. The Keep to the north, the Library
@@ -205,11 +208,12 @@ is scenery, not access; nothing in this Pavilion is reachable only on foot.
   they need a shared database that does not exist yet, so they open and tell
   you so rather than doing anything. Nothing is broken; there is simply nothing
   behind them until a Commons server exists. Everything else in the café works.
-- **The Stacks** (the Index → 🗂 Browse by section) — the whole Library sorted
+- **📇 The Catalogue** (the Index → 📇 Browse by section, or All rooms → The
+  Library) — the whole Library sorted
   into a real catalog for when it gets big: **Section → Subsection → books**
   (Religion & Spirituality → Buddhism / Hinduism / Daoism…, plus Philosophy &
   Classics, Science, Non-fiction, Fiction). The physical shelves stay a curated
-  handful; the Stacks hold *everything*, your own 👤 books included.
+  handful; the Catalogue holds *everything*, your own 👤 books included.
 - **The Inheritance Hall** (the Works, southwest corner, down its own lane) —
   a walled garden with no roof and no door, and the
   only place here that arrives **completely empty**. See §10: it's ground you
@@ -224,7 +228,7 @@ is scenery, not access; nothing in this Pavilion is reachable only on foot.
   is that you can always keep climbing. The Monk can be asked about any single
   fold right from its panel.
     - **You no longer have to walk to a stone to open one.** `☸ The Eightfold
-      Path` in the pause menu opens the path at the first fold, and a strip of
+      Path` in the pause menu's 🚪 All rooms opens the path at the first fold, and a strip of
       numbers moves you between all eight. ⚠ Nothing on that strip is ever
       marked done, and that is deliberate — a fold is not a task you complete.
     - **📚 A course for the fifth fold.** *Right Livelihood — the fifth fold,
@@ -513,7 +517,7 @@ your own standing instructions, so you can watch them take effect.
   said together. All of them are in 🏅 Badges, in the menu.
 
 - **Carry a book:** 🎒 takes it with you, readable from anywhere via the
-  pause menu's Backpack.
+  pause menu's **🎒 Your Backpack**.
 
   **Your backpack is what a resident can see.** This is the whole point of it,
   and it works in both directions: nothing of yours reaches a resident unless
@@ -639,8 +643,8 @@ your own standing instructions, so you can watch them take effect.
   browser tab cannot reach the database, your book files, or Docker, and browser
   storage is per address — so your library will look empty there even though it
   is perfectly safe. See §8.
-- **Your Library — your own shelves, your own names.** Walk up to **Your
-  Shelf** (the case by the reading nook) and it opens **👤 Your Library**: every
+- **📕 Your Shelf — your own shelves, your own names.** Walk up to **Your
+  Shelf** (the case by the reading nook) and it opens **📕 Your Shelf**: every
   book you brought in, and the tools to sort them out. **No license and no
   source are ever needed here** — a personal copy is your business. Papers,
   drafts, a work manual, something you wrote yourself: all of it belongs here.
@@ -736,7 +740,7 @@ your own standing instructions, so you can watch them take effect.
   them is the whole point: *the writing table is for writing, the study table
   is for studying.* This is where a course's practice is actually **worked**.
 
-  Open it (**🧠** in the pause menu, or walk up and press **E**) and it shows
+  Open it (**🧠** in the pause menu's 🚪 All rooms, or walk up and press **E**) and it shows
   the module you are up to and what it asks of you — the **practice**, the
   **thing you make**, the **question to answer honestly** — read straight out
   of the module, so an author writes them once and nothing has to be kept in
@@ -894,7 +898,7 @@ your own standing instructions, so you can watch them take effect.
     - **☰ The list** — the traditional board: every course you have pinned,
       searchable, by category, with the archive.
 
-  **🌱 The Greenhouse** (the Workshop's Unfinished Floor, or the pause menu)
+  **🌱 The Greenhouse** (the Workshop's Unfinished Floor, or the pause menu's 🚪 All rooms)
   opens your tree too — its sapling in the world leafs out as you grow. When
   something has grown this week a small **🌱** sits on the bar at the top; press
   it to see your tree. Nothing pops up by itself. And if you have been away a
@@ -1012,7 +1016,7 @@ your own standing instructions, so you can watch them take effect.
 - **🛠 The Learning Tree** — the Pavilion's own guided lessons: setting up
   (Getting Started), then Coding, Electronics and Security, each lesson
   marked with what it *comes after*. Every lesson opens; only the tick waits
-  for the one before it. Open it from the **pause menu** (The Study → 🛠 The
+  for the one before it. Open it from the **pause menu** (🚪 All rooms → The Study → 🛠 The
   Learning Tree), or from the Course Board's trunk (*Start here → Setting
   up*). Moving these lessons onto the Course Board's tree is the next step;
   for now they live only in this room. To add your own
@@ -1078,7 +1082,7 @@ of the day, not three.
 ## 6. The Workshop — Sebastian, the calendar, and the working desks
 
 - **Sebastian's Calendar** (the red-banded desk pad by his desk, or **📅
-  Calendar** in the menu's *Your day*) — opens on today; the month grid is
+  Sebastian's Calendar** in the menu's *Your day*) — opens on today; the month grid is
   one press back. At its top sits **one plain fact** about today, computed
   the moment you open it, never on a timer: a 🎯 block that ended with no
   answer yet (with an **Answer it** press that brings Kept it / Partly / Not
