@@ -229,6 +229,24 @@ ok('★ the press opens 📜 Your track record, and the bar steps aside', await 
   getComputedStyle(document.getElementById('trackRecordOv')).display !== 'none' && !document.getElementById('butlerBar').classList.contains('show')));
 ok('…and its This week section is there', await p.evaluate(() => /This week,/i.test(document.getElementById('trackRecordPanel').innerText)));
 
+console.log('\n10 · a phrase he does not know, with NO model (S6)\n');
+/* The scout typed one and the bar opened Sebastian's full chat, which sent it
+   and said "the connection flickered". A door onto a failure. */
+await p.evaluate(() => window.closeUI());
+await p.evaluate(() => window.openButlerBar()); await wait(200);
+await type('what is the meaning of a quiet life');
+ok('the reading says what Enter will really do, before you press it', /needs an AI to answer in words, and none is connected/.test(await out()), (await out()).split('\n')[0]);
+await press('Enter');
+const chatOpen = () => p.evaluate(() => { const c = document.getElementById('chatOv'); return !!c && getComputedStyle(c).display !== 'none' && c.classList.contains('open'); });
+ok('★ Enter does NOT open a chat that cannot answer', !(await chatOpen()) && await barOpen());
+ok('the bar says so, in place, with your words', await p.evaluate(() => !!document.getElementById('bbNoModel')) && /meaning of a quiet life/.test(await out()), (await out()).split('\n')[0]);
+ok('and shows what it CAN do with no AI, each one pressable', await p.evaluate(() => document.querySelectorAll('#butlerOut .bbEx').length >= 3));
+ok('with one press toward an AI', await p.evaluate(() => !!document.getElementById('bbConnect')));
+await shot('10-no-model');
+await p.evaluate(() => document.querySelector('#butlerOut .bbEx').click()); await wait(200);
+ok('pressing an example puts it in the box, ready', (await p.evaluate(() => document.getElementById('butlerInput').value)).length > 3);
+await press('Escape');
+
 ok('zero page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
 await b.close();
 console.log(failed ? `\n✗ ${failed} failed` : '\n✓ Sebastian, at a word: five commands, no model, real undo, narrow permissions');

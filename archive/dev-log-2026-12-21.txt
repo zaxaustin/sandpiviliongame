@@ -361,3 +361,26 @@ variable named overdue is code and fine. Proven on the old source: it names all
 four places, at their real lines (the first version's stripper ate newlines
 and reported 4829 for 6491: a guard that names the wrong line sends someone
 hunting). Picture read: upcoming.png. Golden master identical.
+
+
+==== S6 · NO MODEL: THE BAR SAYS SO, IT DOES NOT OPEN A FAILING CHAT ====
+
+With no AI connected, a phrase Sebastian's bar does not know ("what is the
+meaning of a quiet life") was handed to the full chat, which then failed with
+"the connection flickered": a door onto a failure, rule 5's shape. Now the bar
+checks isAIActive (handed in through deps.aiActive, not imported) and:
+  - while you type, the reading says what Enter will really do ("needs an AI
+    to answer in words, and none is connected. Enter: what I can do without
+    one"), so the press is not a surprise;
+  - on Enter it answers in place, quoting your words, lists the no-model
+    commands as pressable examples, and offers 🔌 Connect an AI (one press,
+    opens Connections). Nothing is written, nothing moves without a press.
+With a model connected nothing changes.
+
+test/live/butler-bar.mjs §10. Broken on purpose (noModel() always false, the
+old behaviour): 5 FAILs by name, including "Enter does NOT open a chat that
+cannot answer". Picture read: bar-10-no-model. Green: npm test, butler-bar,
+sebastian-calendar, sebastian-watch, today-commands, ai-diagnosis,
+speaking-pace, dogfood-walk, preflight; golden master identical (78 doors).
+
+All six scout bugs (S1-S6) are now fixed.

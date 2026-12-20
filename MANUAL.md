@@ -70,7 +70,10 @@ works the same on a slow model or on none:
 | `when am I free` · `when am I free tomorrow` | the open stretches of the day, between 08:00 and 22:00 |
 | `how's my week` · `how did I do` · `how was today` | the week (or today) as your calendar and your own answers have it: the 🎯 blocks you **kept**, **partly** kept, did **not today**, or have **no answer yet**, by name; what you tended and rested; time toward each of your subjects; a few plain facts with their reasons. No score, and resting is never counted against you. Ends on a door to *Your track record* |
 
-Anything else goes to his chat, as your words. While you type he shows what he
+Anything else goes to his chat, as your words — **when an AI is connected.**
+With none, he does not open a conversation that cannot answer you: he says so
+in the bar, with your words, lists what he *can* do (each one pressable), and
+offers **🔌 Connect an AI**. While you type he shows what he
 understood; when a phrase could mean two things (`at 3` is 3 am or 3 pm) he
 shows both and you pick with ↑ ↓. **Nothing is written until you press.** The
 first time, each kind shows a card: **Do it**, **Always do this for

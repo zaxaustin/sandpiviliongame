@@ -5950,6 +5950,7 @@ initCalendar({ hideAllOv, showOv });
 Today.initTodayCommands({ getData:()=>data, persist, todayKey, defaultBlocks:()=>DEFAULT_BLOCKS });
 Records.initRecordsCommands({ getData:()=>data, persist, todayKey });
 initButlerBar({ talkTo, sendCurrentChatMessage, blip, sceneName:()=>(scenes[state.scene]||{}).name,
+  aiActive: isAIActive,   // S6: with no model, a phrase he does not know is answered IN the bar, never handed to a chat that cannot answer
   /* the day the calendar is showing, so "block 2-4 for writing" lands on it */
   calendarDay:()=>(state.ui==='calendar' && state.calView && state.calView.mode==='day') ? state.calView.day : null,
   afterWrite:()=>{ if(state.ui==='calendar') renderCalendar(); pushWatchSchedule(true); },   // a bell or a 🎯 said in the bar reaches the clock at once

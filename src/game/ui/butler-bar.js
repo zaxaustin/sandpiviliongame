@@ -42,9 +42,11 @@ import { scheduleMirror } from '../systems/growth/index.js';
 import { watchSection, setWatchNotify, setWatchQuiet, checkInHTML, driftNow } from './watch.js';
 
 let deps = {};
-/** deps: { talkTo, sendCurrentChatMessage, blip, sceneName, calendarDay, afterWrite } — filled by overlays.js.
+/** deps: { talkTo, sendCurrentChatMessage, blip, sceneName, calendarDay, afterWrite, aiActive } — filled by overlays.js.
     calendarDay(): the day the calendar is showing, or null. afterWrite(): redraw what is open. */
 export function initButlerBar(d) { deps = d || {}; }
+/* true only when we KNOW there is no model (an unwired dep keeps the old path) */
+const noModel = () => typeof deps.aiActive === 'function' && !deps.aiActive();
 
 export const LEDGER_CAP = 200;
 const KIND_WORD = { remind: 'reminders', note: 'notes', todo: 'to-dos', event: 'calendar entries', reschedule: 'moves on the calendar' };
@@ -143,6 +145,12 @@ export function butlerChoose(i, how) {
     return;
   }
   if (r.kind === 'ask') {
+    /* NO MODEL: NEVER OPEN A DOOR ONTO A FAILURE (S6, 2026-12-21). The scout
+       typed a phrase the bar did not know, with no AI connected; the bar
+       opened Sebastian's full chat, which sent it and said the connection
+       flickered. Now the bar says so itself, shows what it CAN do with no
+       model, and offers the one press that would change the answer. */
+    if (noModel()) { ui.result = { noModel: r.text }; $('butlerInput').value = ''; ui.readings = []; render(); return; }
     closeButlerBar();
     if (deps.talkTo) {
       deps.talkTo('sebastian');
@@ -334,6 +342,13 @@ function weekBlock(scope) {
     + (lines.length ? lines.join('') : '<div class="bbLine bbQuiet">Nothing on the calendar to read yet, and no blocks you asked me to keep you on.</div>')
     + `<div class="bbMore">No score, and resting counts as a choice. <button class="btn ghost bbSmall" id="bbWeekRoom" onclick="closeButlerBar();openTrackRecord()">📜 The whole of it</button></div>`;
 }
+/* What the bar says to a phrase it does not know, with no model (S6). The
+   examples are the bar's own TRY list, so they are things it really does. */
+function noModelBlock(text) {
+  return `<div class="bbResult" id="bbNoModel">“${esc(text)}” needs an AI to answer in words, and none is connected, so I will not open a conversation that cannot answer you.</div>`
+    + `<div class="bbTry"><span class="bbQuiet">With no AI at all I can:</span> ${TRY.map((t, i) => `<button class="bbEx" onclick="butlerTry(${i})">${esc(t)}</button>`).join(' ')}</div>`
+    + `<div class="bbMore"><button class="btn ghost bbSmall" id="bbConnect" onclick="closeButlerBar();openConnections()">🔌 Connect an AI</button> <span class="bbQuiet">for questions in your own words</span></div>`;
+}
 function ledgerView() {
   const p = perms();
   const granted = Object.keys(p).filter(k => p[k]);
@@ -368,7 +383,9 @@ function render() {
       ${r.kind in perms() ? `<button class="btn ghost" id="bbAlways" onclick="butlerChoose(${ui.card.i},'always')">Always do this for ${KIND_WORD[r.kind]}</button>` : ''}
       <button class="btn ghost" onclick="butlerCancel()">Cancel</button></div></div>`;
   } else if (ui.readings.length) {
-    html += ui.readings.map((r, i) => `<div class="bbReading${i === ui.sel ? ' sel' : ''}" onclick="butlerChoose(${i})">${i === ui.sel ? '▸' : '&nbsp;'} ${esc(r.summary)}</div>`).join('');
+    /* an "ask" with no model says what Enter will actually do: not a chat */
+    const said = (r) => r.kind === 'ask' && noModel() ? 'That needs an AI to answer in words, and none is connected. Enter: what I can do without one' : r.summary;
+    html += ui.readings.map((r, i) => `<div class="bbReading${i === ui.sel ? ' sel' : ''}" onclick="butlerChoose(${i})">${i === ui.sel ? '▸' : '&nbsp;'} ${esc(said(r))}</div>`).join('');
     if (ui.readings.length > 1) html += `<div class="bbMore">More than one way to read that — ↑ ↓ to choose, Enter to take it.</div>`;
   }
   if (ui.result) {
@@ -376,9 +393,10 @@ function render() {
     else if (ui.result.now) html += nowBlock();
     else if (ui.result.free) html += freeBlock(ui.result.date);
     else if (ui.result.week) html += weekBlock(ui.result.scope);
+    else if (ui.result.noModel != null) html += noModelBlock(ui.result.noModel);
     else html += `<div class="bbResult${ui.result.bad ? ' bad' : ''}">${esc(ui.result.text)}${ui.result.undo ? ` <button class="btn ghost bbSmall" id="bbUndoLast" onclick="butlerUndo('${ui.result.undo}')">Undo</button>` : ''}${ui.result.answerUndo ? ` <button class="btn ghost bbSmall" id="bbCiUndo" onclick="watchUndoAnswer()">Undo</button>` : ''}</div>`;
   }
-  if (!ui.readings.length && !ui.card && !ui.conflict && !(ui.result && (ui.result.today || ui.result.now || ui.result.free || ui.result.week))) {
+  if (!ui.readings.length && !ui.card && !ui.conflict && !(ui.result && (ui.result.today || ui.result.now || ui.result.free || ui.result.week || ui.result.noModel != null))) {
     html += nowBlock(true) + todayBlock();
     if (!ui.result) html += `<div class="bbTry"><span class="bbQuiet">Try:</span> ${TRY.map((t, i) => `<button class="bbEx" onclick="butlerTry(${i})">${esc(t)}</button>`).join(' ')}</div>`;
   }

@@ -26,7 +26,7 @@ Neither edited anything. Every claim below was **seen** in a screenshot,
 | S3 | ✅ *Fixed 2026-12-21 (`intents.js` note pattern; 4 cases).* ~~**"add a note: x" becomes a to-do titled "A note: x"**~~, because the to-do pattern in `data/intents.js` is checked before the note pattern. | seen | Accept "add a note"; add an intents case. |
 | S4 | ✅ *Fixed 2026-12-21 (`test/live/add-by-hand.mjs`); it was every BATCH drop too.* ~~**Adding a book by hand files it under Theravada.**~~ The form says "leave it Unfiled", but there is no Unfiled option, so the first option wins. The success line also has no Open button. | seen | Make Personal/Unfiled first, and add 📖 Open it now. |
 | S5 | ✅ *Fixed 2026-12-21; `npm test` holds the word.* ~~**Upcoming still says "overdue", in red.**~~ DESIGN-PRINCIPLES says "past its date". | read | Change one word and the colour. |
-| S6 | With no model, a phrase the bar does not know (e.g. "how is my week" before today) **opens the full chat, which then fails** ("connection flickers"). | seen | With no model, answer in the bar with what it CAN do. Never open a door onto a failure. |
+| S6 | ✅ *Fixed 2026-12-21 (`butler-bar.mjs` §10).* ~~With no model, a phrase the bar does not know (e.g. "how is my week" before today) **opens the full chat, which then fails**~~ ("connection flickers"). | seen | With no model, answer in the bar with what it CAN do. Never open a door onto a failure. |
 
 ## The menu: 58 buttons, not 29
 
