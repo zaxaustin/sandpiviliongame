@@ -860,7 +860,18 @@ for (const [key, s] of Object.entries(scenes)) {
     return have;
   };
 
-  const moved = readdirSync(uiDir).filter(f => f.endsWith('.js') && f !== 'overlays.js');
+  /* ⚠ AND EVERY systems/<name>/ui/ FILE (2026-12-20). The overlays census
+     found this scan still read ui/ only after the inline-handler guard above
+     had been widened: a panel moved into systems/<name>/ui/ that missed one import
+     would pass npm test and throw the first time its branch ran. That is the
+     move this whole split is made of. Derived from the directory, never listed. */
+  const gameDirR = new URL('../src/game/', import.meta.url);
+  const sysUiR = readdirSync(new URL('systems/', gameDirR), { withFileTypes: true })
+    .filter(d => d.isDirectory() && existsSync(new URL('systems/' + d.name + '/ui/', gameDirR)))
+    .flatMap(d => readdirSync(new URL('systems/' + d.name + '/ui/', gameDirR)).filter(f => f.endsWith('.js'))
+      .map(f => '../systems/' + d.name + '/ui/' + f));
+  if (!sysUiR.length) fail('smoke: the ReferenceError guard found no systems/*/ui/ file — the scan reads nothing it was widened for');
+  const moved = [...readdirSync(uiDir).filter(f => f.endsWith('.js') && f !== 'overlays.js'), ...sysUiR];
   for (const file of moved) {
     const src = readFileSync(new URL(file, uiDir), 'utf8');
     /* ⚠ AN IMPORT DECLARES; IT NEVER EXECUTES. `import { canTake as canTakeToday }`
