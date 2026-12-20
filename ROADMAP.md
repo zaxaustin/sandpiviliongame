@@ -174,6 +174,28 @@ customer of the commands earlier, which is what step 4 always said he was.
 - No code moved and nothing visible changed: the app does not import the doors
   yet, so the shipped bundle is byte-for-byte the same code.
 
+### Step 3a · Today and Records: the first commands ✅ *done 2026-12-19*
+- [x] `systems/today/commands.js`: `addEvent`, `addReminder`, `addTask` (a
+  to-do spark on a day's planner), `ensureDay`, `batch`, the `plan()` query
+  (capped, remainder named) and `revert`. `systems/records/commands.js`:
+  `addNote` (with its author, via `byLine`), `newNoteId`, `revert`.
+- [x] **Every write returns its own undo**; `revert` removes exactly that
+  entry, and if it was changed by hand since, it changes nothing and returns
+  both versions (a conflict). `test/systems/commands.mjs`, run by `npm test`,
+  27 checks on a fake store; `test/sabotage/commands.mjs`, 6 of 6.
+- [x] **Four old doors now write through them, behaviour unchanged:** the
+  calendar form, Your Notes, the Writing Desk's new note, and Sebastian's
+  "📋 Send this plan to today". Ratchet **151 → 145** (calendar 4→1, notes
+  11→9, planner 7→6). Proven in the real build by `test/live/today-commands.mjs`.
+- [x] **What the live suite caught that the fake store could not:** the
+  commands were first wired with `data` itself, but `overlays.js` runs that
+  line while `entities.js` is still loading (they import each other), so in the
+  bundle `data` was undefined and the calendar's Add button threw. They take
+  getters now (`getData`, `defaultBlocks`).
+- ⚠ **Known wart, kept on purpose (keep behaviour):** in "Send this plan to
+  today", a preamble line like "Here is a plan for today:" also becomes a
+  to-do. It was true before; fix it in the bar slice with its own test.
+
 ### Step 2 · The storage service and real migrations
 - `saveVersion` becomes the migration key; the ~30 lazy lines become
   migration 2, verbatim (DATA-ARCHITECTURE §5).

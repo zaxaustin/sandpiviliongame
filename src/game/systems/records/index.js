@@ -5,7 +5,7 @@
 
    Code outside this system reaches it through this file. Today the door
    only RE-EXPORTS pure modules that already exist; nothing has moved.
-   Step 3a adds commands.js here: addNote (with its author), returning its own undo.
+   commands.js (step 3a): addNote (with its author) and revert; each write returns its own undo.
 
    What it owns is derived from owners.js, never typed here, so the two
    cannot drift. test/architecture.mjs check F loads this file in plain
@@ -17,6 +17,8 @@ export * from '../../data/carrying.js';
 export * from '../../data/note-reach.js';
 export * from '../../data/note-versions.js';
 export * from '../../data/records.js';
+
+export * from './commands.js';
 
 export const SYSTEM = 'records';
 export const OWNS = Object.freeze(Object.keys(OWNERS).filter(f => OWNERS[f] === SYSTEM));

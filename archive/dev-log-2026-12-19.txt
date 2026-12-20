@@ -61,3 +61,48 @@ Back after a pause (last code 2026-09-30). The day in three parts.
 
 NEXT: ROADMAP step 1½ (Phase B), the nine front doors, re-exports only.
 Then step 2 (real migrations) and step 3 (Today, end to end).
+
+----------------------------------------------------------------------
+LATER THE SAME DAY: the plan approved, steps 0, 1½ and 3a built
+----------------------------------------------------------------------
+The steward: the Eightfold Path is "a spirit Sebastian keeps in mind, not a
+rule", and "we don't have to nitpick" about undo; get to real daily use,
+"even with a terrible local model". They want a positive loop: live in the
+Pavilion on their own machine and let that use steer the work.
+
+0. Docs. SEBASTIAN-AT-A-WORD §0 rewritten as a spirit (three hard tests
+   left: real undo, narrow permissions, no write/move without a press; the
+   "three presses before Always" idea dropped). One identity sentence in
+   BUTLER_CHARTER; the prompt-budget guard caught it (1642 > 1620) and the
+   budget was raised deliberately to 1680 with the reason. ROADMAP reordered:
+   1½ -> 3a -> 4 (Sebastian) -> the positive loop -> 2 -> 3b. arch-1-owners
+   fast-forwarded into main.
+   - SCAR: a Python fix script used open(p,'w',newline='\\n'); the bad
+     argument raised AFTER the file was truncated, zeroing the Sebastian plan.
+     Restored from git. CLAUDE.md's "encode before opening" gotcha, again.
+
+1½. Nine front doors. Each re-exports its own system's pure data/ modules
+   and derives OWNS from owners.js. Check F: a door exists per system, opens
+   only onto its own system, loads in plain node, and loses no name to an
+   export-star collision (export * silently drops duplicates). A file in
+   systems/<name>/ belongs to that system by its path (derived). Sabotage:
+   22 of 22. The import ratchet is deferred to Phase C, with the reason.
+
+3a. Today and Records commands, each write returning its own undo; revert
+   is exact, and a hand edit since gives a conflict with both versions,
+   never an overwrite. 27 node checks on a fake store; sabotage 6 of 6.
+   The calendar form, Your Notes, the Writing Desk's new note and "Send this
+   plan to today" write through them. Ratchet 151 -> 145.
+   - CAUGHT LIVE, invisible to the fake store: overlays.js wired the commands
+     with `data` while entities.js was still loading (they import each
+     other), so in the bundle data was undefined and the calendar's Add
+     threw. Getters now. test/live/today-commands.mjs is the suite that saw it.
+   - WART KEPT (keep behaviour): a plan's preamble line ("Here is a plan for
+     today:") also becomes a to-do. True before; fix in the bar slice.
+   - SEEN IN A SCREENSHOT, not changed: asked "plan my day", Sebastian's room
+     also ran a shelf search for "plan" (0 found). A first friction note.
+   Green: npm test, build:beta, today-commands, writing-desk, preflight,
+   every-room, study-chain; zero page errors.
+
+NEXT: ROADMAP step 4, Sebastian slice 1 (intents, the bar, the ledger,
+narrow permissions, reminders while a panel is open).

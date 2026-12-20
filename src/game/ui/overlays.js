@@ -1,5 +1,11 @@
 import { Store } from '../data/store.js';
 import { state, data, persist, todayKey, DEFAULT_BLOCKS, logActivity, awardBadge, upcomingItems, openSparks, plantStage, freeGroveTile, requirementMet, requirementText } from '../entities.js';
+/* The first two front doors with commands behind them (ROADMAP step 3a). The
+   calendar, the Writing Desk, Your Notes and Sebastian's plan write the day and
+   the notes THROUGH these, so each write has one path and returns its undo. */
+import * as Today from '../systems/today/index.js';
+import * as Records from '../systems/records/index.js';
+import { newNoteId } from '../systems/records/index.js';
 import { GATE_BEQUESTS } from '../data/bequests.js';
 import { COMMONS_PACKETS, PACKET_KINDS } from '../data/commons-packets.js';
 import { VIS, visBadge, visLine, DATA_MAP } from '../data/visibility.js';
@@ -1337,8 +1343,9 @@ export function addCalendarEvent(dk){
   const remindBox=document.getElementById('calEvRemind');
   const remind=!!(remindBox && remindBox.checked && start); // a reminder needs a time to fire at
   if(remindBox && remindBox.checked && !start){ document.getElementById('calEvMsg').textContent='A reminder needs a start time to fire at — set one, or uncheck the bell.'; return; }
-  data.calendar.push({ id:Date.now(), date:dk, start:start||'', end:end||'', title, note, remind });
-  persist(); logActivity('Added to the calendar: "'+title+'" on '+dk+'.'); blip(700,.06);
+  const r=Today.addEvent({ date:dk, start, end, title, note, remind });
+  if(!r.ok){ document.getElementById('calEvMsg').textContent='That could not go on the day ('+r.why+').'; return; }
+  logActivity('Added to the calendar: "'+title+'" on '+dk+'.'); blip(700,.06);
   renderCalendar();
 }
 export function removeCalendarEvent(id){
@@ -3747,8 +3754,8 @@ function notesLogFiltered(){
    note at the Writing Desk uses. "make a new one at the note table" — one home
    for notes, reachable from either door. */
 export function createNoteInLog(){
-  const note={id:newNoteId(), title:'Untitled note', body:'', created:todayKey(), updated:todayKey()};
-  data.notes.unshift(note); persist(); logActivity('Started a new note.'); awardBadge('first-note');
+  const note=Records.addNote().entry;
+  logActivity('Started a new note.'); awardBadge('first-note');
   state.notesLogEdit=note.id; renderNotesLog();
 }
 export function editNoteInLog(id){ state.notesLogEdit=id; renderNotesLog(); }
@@ -5999,6 +6006,10 @@ initResidents({
    genuinely cannot reach: a finished day is recorded into the log of the day
    it belonged to, not the day you happened to open the app. */
 initDailyTasks({ hideAllOv, showOv, closeUI, plannerDayFor, setHud });
+/* Getters, not values: entities.js is still loading when this line runs (the
+   two files import each other), so `data` itself is undefined here. */
+Today.initTodayCommands({ getData:()=>data, persist, todayKey, defaultBlocks:()=>DEFAULT_BLOCKS });
+Records.initRecordsCommands({ getData:()=>data, persist, todayKey });
 initStudyTable({
   deskBook,
   getDoc: (slug) => { try { return Store.getDoc(slug); } catch(e){ return null; } },
@@ -6602,11 +6613,10 @@ export function savePlanner(announce){
    bigger cross-app file-tree idea WRITING-DESK-PLAN.md explicitly keeps
    out of scope — this is one desk's own drawer, not a rebuild of how
    Research Desk/Grant Desk/book notes work. */
-function newNoteId(){ return Date.now()+'-'+Math.random().toString(36).slice(2,7); }
+/* newNoteId() is Records' now (systems/records/commands.js), imported above. */
 export function createNote(){
-  const note={id:newNoteId(), title:'Untitled note', body:'', created:todayKey(), updated:todayKey()};
-  data.notes.unshift(note);
-  persist(); logActivity('Started a new note at the Writing Desk.'); awardBadge('first-note');
+  const note=Records.addNote().entry;
+  logActivity('Started a new note at the Writing Desk.'); awardBadge('first-note');
   state.plannerNoteView={mode:'edit', id:note.id};
   renderNotesBody();
 }
@@ -8247,31 +8257,28 @@ export function sendSebastianPlanToToday(){
   const d=state.dialog; if(!d||!d.chat) return;
   const last=[...d.transcript].reverse().find(m=>m.from==='npc' && m.text); if(!last) return;
   const k=todayKey();
-  const day=data.planner[k]||(data.planner[k]={ intention:'', ember:'', blocks:DEFAULT_BLOCKS.map(n=>({name:n,state:'waiting'})), sparks:[] });
-  if(!day.sparks) day.sparks=[];
-  if(!data.calendar) data.calendar=[];
   // strip list decoration first — bullets always, numbering only when a space
   // follows the "1." so it can't swallow a "9:00" time.
   const lines=last.text.split('\n').map(l=>l.trim())
     .map(l=>l.replace(/^[-*•]\s*/,'').replace(/^\d+[.)]\s+/,'').trim())
     .filter(l=>l.length>2 && l.length<160 && !/[?]$/.test(l));
   if(!lines.length) return;
-  const base=Date.now();
   const newSparks=[]; let events=0;
-  lines.forEach((line,i)=>{
-    const t=parseScheduleTime(line);
-    if(t){ // a timed line becomes a real calendar event for today — and since
-      // you set this schedule WITH Sebastian, he minds the clock for it too
-      // (remind:true); any bell can be turned off in the day view.
-      data.calendar.push({ id:base+i, date:k, start:t.start, end:t.end||'', title:t.title, note:'', remind:true });
-      events++;
-    } else { // an untimed line stays a to-do (spark)
-      newSparks.push({ ts:k, text:line, source:'Sebastian', done:false });
-    }
+  Today.batch(()=>{  // one save for the whole plan
+    lines.forEach(line=>{
+      const t=parseScheduleTime(line);
+      if(t){ // a timed line becomes a real calendar event for today — and since
+        // you set this schedule WITH Sebastian, he minds the clock for it too
+        // (remind:true); any bell can be turned off in the day view.
+        if(Today.addReminder({ date:k, start:t.start, end:t.end||'', title:t.title }).ok) events++;
+      } else { // an untimed line stays a to-do (spark)
+        newSparks.push(line);
+      }
+    });
+    newSparks.slice().reverse().forEach(text=>Today.addTask(text,{ source:'Sebastian', date:k })); // keep the visitor's reading order
   });
   if(!events && !newSparks.length) return;
-  newSparks.reverse().forEach(s=>day.sparks.unshift(s)); // keep the visitor's reading order
-  persist(); setHud();
+  setHud();
   logActivity(`Sebastian set today's plan: ${events} scheduled, ${newSparks.length} to do.`);
   blip(784,.08); setTimeout(()=>blip(988,.1),90);
   const btn=document.getElementById('sebPlanBtn');

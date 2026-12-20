@@ -412,11 +412,15 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > [`DESIGN-PRINCIPLES.md`](DESIGN-PRINCIPLES.md) ·
 > [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
 > [`DATA-ARCHITECTURE.md`](DATA-ARCHITECTURE.md) · [`ROADMAP.md`](ROADMAP.md).
-> **The steward AGREED all four the same day** (ROADMAP Phase 0). The
-> **Step 1 is built** (branch `arch-1-owners`): `src/game/systems/owners.js`
-> and `test/architecture.mjs`, whose write ratchet holds **151** writes from
-> outside their owner and lets the number only fall. Next: step 1½, the nine
-> front doors. Day account in
+> **The steward AGREED all four the same day** (ROADMAP Phase 0). **Built and
+> merged the same day:** step 1 (`systems/owners.js` + `test/architecture.mjs`,
+> a write ratchet that may only fall), step 1½ (the nine front doors,
+> `systems/<name>/index.js`) and step 3a (the first Today and Records
+> commands, each write returning its own undo; four old doors now write
+> through them; ratchet **151 → 145**). **Next: step 4, Sebastian slice 1**
+> (the bar, five commands, the ledger with real undo, narrow permissions),
+> then the positive loop (friction capture + a personal build lived in for a
+> week). The order changed on purpose; ROADMAP says why. Day account in
 > [`archive/dev-log-2026-12-19.txt`](archive/dev-log-2026-12-19.txt). The
 > entries below are history, kept until this file is trimmed (ROADMAP health
 > track).

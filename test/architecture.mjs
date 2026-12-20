@@ -196,7 +196,7 @@ for (const s of SYSTEMS) {
   const specs = [...code[door].matchAll(/(?:^|\n)\s*(?:import|export)\b[^;'"]*?from\s*['"]([^'"]+)['"]/g)].map(m => m[1]);
   const reexported = [];
   for (const spec of specs) {
-    if (spec === '../owners.js' || spec.startsWith('./')) continue;
+    if (spec === '../owners.js') continue;
     const target = new URL(spec, new URL(door, GAME)).href.slice(GAME.href.length);
     if (fileOwner.get(target) !== s) {
       fail(`${door} reaches '${target}', which belongs to ${fileOwner.get(target) || 'no system'}. A door opens only onto its own system`);
