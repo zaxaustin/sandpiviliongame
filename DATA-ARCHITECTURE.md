@@ -5,7 +5,7 @@
 and [ROADMAP.md](ROADMAP.md).*
 
 **Status: §1 to §4 describe the code as it is (measured 2026-12-19). The owner
-column in §2 is the PROPOSED assignment**, and it becomes code (`OWNERS`) and
+column in §2 is AGREED (2026-12-19)**, and it becomes code (`OWNERS`) and
 an `npm test` guard in ROADMAP step 1. CLAUDE.md's "The database, and what it
 may gate" remains the authority on the database homes; this document does not
 restate its reasoning.
@@ -216,7 +216,10 @@ a line was written for, and `saveVersion` is never read.
 
 ---
 
-## 6 · Open decision: should the day move into the database?
+## 6 · Decided: the day stays in the save, for now
+
+*Decided 2026-12-19: the steward followed the recommendation below. Revisit
+one system at a time once its slice sits behind a front door.*
 
 Today the save (localStorage) is the source of truth for the whole day, and the
 database mirrors notes and records for search.

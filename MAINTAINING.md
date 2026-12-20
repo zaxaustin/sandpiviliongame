@@ -412,7 +412,7 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > [`DESIGN-PRINCIPLES.md`](DESIGN-PRINCIPLES.md) ·
 > [`ARCHITECTURE.md`](ARCHITECTURE.md) ·
 > [`DATA-ARCHITECTURE.md`](DATA-ARCHITECTURE.md) · [`ROADMAP.md`](ROADMAP.md).
-> **They are PROPOSED until the steward agrees them** (ROADMAP Phase 0). The
+> **The steward AGREED all four the same day** (ROADMAP Phase 0). The
 > next code is ROADMAP step 1: `systems/owners.js` and the write ratchet. The
 > entries below are history, kept until this file is trimmed (ROADMAP health
 > track).

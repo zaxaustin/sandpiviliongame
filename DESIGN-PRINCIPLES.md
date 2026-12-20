@@ -4,10 +4,9 @@
 [ARCHITECTURE.md](ARCHITECTURE.md), [DATA-ARCHITECTURE.md](DATA-ARCHITECTURE.md)
 and [ROADMAP.md](ROADMAP.md).*
 
-**Status: draft for the steward's agreement.** The four objectives are the
-steward's own words from 2026-12-19. Everything else here is gathered from rules
-the project has already paid for (CLAUDE.md, MAINTAINING.md and the plans), so
-nothing below is new policy except where it says *proposed*.
+**Status: AGREED 2026-12-19.** The four objectives are the steward's own words
+from that day. Everything else here is gathered from rules the project has
+already paid for (CLAUDE.md, MAINTAINING.md and the plans).
 
 This is the document to open when a feature is being argued about. ARCHITECTURE
 says *how* the code is built. This says *why the thing exists at all*, and
@@ -68,16 +67,27 @@ thing a person sees, and "you haven't visited in N days".
   learning.* Reading a mission, a course or a book is open to everyone on day
   one.
 
-**It forbids:** rewarding a click for being a click, streak pressure, loss
-framing ("your tree will wilt"), and any comparison with another person.
+**It forbids:** loss framing ("your tree will wilt"), punishing a gap, and any
+comparison with another person.
 
-**⚠ Where the code contradicts this today, for the steward to decide:**
+**MOMENTUM IS ALLOWED, AND REWARDED. Decided 2026-12-19.** The click badges
+(`first-menu`, `first-steps`, `first-cast`) and the daily-task streak
+(`🔥 N days in a row`, badges `streak-3/7/30`) **stay**:
 
-| what | why it conflicts | proposal |
-|---|---|---|
-| Badge `first-menu`, "Knowing the Way Out": opening the pause menu | rewards a click, not development | keep it as tutorial guidance but stop calling it an achievement, or retire it |
-| Badges `first-steps` (walk anywhere) and `first-cast` (cast a line) | the same | the same |
-| The daily-task streak (`🔥 N days in a row`, plus badges `streak-3/7/30`) | **a stated exception** kept 2026-08-09 at the steward's instruction; `data/daily-tasks.js` admits it is "a stick however gently drawn" | **ask again** in the light of objective 2. Its honest replacement already exists: "25 days of work, whenever they were" (`twentyfive-tasks`) counts what you did without punishing a gap |
+> *"stay but u can pause it if its causing bugs. we want people to build
+> momentum, the least they can do is check in once a day and get rewarded and
+> then maybe stick around for more."*
+
+So objective 2 has a stated companion: **a small reward for showing up is how
+momentum starts, and momentum is how real development begins.** The first-time
+badges are the tutorial's way of saying "you found it", and the streak rewards
+the daily check-in. The line they must not cross is the one above: they reward,
+they never punish. A broken streak is never announced as a loss, and the
+"25 days of work, whenever they were" badge (`twentyfive-tasks`) keeps counting
+what you did across any gap.
+
+**If the streak causes bugs, it may be paused** (hidden and not counted) without
+asking again. Pausing it is not removing it.
 
 ### 3 · Turn intentions into meaningful action
 

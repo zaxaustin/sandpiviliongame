@@ -1,9 +1,34 @@
 # Sebastian, at a word — the first step toward JARVIS
 
-*Written 2026-09-30. **PROPOSED, NOT YET APPROVED — nothing here is built.** The
-steward chose "typing first, voice later" and "standing permissions"; the plan
-itself was never signed off before the project paused, so read it as a draft to
-argue with, not a decision.*
+*Written 2026-09-30. **APPROVED 2026-12-19, on one condition: "as long as it
+follows the 8fold path"** (see §0). Nothing here is built yet. It is ROADMAP
+step 4, built as the first customer of the **Today** system (ROADMAP step 3), so
+the "pure store helpers" of §2 become Today's commands, and the note and log
+helpers become Records commands.*
+
+## 0 · The condition: Sebastian follows the Eightfold Path
+
+> *"i aprove the sebasitan plan as long as it follows the 8fold path"*
+> (the steward, 2026-12-19)
+
+**This is about how he behaves, not what he says.** Sebastian works under
+`BUTLER_CHARTER`, and the standing rule holds: never skew a secular goal toward
+the dharma. He does not preach the Path. He *is built to* it. Each fold below
+is a property of the bar, and where a test can hold it, the test is named.
+
+| Fold | What it means for a butler | How the build keeps it | Held by |
+|---|---|---|---|
+| **Right View** | he sees things as they are and shows you what he understood before he acts | the live preview of the parsed intent; an ambiguous command offers both readings instead of guessing; 🏠/☁ on anything that reaches a model | `npm test`: ambiguous phrasings return two readings, never one |
+| **Right Intention** | he serves *your* intention, never his own or the app's | no suggestion to stay longer, no nudge he was not asked for; `ask` hands your words on as your words | `npm test`: the bar adds nothing unasked (no write and no open without Enter or a click) |
+| **Right Speech** | true, plain and kind; never flattering, never claiming what didn't happen | "Done" appears only after the write succeeded; a failure says so plainly (rule 5); a model's words are stamped as his, never read back as yours | live: a failed write shows the failure, never "Done" |
+| **Right Action** | he acts only on your press, or a permission you gave in advance, and every act can be undone | standing permissions start **empty**; a model's proposal always needs its own press; Undo for the last thing he did | `npm test`: permissions default to empty; no path from a model reply executes without a press |
+| **Right Livelihood** | his help is real work for your real life, and he takes nothing for it | no upsell, no data leaves the machine; the day block's last line is your own *next* from the Right Livelihood ladder | review |
+| **Right Effort** | enough, and not more; he does not make work | the day block is four lines at most and capped with the remainder named; reminders are only the ones you set | `npm test`: the block is capped |
+| **Right Mindfulness** | he brings your attention back to now, gently | one quiet ping when a reminder you set is due, even while a panel is open; never repeated, never escalated | live: a reminder fires once while a panel is open |
+| **Right Concentration** | he protects your focus | the bar floats over your work and never closes your panel; Esc returns you exactly where you were | live: the panel underneath is unchanged after the bar closes |
+
+**If a later feature would break a fold, the fold wins** and the feature is
+redesigned, the same way DESIGN-PRINCIPLES' feature test works.
 
 ## Context
 

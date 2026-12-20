@@ -5,8 +5,9 @@
 [DATA-ARCHITECTURE.md](DATA-ARCHITECTURE.md) (where information lives) and
 [ROADMAP.md](ROADMAP.md) (in what order).*
 
-**Status: the TARGET shape, agreed in principle 2026-12-19 ("a modular
-monolith"). The code is not there yet.** Every section says what is true today
+**Status: AGREED 2026-12-19, as the target shape. The code is not there yet.**
+The steward agreed the nine systems, direct calls between them, and every room
+merge in §3 (decisions recorded in §9). Every section says what is true today
 and what is intended, and keeps them separate. When this document and the code
 disagree about *today*, the code wins and this file is wrong. Fix it in the
 same commit. [docs/ARCHITECTURE-BRIEF.md](docs/ARCHITECTURE-BRIEF.md) (2026-08-10)
@@ -89,8 +90,23 @@ DATA-ARCHITECTURE).
 
 The 29 doors in `data/places.js`. "Merge" means two doors answer the same
 question for the visitor, so the streamlining is to make them one, never to
-delete what either does. **These are proposals for the steward; no room moves
-before ROADMAP says so.**
+delete what either does. **Every merge below was agreed by the steward on
+2026-12-19.** Rooms move only when their ROADMAP step comes up.
+
+**The two distinctions the steward attached to the merges, and they bind every
+one:**
+
+> **Merge the interface, not the underlying capabilities.** *"The Library
+> browser must still support searching, reading, managing shelves, and viewing
+> the catalogue. A simpler door must not mean a less capable room."*
+
+> **Demoting to the Inner court is not deleting.** *"Research, the Caravan,
+> catalogue editing, and other advanced tools should remain available to people
+> who want them."*
+
+**So every merge step starts by listing what each old room can do, and ends
+with a live test proving the merged room still does all of it.** A merge that
+loses a capability is a regression, however tidy it looks.
 
 | System | Rooms today (`places.js` key) | Streamlining proposal |
 |---|---|---|
@@ -101,7 +117,7 @@ before ROADMAP says so.**
 | Learning | learning (Learning Desk), courses (Course Board), tree (Learning Tree), folds (Eightfold Path) | **merge** the Learning Tree into the Course Board's tree: one tree of courses, not two |
 | Growth | greenhouse, badges | the Greenhouse is the one growth surface |
 | Residents | residents (Residents' Board), computer, plus Connections, Voice, Standing, Prompt inspector | the Residents' Board is dormant: take it off the menu until it does something |
-| Research | hall, lab, research, grantdesk | all Inner. **Merge** into one Research room with four benches |
+| Research | hall, lab, research, grantdesk | **Merge** into one Research room with four benches, **kept in the Inner court** |
 | Community | commons, inheritance, alexandria, missions, requests, notice, coffee | Commons Table: read in Outer, give in Inner. Missions: Inner. Notice Board and the Counter are dormant: off the menu. Requests becomes a Library tab |
 
 If every merge is agreed, the Outer menu goes from **29 doors to about 12**,
@@ -135,10 +151,11 @@ Without these, the systems above are only folder names.
    shape.
 5. **SYSTEMS TALK BY DIRECT CALLS.** When saving a note should also log
    activity and maybe award a badge, the Records command calls
-   `Growth.award()` and `Records.log()` itself. **Proposed: no general event
-   bus.** Events hide the flow, and a hidden flow is how a silent failure
-   happens (rule 5). Growth needs no events at all, because it is derived on
-   read. *Open decision; see §9.*
+   `Growth.award()` and `Records.log()` itself. **No general event bus**
+   (decided 2026-12-19: *"direct call is better for debugging"*). Events hide
+   the flow, and a hidden flow is how a silent failure happens (rule 5). A
+   stack trace through direct calls shows exactly who caused what. Growth
+   needs no events at all, because it is derived on read.
 6. **SERVICES OWN NO VISITOR DATA.** The AI service builds context from what
    systems hand it. The storage service saves what systems give it. A service
    that starts keeping its own copy of visitor data has become a system and
@@ -248,13 +265,21 @@ hold *"the Board still does this"*, never *"this file contains this"*.)
 
 ---
 
-## 9 · Open decisions for the steward
+## 9 · Decisions
 
-1. **The system list.** Nine systems as above: Records added, Sharing folded
-   into Community. Agree, or redraw?
-2. **Direct calls or events** between systems (§4.5). Proposed: direct calls.
-3. **The room merges** in §3. Each one is a separate yes or no.
-4. **Should the day move into the database?** See DATA-ARCHITECTURE §6.
+**Decided by the steward, 2026-12-19:**
+
+1. **The system list:** the nine systems above, as drawn. *"they should be."*
+2. **Direct calls between systems, no event bus.** *"direct call is better for
+   debugging."*
+3. **The room merges:** every merge in §3, yes. Research is kept in the Inner
+   court; the Residents' Board, the Notice Board and the Counter go off the menu
+   "for now". Bound by the two distinctions quoted in §3.
+4. **The day stays in the save for now**, as DATA-ARCHITECTURE §6 recommends.
+   Revisit per system once slices are real.
+
+**Still open:**
+
 5. **What "tomorrow" means first:** accounts and an online Commons, phones,
    or other people hosting Pavilions. That decides how much shape the sync
    seam needs before anything is built on it.

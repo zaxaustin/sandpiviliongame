@@ -5,8 +5,8 @@
 [ARCHITECTURE.md](ARCHITECTURE.md) (the shape) and
 [DATA-ARCHITECTURE.md](DATA-ARCHITECTURE.md) (the information).*
 
-**Status: PROPOSED, awaiting the steward's agreement.** Once agreed, this is
-the order. A step may be re-ordered only by changing this file in the same
+**Status: AGREED 2026-12-19** (*"we will follow your ideas"*). This is the
+order. A step may be re-ordered only by changing this file in the same
 commit that does it. MAINTAINING.md's "What's next" points here rather than
 keeping its own list. [plans/INDEX.md](plans/INDEX.md) remains the status of
 every individual plan.
@@ -33,20 +33,20 @@ every individual plan.
 
 ---
 
-## Phase 0 · Agree the foundation *(this document)*
+## Phase 0 · Agree the foundation ✅ *done 2026-12-19*
 
-- [ ] The steward reads the four documents and decides the open questions:
-  - the system list (ARCHITECTURE §3, §9)
-  - direct calls or events (ARCHITECTURE §4.5)
-  - each room merge (ARCHITECTURE §3), one yes or no each
-  - the badges and the streak (DESIGN-PRINCIPLES, objective 2)
-  - whether the day moves into the database (DATA-ARCHITECTURE §6); recommended: not yet
-  - approval of [SEBASTIAN-AT-A-WORD](plans/SEBASTIAN-AT-A-WORD.md)
-- [ ] Mark each answer in the document it belongs to, and change status lines
-  to AGREED.
-
-**This is the natural stopping place for the session in which the documents
-were written.**
+- [x] The steward decided every open question:
+  - the system list: **the nine, as drawn** (ARCHITECTURE §9)
+  - **direct calls, no event bus**, for debugging (ARCHITECTURE §4.5)
+  - **every room merge, yes**, with Research kept Inner and the dormant boards
+    off the menu "for now". Bound by: *merge the interface, not the
+    capabilities* and *demoting is not deleting* (ARCHITECTURE §3)
+  - **the badges and the streak stay**, for momentum; the streak may be paused
+    if it causes bugs (DESIGN-PRINCIPLES, objective 2)
+  - **the day stays in the save** for now (DATA-ARCHITECTURE §6)
+  - **[SEBASTIAN-AT-A-WORD](plans/SEBASTIAN-AT-A-WORD.md) approved**, as long as
+    it follows the Eightfold Path (its §0 maps each fold to the build)
+- [x] Each answer is marked in the document it belongs to.
 
 ---
 
@@ -99,7 +99,7 @@ green.
 
 ## Phase 2 · The four objectives, each built on its system
 
-### Step 4 · Sebastian at a word *(objective 3; needs approval)*
+### Step 4 · Sebastian at a word *(objective 3; approved, on the Eightfold condition)*
 The command bar as **Today's first customer**: every action it takes is a Today
 or Records command, so standing permissions and Undo sit at one choke point.
 Reminders that fire while a panel is open; desktop notifications.
