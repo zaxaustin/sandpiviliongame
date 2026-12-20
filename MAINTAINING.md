@@ -470,7 +470,18 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > only shows while another panel is open; at z 5 its button was under the
 > backdrop and clipped by the ellipsis (found in the picture). "Keep me on it"
 > is said in the bar; `watch`/`unwatch` are never grantable.
-> **Next: R**, cut 0.1.0-beta.8.1 so the steward lives with C1+C2, then C3
+> **🐝 THE SWARM, 2026-12-20 (evening).** Five agents: an overlays census, a
+> code-health audit, two web researchers, and the golden-master builder.
+> Their findings and tomorrow's order are in
+> [`plans/OVERLAYS-TOMORROW-2026-12-21.md`](plans/OVERLAYS-TOMORROW-2026-12-21.md).
+> Fixed the same evening: **an unreadable save was silently overwritten by an
+> empty one** (`65b7500`, `test/live/save-safety.mjs`), and smoke's
+> ReferenceError guard now follows panels into `systems/*/ui/` (`6a1151b`).
+>
+> **Tomorrow, first:** that plan's S0 (merge the golden master, build
+> `tools/move-region.mjs`, re-anchor `test/sabotage/architecture.mjs`), then
+> pilot P1 (the calendar) by one reviewed agent. **Then R**, cut
+> 0.1.0-beta.8.1 so the steward lives with C1+C2, then C3
 > (tray) and C4 (hotkey).
 >
 > ## 🧭 THE ORDER OF WORK NOW LIVES IN [`ROADMAP.md`](ROADMAP.md) — 2026-12-19

@@ -531,3 +531,53 @@ said; a good save loads with no alert. BROKEN ON PURPOSE: the old load()
 -> 7 failures, and "THE ORIGINAL IS UNTOUCHED" showed the fresh empty save
 in its place: the bug itself, on screen.
 
+
+==== THE SWARM (evening): five agents, read-only or in a worktree ====
+
+The steward: "lets swarm! go ahead and push work to agents". Edits to
+overlays.js stay one agent at a time, reviewed (their decision); these five
+read, researched, or built a test harness in an isolated worktree.
+
+CENSUS: 131 of the ratchet's 145 writes are in overlays.js. The ratchet
+undercounts (alias writes are invisible). The handoff's pilot lines and
+suites were stale; corrected in plans/OVERLAYS-TOMORROW-2026-12-21.md. Its
+finding that smoke's ReferenceError scan ignored systems/<name>/ui/ was fixed
+tonight (6a1151b, broken on purpose: pathStep named at line 133).
+
+AUDIT: 14 findings. #1, a JSON.parse failure at load silently replaced by an
+empty save and overwritten on the first persist, was CONFIRMED and FIXED
+(65b7500). The rest are the backlog in the plan.
+
+REFACTORING RESEARCH (sources, as the agent gave them):
+  LLMs re-type instead of copy:  https://kix.dev/two-things-llm-coding-agents-are-still-bad-at/
+                                 https://news.ycombinator.com/item?id=45523537
+  language-server moves, not text: https://kiro.dev/blog/refactoring-made-right/
+  agents delete assertions:      https://kentbeck.com/summaries/genie-wants-to-leap/
+  metrics get gamed:             https://codescene.com/blog/case-study-refactoring-at-scale-with-agents
+  41% on big refactors:          https://arxiv.org/abs/2608.09802
+  harness patterns:              https://code.claude.com/docs/en/best-practices
+  snapshots, pin inputs:         https://jestjs.io/docs/snapshot-testing
+  record != compare:             https://blog.thecodewhisperer.com/permalink/how-not-to-write-golden-master-tests
+  small snapshots:               https://developer.wordpress.org/block-editor/contributors/code/testing-overview/e2e/overusing-snapshots/
+  strangler fig / seams:         https://www.martinfowler.com/bliki/StranglerFigApplication.html
+                                 https://www.martinfowler.com/bliki/BranchByAbstraction.html
+  Packwerk retrospective:        https://railsatscale.com/2024-01-26-a-packwerk-retrospective/  (excerpts only)
+  dependency rules:              https://docs.gitlab.com/development/fe_guide/package_boundaries/
+  free identifiers:              https://npmjs.com/package/periscopic
+Unverified by the agent: git's --color-moved doc text, ProMax's failure breakdown.
+
+PRODUCT RESEARCH (sources): retrieval beats rereading
+  https://source.washu.edu/2006/03/repeated-testtaking-better-for-retention-than-repeated-studying/
+  https://andymatuschak.org/books/   https://notes.andymatuschak.org/Mnemonic_medium
+  shutdown ritual  https://todoist.com/inspiration/end-work-day
+  implementation intentions  https://cancercontrol.cancer.gov/brp/research/constructs/implementation-intentions
+  fresh start  https://faculty.wharton.upenn.edu/wp-content/uploads/2014/06/Dai_Fresh_Start_2014_Mgmt_Sci.pdf
+  local-first  https://inkandswitch.com/local-first/
+  calm tech    https://oreilly.com/content/principles-calm-technology-we-are-not-bad-at-technology-technology-is-bad-at-us
+  onboarding   https://developer.apple.com/design/human-interface-guidelines/onboarding.md
+  Motion reviews  https://www.capterra.com/p/214264/Motion/reviews/
+  Habitica damage https://habitbox.app/blog/habitica-review
+  Recall backlash https://www.axios.com/2024/05/24/microsoft-recall-ai-pc-privacy-issues
+It found NO Reddit/HN threads; user opinion is from review sites, often
+vendor-adjacent. Masicampo & Baumeister and Silverman et al. are second-hand.
+
