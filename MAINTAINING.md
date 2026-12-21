@@ -194,7 +194,7 @@ data/seed.js → data/store.js → scenes.js → entities.js → ui/overlays.js 
 - **`entities.js`** — the one mutable `state` and the one saved `data` object,
   `freshData()` + every migration, world lookups (`tileAt`, `blocked`,
   `plantingAt`, `canPlantAt`), fishing, NPC wander.
-- **`ui/overlays.js`** — **the big one: 14,715 lines** (14,555 before
+- **`ui/overlays.js`** — **the big one: 14,945 lines** (14,715 on 2026-12-20; 14,555 before
   2026-12-19, when the first commands, the bar's wiring and the friction export
   added their imports and handlers; ROADMAP step 3b is where it shrinks), down from 15,872 when
   the Course Board came out on 2026-09-04 (~2,000 lines carrying HTML). Every
@@ -521,7 +521,15 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > (`data/library-growth.js`). The steward named the principle the same day,
 > now in DESIGN-PRINCIPLES objective 2: **life is the progression, one brick
 > at a time**, and the case is a TARDIS (one tile outside, every book inside).
-> **Next:** L3, L4 and L6 wait on the steward's decisions A–C in that plan.
+> **L6a is built (2026-12-21):** the steward answered B and C — *"shared shelf
+> can be anything as long as it's declared ahead of time … if it is copyright
+> safe then it should be more publicly available"*. 🤝 Share on a shelf you
+> named makes one file: 🌍 free texts travel, 🤝 in-copyright/unknown ones only
+> after the sharer's declaration (which the receiver reads first, and which a
+> re-share asks for again), 📋 the rest as titles (`data/shelf-share.js`).
+> **Next:** L6b, the pull between Pavilions (the pool, 🌍 by default) and the
+> fourth growth badge; L3 (B read as yes); L4 waits on decision A. ⚠ A lawyer
+> reads the three-way table before any PUBLIC pool or website.
 >
 > **🐝 THE SWARM, 2026-12-20 (evening).** Five agents: an overlays census, a
 > code-health audit, two web researchers, and the golden-master builder.

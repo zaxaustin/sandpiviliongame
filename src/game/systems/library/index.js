@@ -20,7 +20,8 @@ export * from '../../data/shelf-rules.js';
 export * from '../../data/book-title.js';
 export * from '../../data/demo-shelf.js';
 export * from '../../data/reading-shelves.js';
-export * from '../../data/library-growth.js';   // To read · Reading · Read, derived (L2)
+export * from '../../data/library-growth.js';
+export * from '../../data/shelf-share.js';   // To read · Reading · Read, derived (L2)
 export * from './commands.js';                    // setRead + revert: ✅ Mark as read, undoable (L2)
 
 export const SYSTEM = 'library';

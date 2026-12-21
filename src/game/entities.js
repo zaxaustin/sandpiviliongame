@@ -111,6 +111,10 @@ export const state = {
   // 📜 Your track record: whether the direction sentence is open for editing.
   // Session-only; the room always reopens showing the sentence itself.
   trEditDirection:false,
+  // 🤝 Share a shelf (L6): the shelf being shared, its books' texts as read
+  // here, and whether the declaration box is ticked. Session-only ON PURPOSE:
+  // a declaration is pressed for one file, never remembered for the next.
+  shareView:null,
   // Which module of the open course is expanded. null = "the one you are on",
   // derived from what is done — a stored index would be a fourth thing to keep
   // in sync with a list that changes. Session-only; walking resumes from the

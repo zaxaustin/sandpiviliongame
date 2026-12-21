@@ -670,6 +670,25 @@ your own standing instructions, so you can watch them take effect.
   go. Anything not yet filed sits under **📥 Unfiled** so you can see the size of
   the job. Same-title duplicates are flagged.
 
+  **🤝 Share a shelf.** Every shelf you named has a **🤝 Share** button. It
+  makes **one file** you hand to someone however you like (email, a USB
+  stick, a shared folder), and they drop it on their Pavilion window. Nothing
+  is sent anywhere by itself. Each book travels one of three ways, read from
+  the evidence in its own text:
+  - **🌍 Free to pass on**: open licence or public domain. The text goes, and
+    they may pass it on again.
+  - **🤝 Hand to hand, declared**: in copyright, or its status isn't
+    established. Its text goes **only if you tick the declaration**: *"I am
+    handing these books to someone I chose, not publishing them … I have the
+    right to share them, or I accept that sharing them is my
+    responsibility."* They read your declaration before anything is added,
+    and the books stay 🤝 on their shelf, so if they hand them on, they
+    declare too. **A declaration is not a licence**; the panel says so.
+  - **📋 On the list only**: the title, the author and where to get it. This
+    is what a 🤝 book becomes if you don't declare.
+  On the receiving end, the file's every book, how it came and any
+  declaration are shown first, and **nothing is added until you press**.
+
   **Your reading: 📚 To read · 📖 Reading · ✅ Read.** The three shelves every
   online library has, kept for you from what you actually did, so there is
   nothing to file. A book is **📖 Reading** once you turn past its first page or

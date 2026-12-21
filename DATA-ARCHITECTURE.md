@@ -58,7 +58,7 @@ column counts places in `src/game/` outside `data/` that mention the field
 ### Library
 | field | what it is | mentions |
 |---|---|---|
-| `personalLibrary` | your books' catalogue rows (the text is elsewhere, §1) | 23 |
+| `personalLibrary` | your books' catalogue rows (the text is elsewhere, §1). A row may carry `sharing` (its copyright verdict) and, **since L6 (2026-12-21)**, `received: {from, on, passOn}` on a book that came in a shared shelf: `passOn` is `'free'` or `'declared'`, so handing it on again asks for your own declaration rather than passing a private copy off as free | 23 |
 | `myShelves` | your named shelves | 10 |
 | `catalogEdits` | the steward's override layer over catalogue cards | 7 |
 | `read` | which books you have finished: `{slug: 'YYYY-MM-DD'}`, the day you pressed ✅ Mark as read. **The only stored part of 📚 To read · 📖 Reading · ✅ Read (L2, 2026-12-21)**: the other two are derived on every call by `data/reading-shelves.js` from `readingPos` and your own notes, never stored. Written only through `Library.setRead` (`systems/library/commands.js`), undoable | 18 |

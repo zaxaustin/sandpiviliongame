@@ -144,6 +144,8 @@ import { readingShelf, readingCounts, readingLine, READING_SHELVES, READING_KEYS
    import of the door would pull it into the main bundle. */
 import * as LibraryCmd from '../systems/library/commands.js';
 import { libraryBadgesDue } from '../data/library-growth.js';
+/* L6: how a book may travel (🌍 free · 🤝 declared · 📋 list) */
+import { PASS_ON, DECLARATION, DECLARATION_LIMIT, planShelfShare, buildShelfBundle, readShelfBundle } from '../data/shelf-share.js';
 /* L5: the Library's growth badges, after a press that may have laid the brick
    (a book brought in, a book filed onto a shelf you named). Once each; each
    id named literally so smoke can count where it is awarded. */
@@ -11790,18 +11792,24 @@ async function openDroppedBundle(file, msg){
     if(t) haveHash.add(await sha256Hex(t));
   }
   const rows=[];
-  for(const bk of (b.books||[])){
+  /* L6: how each book travels is read the same way whoever made the file:
+     a declared book whose declaration is missing arrives as a list entry,
+     its text left out (data/shelf-share.js readShelfBundle) */
+  const read=readShelfBundle(b);
+  for(const bk of read.rows){
     const real=bk.text ? await sha256Hex(bk.text) : null;
     const intact = !bk.sha256 || !real || real===bk.sha256;
     rows.push({ ...bk, intact, already: mine.has(bk.slug) || (real && haveHash.has(real)) });
   }
-  state.bundleView={ bundle:b, rows };
+  state.bundleView={ bundle:b, rows, declaration:read.declaration };
   state.ui='bundle'; hideAllOv(); renderBundle(); showOv('bundleOv');
 }
 function renderBundle(){
   const v=state.bundleView; if(!v) return;
   const b=v.bundle, rows=v.rows;
-  const fresh=rows.filter(r=>!r.already && r.intact);
+  const fresh=rows.filter(r=>!r.already && r.intact && r.addable);
+  const listed=rows.filter(r=>r.passOn==='list');
+  const decl=v.declaration;
   const dupes=rows.filter(r=>r.already);
   const broken=rows.filter(r=>!r.intact);
   const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
@@ -11811,15 +11819,22 @@ function renderBundle(){
     <div class="meta">${b.by?`From <b>${esc(b.by)}</b>. `:''}${b.made?`Made ${esc(b.made)}. `:''}
       ${b.private?'<b style="color:#e0a43c">Marked a private archive</b> — whoever made it did not intend it to be handed on.':''}</div>
     ${b.message?`<div class="card" style="cursor:default;margin-top:10px"><div class="s" style="white-space:pre-wrap">${esc(b.message)}</div></div>`:''}
+    ${decl?`<div class="card" id="bundleDeclaration" style="cursor:default;border-color:#e0a43c;margin-top:10px">
+      <div class="t" style="color:#e0a43c">⚠ ${decl.books.length} of these ${decl.books.length===1?'is':'are'} in copyright, or not established, and handed to you privately</div>
+      <div class="s" style="margin-top:5px">${b.by?esc(b.by):'Whoever made this'} declared${decl.on?' on '+esc(decl.on):''}:
+        <i>“${esc(decl.statement)}”</i></div>
+      <div class="s" style="margin-top:5px">They stay marked 🤝 on your shelf. You may keep them, and if you hand them on, you declare them too.
+        ${esc(DECLARATION_LIMIT)}</div></div>`:''}
     <div class="meta" style="margin-top:12px"><b>Nothing is added until you press the button.</b>
-      ${fresh.length} new, ${dupes.length} already on your shelf${broken.length?`, ${broken.length} failed their checksum`:''}.</div>
+      ${fresh.length} new, ${dupes.length} already on your shelf${listed.length?`, ${listed.length} on the list only (no text)`:''}${broken.length?`, ${broken.length} failed their checksum`:''}.</div>
     ${broken.length?`<div class="card" style="cursor:default;border-color:#c8574a;margin-top:8px">
       <div class="t" style="color:#c8574a">${broken.length} book${broken.length===1?'':'s'} did not match the hash recorded for ${broken.length===1?'it':'them'}</div>
       <div class="s" style="margin-top:5px">The text is not the text the bundle says it is — altered in transit, or the bundle was
         built wrong. These will not be added. ${broken.map(r=>esc(r.title)).join(', ')}</div></div>`:''}
     <div style="margin-top:10px">${rows.map(r=>`
       <div class="card" style="cursor:default${r.already?';opacity:.55':r.intact?'':';border-color:#c8574a'}">
-        <div class="t">${r.already?'✓ ':''}${esc(r.title||r.slug)} ${r.bytes?`<span class="badge lic">${kb(r.bytes)}</span>`:''}</div>
+        <div class="t">${r.already?'✓ ':''}<span class="bundlePassOn" title="${esc(PASS_ON[r.passOn].why)}">${PASS_ON[r.passOn].icon}</span> ${esc(r.title||r.slug)} ${r.bytes?`<span class="badge lic">${kb(r.bytes)}</span>`:''}</div>
+        ${r.passOn==='list'?`<div class="s" style="margin-top:3px">📋 On their list, no text: ${r.source_url?`find it at <span style="opacity:.85">${esc(r.source_url)}</span>`:'look for it by its title and author'}.</div>`:''}
         ${r.attribution?`<div class="s" style="margin-top:3px">${esc(r.attribution)}</div>`:''}
         <div class="s" style="margin-top:4px;opacity:.85">
           ${esc(r.license||'licence not stated')}${r.source_url?` · <span style="opacity:.8">${esc(r.source_url)}</span>`:''}</div>
@@ -11832,7 +11847,7 @@ function renderBundle(){
 }
 export function acceptBundle(){
   const v=state.bundleView; if(!v) return;
-  const add=v.rows.filter(r=>!r.already && r.intact && r.text);
+  const add=v.rows.filter(r=>!r.already && r.intact && r.addable && r.text);
   if(!add.length) return;
   for(const r of add){
     let slug=r.slug||('bundle-'+Date.now());
@@ -11844,6 +11859,9 @@ export function acceptBundle(){
       // provenance travels with the book, permanently — so it can be honestly
       // re-shared, or correctly refused, by someone who was never here
       sharing:r.sharing||'', gathered:r.gathered||'',
+      /* L6: how it came, kept, so a re-share declares it again rather than
+         passing a private copy on as if it were free */
+      ...(r.passOn ? { received:{ from:v.bundle.by||'', on:todayKey(), passOn:r.passOn } } : {}),
       doc:{ summary:r.summary||'', sections:[], fullText:{ text:r.text } },
     });
   }
@@ -11853,6 +11871,97 @@ export function acceptBundle(){
   blip(784,.09);
   state.bundleView=null; closeUI();
   openMyLibrary();
+}
+
+/* ================================================================
+   [SHARE A SHELF] — the other half of a bundle (L6, 2026-12-21).
+   Receiving has worked since 2026-08-02; nothing in the app MADE one.
+   How each book travels (🌍 free · 🤝 declared · 📋 list) is decided in
+   data/shelf-share.js from the evidence in the text, and the declaration
+   is a press, read before anything is written. The file is saved where
+   you choose and goes nowhere by itself: you hand it on.
+   ================================================================ */
+async function bookTextHere(b){
+  const ft=b && b.doc && b.doc.fullText; if(!ft) return '';
+  if(ft.text) return ft.text;
+  const bridge=window.desktopBridge;
+  if(ft.storage && ft.storage.personal && bridge && bridge.libraryRead){
+    try{ const res=await bridge.libraryRead(ft.storage.personal); if(res && res.ok) return res.text||''; }catch(e){}
+  }
+  return '';   // a pool book with the pool down, or a browser with no disk: it goes on the list, and says why
+}
+export async function openShareShelf(name){
+  const books=personalBooks().filter(b=>b.tradition===name);
+  const texts={};
+  for(const b of books){ const t=await bookTextHere(b); if(t) texts[b.slug]=t; }
+  state.shareView={ shelf:name, books, texts, declare:false, saved:'' };
+  state.ui='shareshelf'; hideAllOv(); renderShareShelf(); showOv('shareShelfOv');
+}
+function renderShareShelf(){
+  const v=state.shareView; if(!v) return;
+  const plan=planShelfShare(v.books, { texts:v.texts, declare:v.declare });
+  const P=PASS_ON;
+  const verdictWord=id=>({open:'open licence', pd:'public domain', copyright:'in copyright', unknown:'not established'})[id]||id;
+  document.getElementById('shareShelfPanel').innerHTML=`
+    <button class="xbtn" onclick="closeUI()">Esc ✕</button>
+    <h2>🤝 Share “${esc(v.shelf)}”</h2>
+    <div class="meta">This makes <b>one file</b> you hand to someone: by email, a USB stick, a shared folder.
+      Nothing is sent anywhere by itself, and the person receiving it sees every book, and how it came, before anything is added.</div>
+    <div class="row" id="shareCounts" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+      ${['free','declared','list'].map(k=>`<div class="card" style="cursor:default;flex:1;min-width:180px;margin:0">
+        <div class="t">${P[k].icon} ${P[k].label} <span class="badge lic">${plan[k]}</span></div>
+        <div class="s" style="margin-top:4px">${P[k].why}</div></div>`).join('')}
+    </div>
+    ${plan.needsDeclaration?`<div class="card" id="shareDeclare" style="cursor:default;margin-top:10px;border-color:#e0a43c">
+      <div class="t" style="color:#e0a43c">⚠ ${plan.rows.filter(r=>r.wantsDeclaration).length} of these ${plan.rows.filter(r=>r.wantsDeclaration).length===1?'is':'are'} in copyright, or their status is not established</div>
+      <div class="s" style="margin-top:5px">Without a declaration they go as 📋 titles and where to get them. To hand over their text, privately, declare it:</div>
+      <label class="s" style="display:flex;gap:8px;margin-top:8px;align-items:flex-start;cursor:pointer">
+        <input type="checkbox" id="shareDeclareBox" ${v.declare?'checked':''} onchange="shareShelfDeclare(this.checked)" style="margin-top:3px">
+        <span><i>“${esc(DECLARATION)}”</i></span></label>
+      <div class="s" style="margin-top:6px;opacity:.85">${esc(DECLARATION_LIMIT)} The person receiving the file reads your declaration before anything is added, and these books stay 🤝 on their shelf.</div>
+    </div>`:''}
+    <div style="margin-top:10px" id="shareRows">${plan.rows.map(r=>`<div class="card" style="cursor:default;padding:6px 10px">
+        <div class="t" style="font-size:12.5px">${P[r.passOn].icon} ${esc(r.title)} <span class="meta" style="margin:0">· ${esc(verdictWord(r.verdict))}</span></div>
+        ${r.note?`<div class="s">${esc(r.note)}</div>`:''}</div>`).join('') || '<p class="meta">This shelf has no books on it yet.</p>'}</div>
+    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+      <input type="text" id="shareBy" placeholder="From (a name, not an account)" value="${esc(v.by||'')}" style="flex:1;min-width:180px">
+    </div>
+    <textarea id="shareMessage" placeholder="A line for them (optional): what these are, where to start" style="width:100%;margin-top:8px;min-height:48px">${esc(v.message||'')}</textarea>
+    <div class="row" style="margin-top:10px;gap:8px">
+      <button class="btn" id="shareSaveBtn" onclick="saveShelfShare()" ${plan.rows.length?'':'disabled'}>💾 Save the shelf file</button>
+      <button class="btn ghost" onclick="closeUI()">Not now</button>
+    </div>
+    <div class="meta" id="shareMsg" style="margin-top:8px">${esc(v.saved||'')}</div>
+    <div class="meta" style="margin-top:10px;opacity:.85">🌍 books are the ones that could one day go somewhere public for anyone to take (a shared pool, a website). That door is not built yet; 🤝 books will never go through it.</div>`;
+}
+export function shareShelfDeclare(on){
+  const v=state.shareView; if(!v) return;
+  v.by=document.getElementById('shareBy')?.value||v.by; v.message=document.getElementById('shareMessage')?.value||v.message;
+  v.declare=!!on; v.saved=''; renderShareShelf();
+}
+export async function saveShelfShare(){
+  const v=state.shareView; if(!v) return;
+  v.by=(document.getElementById('shareBy')?.value||'').trim(); v.message=(document.getElementById('shareMessage')?.value||'').trim();
+  const plan=planShelfShare(v.books, { texts:v.texts, declare:v.declare });
+  const hashes={};
+  for(const r of plan.rows) if(r.passOn!=='list') hashes[r.slug]=await sha256Hex(v.texts[r.slug]);
+  const built=buildShelfBundle({ title:v.shelf, by:v.by, message:v.message, made:todayKey(), books:v.books, plan, texts:v.texts, hashes, declared:v.declare });
+  const say=t=>{ v.saved=t; const el=document.getElementById('shareMsg'); if(el) el.textContent=t; };
+  if(!built.ok){ say(built.why==='declare' ? 'Declare the 🤝 books first, or leave the box unticked and they go as titles.' : 'Could not build the file: '+built.why); return; }
+  const json=JSON.stringify(built.bundle,null,2);
+  const name='shelf-'+String(v.shelf).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+todayKey()+'.json';
+  if(window.desktopBridge?.saveFile){
+    const res=await window.desktopBridge.saveFile(name, json);
+    if(res.canceled){ say('Not saved.'); return; }
+    if(!res.ok){ say('Could not save the file: '+(res.error||'unknown error')); return; }
+  } else {
+    const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+    const a=document.createElement('a'); a.href=url; a.download=name;
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  }
+  logActivity('Shared the shelf "'+v.shelf+'": '+plan.free+' free, '+plan.declared+' declared, '+plan.list+' on the list only.');
+  blip(700,.07);
+  say('Saved '+name+': '+plan.free+' 🌍 free, '+plan.declared+' 🤝 declared, '+plan.list+' 📋 on the list. Hand it to them however you like; they drop it on the Pavilion window.');
 }
 // Parse one .txt/.epub into {title, body, author}. Throws with a short reason so
 // the bulk loop can record which files failed without stopping the rest.
@@ -13804,6 +13913,7 @@ function renderMyLibrary(keepFocus){
           <div class="t">📗 ${esc(s)} <span class="badge lic">${counts[s]||0}</span></div>
           <div class="row" style="margin-top:6px;gap:6px">
             <button class="btn ghost" style="font-size:11px;padding:2px 8px" onclick="openShelf('${esc(s).replace(/'/g,'')}')">Open</button>
+            <button class="btn ghost myShelfShare" style="font-size:11px;padding:2px 8px" onclick="openShareShelf('${esc(s).replace(/'/g,'')}')" title="Make a file of this shelf to hand to someone">🤝 Share</button>
             <button class="btn ghost" style="font-size:11px;padding:2px 8px" onclick="renameMyShelf('${esc(s).replace(/'/g,'')}')">Rename</button>
             <button class="btn ghost" style="font-size:11px;padding:2px 8px;border-color:var(--danger);color:var(--danger-soft)" onclick="deleteMyShelf('${esc(s).replace(/'/g,'')}')">Remove</button>
           </div>
@@ -14814,7 +14924,7 @@ Object.assign(window, {
   openMyLibrary, createMyShelf, renameMyShelf, deleteMyShelf, myLibSearch, myLibToggle, myLibShow,
   setNotesLogSort,
   myLibSelectAll, myLibMoveSelected, suggestShelvesWithAI, copyWorkOrder, dismissWorkOrder,
-  openLift, takeLift, acceptBundle, initGlobalDrop, dismissDropToast, setBookKind, undoLastFiling, toggleRefileFiled, newReviewManualForm2, openLab,
+  openLift, takeLift, acceptBundle, openShareShelf, shareShelfDeclare, saveShelfShare, initGlobalDrop, dismissDropToast, setBookKind, undoLastFiling, toggleRefileFiled, newReviewManualForm2, openLab,
   openCommonsTable, commonsTab, openPacket, takePacket, publishFrom, confirmPublish, cancelPublish, unpublishPacket,
   openReplacedCopy,
   /* ui/tutorial.js — the window block stays in ONE file, which is this one,

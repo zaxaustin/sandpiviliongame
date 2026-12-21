@@ -479,6 +479,7 @@ node test/live/save-safety.mjs             # an unreadable save is KEPT under it
 node test/live/calm-words.mjs              # the badge covers no panel title and waits while you type; the calendar's line is a fact with its press
 node test/live/book-resume.mjs             # read to p.4 by mouse, reload, reopen: it lands on p.4 and SAYS so on screen; opening alone writes nothing
 node test/live/first-book.mjs             # an EMPTY Library by mouse: the walk says where a free book is, 📁 picks it, it opens, 🎒 carries it, Esc is back on the walk
+node test/live/share-shelf.mjs             # 🤝 a shelf between two Pavilions BY MOUSE: free texts travel, in-copyright ones only declared; the receiver reads the declaration first; a stripped file is not trusted; re-sharing asks again
 node test/live/library-growth.mjs          # Your Shelf's case at 0/1/3/10/415 books, ANIMATION MASKED: each book changes it, the demo does not; three growth badges by mouse, once each
 node test/live/reading-shelves.mjs         # To read · Reading · Read, DERIVED: a page or your own note makes Reading, ✅ is your press and toggles, views write nothing
 node test/live/add-by-hand.mjs             # the shelf picker starts Unfiled; one book and a batch land there; 📖 Open it now opens the text

@@ -739,3 +739,60 @@ add-by-hand, library-shelves, empty-library, every-room, preflight,
 dogfood-walk, tutorial-stages, bundle, storage-room, calm-words,
 reading-shelves. Also: plans/OVERLAYS-SPLIT-PLAN's overlays line count
 brought to 14,833 (smoke's drift guard).
+
+---------------------------------------------------------------------------
+L6a · SHARE A SHELF, DECLARED  (branch l6-share-a-shelf)
+---------------------------------------------------------------------------
+The steward answered decisions B and C in one message: "I wanted to use a
+docker like system to have books in fetch it in between different
+pavilions and different people. Shared shelf can be anything as long as
+it's declared ahead of time … if it is copyright safe then it should be
+more publicly available than something that can be just shared privately
+… cover our ass liability wise but also as freely as possible … let that
+take be knowledge and let us work hard to give more of that out to the
+world." Recorded verbatim in THE-LIBRARY-STANDARD §5, with the table.
+
+Found first, so nothing was rebuilt: receiving a bundle has worked since
+2026-08-02 (openDroppedBundle, sha256 per text, manifest before anything
+lands); data/copyright.js triage gives every text a verdict from evidence.
+What was missing was the other half: nothing in the app MADE a bundle.
+
+  - data/shelf-share.js (Library, pure): PASS_ON 🌍 free / 🤝 declared /
+    📋 list; verdictOf (a recorded verdict is kept, never re-guessed
+    upward); planShelfShare; buildShelfBundle (REFUSES a declared plan
+    with no declaration); readShelfBundle (a declared book whose
+    declaration was cut out, or an in-copyright book relabelled "free",
+    arrives as a list entry); DECLARATION and DECLARATION_LIMIT ("a
+    declaration is not a licence"), shown in both panels.
+  - 🤝 Share on every shelf you named → shareShelfOv: counts, the ⚠ card
+    and its checkbox, every book with its verdict, From + a line, 💾 Save
+    (desktop Save As, browser download). Opening it writes nothing.
+  - Receive: the ⚠ card with the sharer's words, who and when, before the
+    only button; 📋 rows say where to get it; Add takes addable rows only;
+    received books keep {from, on, passOn}, so re-sharing asks again.
+  - copyright.js advice for 'copyright' and 'unknown' updated to the
+    decision (hand to hand, declared; never public).
+  - state.shareView DECLARED in entities.js (smoke's state guard), three
+    window exports (smoke's inline-handler guard caught all three), and
+    MAINTAINING's overlays line count (drift guard).
+
+Tests: test/systems/shelf-share.mjs (28 checks, in npm test), real text
+shapes: a Gutenberg header, a CC line, "All rights reserved" 2019, a text
+that says nothing. test/live/share-shelf.mjs: Pavilion A shares by mouse
+undeclared then declared (the exact bytes read off createObjectURL);
+Pavilion B receives both; a third receives the file with its declaration
+cut out; B re-shares and is asked to declare. Harness bug found and fixed:
+pages on one origin share localStorage, so seeding a third page wiped the
+second's save. Sabotaged: the ⚠ card hidden, the received stamp removed,
+accept ignoring "addable" — the third was NOT caught at first (nothing
+pressed Add on the stripped file); a check was added, then 3 FAILs by name.
+Pictures read: share-2-declared, share-3-received; the From box was a raw
+white input (no type="text"), fixed. Golden master: openShareShelf recorded
+as a new door. Regressions green: bundle, library-shelves, library-growth,
+reading-shelves, first-book, add-by-hand, every-room, preflight,
+dogfood-walk, empty-library, librarian-safety, storage-room.
+
+Said to the steward plainly: I am not a lawyer. The declaration keeps the
+Pavilion a tool rather than a publisher and puts the choice with the
+person; it does not make an unlicensed copy lawful. A lawyer should read
+the table before any PUBLIC pool or website.

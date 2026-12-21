@@ -39,9 +39,9 @@ export const VERDICTS = {
   pd:        { id:'pd',        label:'Likely public domain — may be shared', tone:'#7fa36b',
                advice:'The evidence points to public domain. Worth a glance at the source yourself before it joins a shared shelf.' },
   copyright: { id:'copyright', label:'In copyright — keep it personal', tone:'#c8574a',
-               advice:'This looks like a work still under copyright. Keep it on your own shelf, which needs no license. Do not put it in the shared queue or a bequest.' },
+               advice:'This looks like a work still under copyright. Keep it on your own shelf, which needs no license, and keep it off anything public: the shared queue, a bequest, the pool. It may go hand to hand to someone you choose, with your declaration (🤝 Share on a shelf of yours; decided 2026-12-21).' },
   unknown:   { id:'unknown',   label:'Not established — keep it personal', tone:'#c8a04a',
-               advice:'Nothing here proves it either way, so the safe answer is your own shelf. That costs you nothing: a personal copy never needs a license.' },
+               advice:'Nothing here proves it either way, so the safe answer is your own shelf. That costs you nothing: a personal copy never needs a license. Like a book in copyright, it may go hand to hand only with your declaration.' },
 };
 
 const OPEN_PATTERNS = [

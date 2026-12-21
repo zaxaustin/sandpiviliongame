@@ -112,7 +112,7 @@ Each is one branch, tested and looked at, per CLAUDE.md.
 | **L3** | **The guide at step one**: a short list of good first books, each with its real page (Standard Ebooks or Gutenberg), what to press there, and the drop zone beside it. The walk's beat-1 note names it | **Decision B** |
 | **L4** | **Where it sits**: one scheme, everywhere | **Decision A** |
 | **L5** | **Shelves fill in the world** + the growth badges | no: **✅ built 2026-12-21.** Your Shelf's case draws one spine per book you brought in (the demo excluded), ✅ books wear a gold band, past twelve they lie stacked on top; one tile outside, every book inside (*the TARDIS rule*). Badges once each: 📥 A Book You Chose, ✅ Read to the End, 🗄 A Shelf of Your Own (three books on a shelf you named). **The fourth, a shelf handed on, comes with L6** (`data/library-growth.js`, `test/systems/library-growth.mjs`, `test/live/library-growth.mjs`) |
-| **L6** | **Share a shelf**: export a shelf as a list (titles, authors, source links, and the public-domain texts); a friend drops it in, sees the manifest first, takes what they want | **Decision C** |
+| **L6** | **Share a shelf**: export a shelf as a list (titles, authors, source links, and the public-domain texts); a friend drops it in, sees the manifest first, takes what they want | decided (§5). **L6a ✅ built 2026-12-21**: 🤝 Share on a shelf you named → one file, 🌍 free / 🤝 declared / 📋 list; the receiver reads any declaration before anything is added; a stripped or relabelled file is not trusted (`data/shelf-share.js`, `test/systems/shelf-share.mjs`, `test/live/share-shelf.mjs`). **L6b next:** the pull between Pavilions, and the fourth growth badge (a shelf handed on) |
 | **L7** | **The welcome packet at graduation** ([`THE-WELCOME-PACKET.md`](THE-WELCOME-PACKET.md)): the L3 list, offered as a choice, carried by the L6 list format | after L3 and L6 |
 
 ## 5 · Decisions for the steward
@@ -124,15 +124,45 @@ Each is one branch, tested and looked at, per CLAUDE.md.
   2. **Keep the tradition shelves as the rooms** and make *kind* and named
      shelves **saved views** (Calibre's virtual libraries) rather than places.
   3. Something else.
-- **B · May the step-one guide take the book in on a press?** Every e-reader
-  app does this with OPDS: you browse a catalogue and press *download*. On the
-  desktop, one press would fetch that one book from Gutenberg's own link, with
-  its licence and source filled in. That is one person's download, which
-  Gutenberg's policy allows; it is never a crawl. Or the guide links out
-  only, and you download and drop it yourself (the choice made today).
-- **C · What a shared shelf carries.** A list only (titles + where to get
-  them), or the list **plus** the public-domain texts so it works offline. A
-  personal copy is never included either way.
+- **B and C · ANSWERED 2026-12-21**, in one message:
+
+  > *"I wanted to use a docker like system to have books in fetch it in
+  > between different pavilions and different people. Shared shelf can be
+  > anything as long as it's declared ahead of time Be like warning this is
+  > in copyright safe and if it is copyright safe then it should be more
+  > publicly available than something that can be just shared privately My
+  > idea is to make sure we cover our ass liability wise but also as freely
+  > as possible that people share knowledge I understood in life there's
+  > always a give and take let that take be knowledge and let us work hard
+  > to give more of that out to the world"*
+
+  **What it decided.** Every book travels one of three ways, chosen by the
+  evidence in its text (`data/copyright.js`, never a model) and by a press
+  (`data/shelf-share.js`):
+
+  | | what goes | who may have it | how far it may go |
+  |---|---|---|---|
+  | 🌍 **free** (open licence, public domain) | the text | anyone | may be passed on again; the only books that may ever go somewhere public (the pool, a website), which also needs `mayEnterCommons` (freely gathered too) |
+  | 🤝 **declared** (in copyright, or not established) | the text, **only after the sharer presses the declaration** | the person it is handed to | hand to hand only; never public; stays declared on every re-share |
+  | 📋 **list** | title, author, where to get it | anyone | anywhere; what a declared book becomes if not declared |
+
+  **The honest limit, said in the panel itself:** *a declaration is not a
+  licence.* It records who chose to share what, before the fact, and it keeps
+  the Pavilion a tool a person uses rather than a publisher: **nothing in
+  copyright is ever hosted, listed publicly, or sent anywhere without a
+  person's own press.** It does not make an unlicensed copy lawful where the
+  law says otherwise, and the person sharing carries that. **Before any
+  public pool or website goes live, a lawyer should read this table**; the
+  hand-to-hand file is the same thing an email attachment already is.
+
+  **"Docker-like", taken literally:** a shelf is a manifest of books with a
+  sha256 per text, exactly like an image's layers. **L6a (built today)** is
+  the file you hand on. **L6b** is the pull: one Pavilion fetching a shared
+  shelf from another's pool (MinIO, already running here) on a press, with
+  the same manifest shown first; 🌍 books only, unless the two people have
+  each declared. Decision B's narrower question, fetching a single book from
+  Gutenberg's own link on a press, is read as **yes** by the same answer;
+  it is L3's to build.
 
 ## Verification, when built
 

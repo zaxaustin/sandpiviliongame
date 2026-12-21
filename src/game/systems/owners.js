@@ -91,7 +91,7 @@ export const SYSTEM_FILES = {
   world:     ['main.js', 'scenes.js', 'render.js', 'data/places.js'],
   today:     ['ui/daily-tasks.js', 'data/daily-tasks.js', 'data/the-day.js', 'data/watch.js'],
   library:   ['ui/study-table.js', 'data/book-storage.js', 'data/chapters.js', 'data/marks.js',
-              'data/shelf-rules.js', 'data/book-title.js', 'data/demo-shelf.js', 'data/reading-shelves.js', 'data/library-growth.js'],
+              'data/shelf-rules.js', 'data/book-title.js', 'data/demo-shelf.js', 'data/reading-shelves.js', 'data/library-growth.js', 'data/shelf-share.js'],
   records:   ['data/carrying.js', 'data/note-reach.js', 'data/note-versions.js', 'data/records.js',
               'data/friction.js'],
   learning:  ['ui/course-board.js', 'ui/course-tree.js', 'ui/learning-desk.js', 'ui/lesson-tree.js',

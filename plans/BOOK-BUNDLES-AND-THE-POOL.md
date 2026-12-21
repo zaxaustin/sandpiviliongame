@@ -166,7 +166,7 @@ they are not lost:
 
 ## Phases — smallest useful first
 
-**B0 — Export a bundle (`.json`, inline).** Select books in Your Library →
+**B0 — Export a bundle (`.json`, inline).** ✅ **Built 2026-12-21 as L6a** (plans/THE-LIBRARY-STANDARD.md): per shelf, with three ways a book travels instead of the two kinds below — the steward decided an in-copyright book MAY go hand to hand, declared. Original text: Select books in Your Library →
 *Make a bundle* → choose private archive or shareable → a file. Reuses
 `exportableData()`'s inlining almost verbatim. **This is the first slice and it
 is genuinely small**, because the hard part is already written.
