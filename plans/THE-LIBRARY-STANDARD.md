@@ -108,7 +108,7 @@ Each is one branch, tested and looked at, per CLAUDE.md.
 | # | slice | needs a decision? |
 |---|---|---|
 | **L1** | **The newcomer's first book, without friction** (the scout's list): 🎒 in the full-text view; "📖 Open it now" keeps the way back to the walk; a 📁 *Choose a file* button on the intake's first card; *where to get books* first, as real links; the welcome stops promising books that are not there; "By", not "Source"; stale lines in PROTOCOLS Protocol 1 and the intake | no: **✅ built 2026-12-21** (`test/live/first-book.mjs`) |
-| **L2** | **The three reading shelves**, derived: Want to read (never opened) · Reading (a page kept) · Read (finished). Shown on Your Shelf and in the reader | no |
+| **L2** | **The three reading shelves**, derived: Want to read (never opened) · Reading (a page kept) · Read (finished). Shown on Your Shelf and in the reader | no: **✅ built 2026-12-21** as 📚 To read · 📖 Reading (a page past the first, or a note in your own hand) · ✅ Read (your press, and the same press takes it back). Views, never places; nothing stored but the press (`data/reading-shelves.js`, `systems/library/commands.js`, `test/systems/reading-shelves.mjs`, `test/live/reading-shelves.mjs`) |
 | **L3** | **The guide at step one**: a short list of good first books, each with its real page (Standard Ebooks or Gutenberg), what to press there, and the drop zone beside it. The walk's beat-1 note names it | **Decision B** |
 | **L4** | **Where it sits**: one scheme, everywhere | **Decision A** |
 | **L5** | **Shelves fill in the world** + the growth badges | no |

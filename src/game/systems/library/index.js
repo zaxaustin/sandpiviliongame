@@ -19,6 +19,8 @@ export * from '../../data/marks.js';
 export * from '../../data/shelf-rules.js';
 export * from '../../data/book-title.js';
 export * from '../../data/demo-shelf.js';
+export * from '../../data/reading-shelves.js';   // To read · Reading · Read, derived (L2)
+export * from './commands.js';                    // setRead + revert: ✅ Mark as read, undoable (L2)
 
 export const SYSTEM = 'library';
 export const OWNS = Object.freeze(Object.keys(OWNERS).filter(f => OWNERS[f] === SYSTEM));

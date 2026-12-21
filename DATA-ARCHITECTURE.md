@@ -61,7 +61,7 @@ column counts places in `src/game/` outside `data/` that mention the field
 | `personalLibrary` | your books' catalogue rows (the text is elsewhere, §1) | 23 |
 | `myShelves` | your named shelves | 10 |
 | `catalogEdits` | the steward's override layer over catalogue cards | 7 |
-| `read` | which books you have finished | 18 |
+| `read` | which books you have finished: `{slug: 'YYYY-MM-DD'}`, the day you pressed ✅ Mark as read. **The only stored part of 📚 To read · 📖 Reading · ✅ Read (L2, 2026-12-21)**: the other two are derived on every call by `data/reading-shelves.js` from `readingPos` and your own notes, never stored. Written only through `Library.setRead` (`systems/library/commands.js`), undoable | 18 |
 | `readingPos` | where you are in each book | 13 |
 | `bookMarks` | chapter marks by hand | 15 |
 | `bookRequests` | books asked for | 4 |

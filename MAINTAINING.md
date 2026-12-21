@@ -511,8 +511,11 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > Calibre's saved views). **L1 is built:** step one of the walk says where a
 > free book is; 📥 Bring a book in leads with real links and a 📁 button; one
 > book landing offers 📖 Open it now; 🎒 in the full text; the way back to the
-> walk survives; "By", not "Source". **Next: L2** (the three reading shelves,
-> derived) and **L5** (shelves fill in the world + growth badges), which need
+> walk survives; "By", not "Source". **L2 is built:** 📚 To read · 📖 Reading
+> · ✅ Read, derived from what you did (`data/reading-shelves.js`; ✅ is the
+> one stored press, written through `systems/library/commands.js`, undoable,
+> and `data.read` now has **zero** writes from outside the Library; ratchet
+> 143). **Next: L5** (shelves fill in the world + growth badges), which needs
 > no decision; L3, L4 and L6 wait on the steward's decisions A–C in that plan.
 >
 > **🐝 THE SWARM, 2026-12-20 (evening).** Five agents: an overlays census, a

@@ -136,6 +136,13 @@ import { storageBadge, storageOf, storageSummary, localRoom, nextDestination,
          STORAGE_STATES, DEFAULT_LOCAL_BOOK_CAP, LOCAL_CAP_MIN, LOCAL_CAP_MAX,
          normalizeCap, estimatedBytes, humanBytes, AVG_BOOK_BYTES,
          webRoom } from '../data/book-storage.js';
+/* To read · Reading · Read, derived from what you did (L2, THE-LIBRARY-STANDARD). */
+import { readingShelf, readingCounts, readingLine, READING_SHELVES, READING_KEYS } from '../data/reading-shelves.js';
+/* The Library's commands, imported from the file and NOT the front door
+   (systems/library/index.js): the door re-exports data/demo-shelf.js, 2.3 MB
+   that is deliberately a lazy chunk (loadDemoShelf's import()), and a static
+   import of the door would pull it into the main bundle. */
+import * as LibraryCmd from '../systems/library/commands.js';
 import { scenes } from '../scenes.js';
 import { BADGES } from '../data/badges.js';
 import { blip, setHud, warpTo } from '../main.js';
@@ -4453,6 +4460,9 @@ export function openReader(slug){
     /* a book you brought in carries its AUTHOR here (read from the file), and
        "Source: Epictetus" read as where it came from (the library scout) */
     + (d.attribution?` · ${d.personal?'By':'Source'}: <b>${esc(d.attribution)}</b>`:'')
+    /* where YOU are with it (L2): To read · Reading · Read, derived. The page
+       is left out here because the page view below already says it. */
+    + ` · <span id="rdShelfState">${esc(readerShelfWord(slug))}</span>`
     + (d.source_url?`<br>${esc(d.source_url)}`:'')
     /* WHAT THIS BOOK BROUGHT WITH IT — said only when there is something to
        say. A book with pictures shows its count; a book without says nothing,
@@ -4512,7 +4522,7 @@ export function openReader(slug){
           <button class="btn ghost" style="font-size:11.5px" onclick="newReviewManualForm2()">＋ Add the text yourself</button>
           <button class="btn ghost" style="font-size:11.5px" onclick="openRequests()">📋 Put it on the Request Board</button>
         </div></div>`:'');
-  document.getElementById('rdMark').textContent = data.read[slug] ? 'Read ✓' : 'Mark as read';
+  for(const m of document.querySelectorAll('#rdMark, #rdFullMark')){ m.textContent=markReadLabel(slug); m.title=markReadTitle(slug); }
   document.getElementById('rdSpokenNote').textContent='';
   updateReaderSpeakBtns();
   // Always shown so the feature is discoverable even before a local AI is
@@ -4573,6 +4583,7 @@ export function addBookNote(slug){
   const text=input.value.trim(); if(!text) return;
   writeBookNote(slug, text, state.fullTextView);
   input.value=''; renderBookNotes(slug);
+  const st=document.getElementById('rdShelfState'); if(st) st.textContent=readerShelfWord(slug);   // your note makes it Reading (L2)
 }
 /* The actual bridge between reading and doing: one click carries a note
    straight onto today's planner record (see plannerDay()'s `sparks`
@@ -5238,14 +5249,31 @@ export function jumpToPageNum(){
   v.page=Math.max(0, Math.min(v.pages.length-1, n-1));
   renderFullTextPage();
 }
+/* ✅ Mark as read is the ONE way a book becomes Read (data/reading-shelves.js:
+   only you know when a book is finished). Since L2 (2026-12-21) the same
+   press takes it back: a mark made by mistake used to be permanent, and a
+   write with no way back is the house failure mode in another coat. */
 export function markRead(){
   const slug=state.currentDoc; if(!slug) return;
-  if(!data.read[slug]){
-    data.read[slug]=todayKey(); persist(); setHud();
-    const d=Store.getDoc(slug); logActivity('Marked "'+(d?d.title:slug)+'" as read.');
-    blip(523,.09); setTimeout(()=>blip(659,.09),90); setTimeout(()=>blip(784,.14),180);
+  const d=Store.getDoc(slug);
+  const r=LibraryCmd.setRead(slug, !data.read[slug]);   // the Library owns `read` (systems/library/commands.js)
+  if(r.ok && !r.already){
+    setHud();
+    if(r.on){
+      logActivity('Marked "'+(d?d.title:slug)+'" as read.');
+      blip(523,.09); setTimeout(()=>blip(659,.09),90); setTimeout(()=>blip(784,.14),180);
+    } else logActivity('Took "'+(d?d.title:slug)+'" off Read.');
   }
-  document.getElementById('rdMark').textContent='Read ✓';
+  for(const btn of document.querySelectorAll('#rdMark, #rdFullMark')){ btn.textContent=markReadLabel(slug); btn.title=markReadTitle(slug); }
+  const st=document.getElementById('rdShelfState'); if(st) st.textContent=readerShelfWord(slug);
+}
+function markReadLabel(slug){ return data.read[slug] ? 'Read ✓' : 'Mark as read'; }
+function markReadTitle(slug){ return data.read[slug] ? 'Marked read on '+data.read[slug]+'. Press again to take it off.' : 'Only you know when a book is finished'; }
+/* the reader's word for where you are with a book, without the page (the
+   page view says the page) */
+function readerShelfWord(slug){
+  const k=readingShelf(slug, data), s=READING_SHELVES.find(x=>x.key===k);
+  return k==='read' ? readingLine(slug, data) : s.icon+' '+s.label;
 }
 export function backToShelf(){ stopSpeaking(); openShelf(state.shelfTradition||'Theravada'); }
 
@@ -5280,6 +5308,10 @@ export function rememberPage(slug, page){
   if(!data.readingPos) data.readingPos={};
   if(data.readingPos[slug]===page) return;        // no write for no change
   data.readingPos[slug]=page; persist();
+  /* turning past page 1 is what makes a book "Reading" (L2): the header says
+     so at once, rather than contradicting the page under it */
+  const st=document.getElementById('rdShelfState');
+  if(st && state.currentDoc===slug) st.textContent=readerShelfWord(slug);
 }
 /* Today's "📖 continue from page N" (S2): the book, opened at the text where
    you left it rather than at its cover. One press from Today, one place. */
@@ -6005,6 +6037,7 @@ initCalendar({ hideAllOv, showOv });
    two files import each other), so `data` itself is undefined here. */
 Today.initTodayCommands({ getData:()=>data, persist, todayKey, defaultBlocks:()=>DEFAULT_BLOCKS });
 Records.initRecordsCommands({ getData:()=>data, persist, todayKey });
+LibraryCmd.initLibraryCommands({ getData:()=>data, persist, todayKey });
 initButlerBar({ talkTo, sendCurrentChatMessage, blip, sceneName:()=>(scenes[state.scene]||{}).name,
   aiActive: isAIActive,   // S6: with no model, a phrase he does not know is answered IN the bar, never handed to a chat that cannot answer
   /* the day the calendar is showing, so "block 2-4 for writing" lands on it */
@@ -13340,6 +13373,9 @@ function myLibFiltered(){
   if(q) list=list.filter(b=>((b.title||'')+' '+shelfOf(b)+' '+((b.doc&&b.doc.summary)||'')).toLowerCase().includes(q));
   if(show==='unfiled') list=list.filter(b=>shelfOf(b)==='Personal');
   else if(show==='filed') list=list.filter(b=>shelfOf(b)!=='Personal');
+  /* the three reading shelves are VIEWS, as Calibre's virtual libraries are:
+     a book is never moved onto one, it is shown there because of what you did */
+  else if(READING_KEYS.includes(show)) list=list.filter(b=>readingShelf(b.slug, data)===show);
   else if(show!=='all') list=list.filter(b=>shelfOf(b)===show);
   return list;
 }
@@ -13712,6 +13748,16 @@ function renderMyLibrary(keepFocus){
     <div class="meta">Everything you brought in yourself — <b>${books.length}</b> book${books.length===1?'':'s'}.
       No license and no source needed here, ever: a personal copy is your business, not the commons'.
       Papers, drafts, a manual, something you wrote — all of it belongs on this shelf.</div>
+    ${(()=>{ /* READING NOW, FIRST (L2) — what Open Library and Libby put at the
+               top: the books you are partway through, each one press from the
+               page you left. Derived; shown only when there is one. */
+      const now=books.filter(b=>readingShelf(b.slug, data)==='reading');
+      if(!now.length) return '';
+      return `<div class="row" id="myLibReadingNow" style="gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center">
+        <span class="meta" style="margin:0">📖 Reading now:</span>
+        ${now.slice(0,3).map(b=>`<button class="btn" style="font-size:11.5px;padding:3px 10px" onclick="continueBook('${jsq(b.slug)}')">${esc(b.title||'Untitled')} <span style="opacity:.75">· ${esc(readingLine(b.slug, data).replace(/^📖 Reading · /,'').replace(/^📖 Reading$/,'a note'))}</span></button>`).join('')}
+        ${now.length>3?`<button class="btn ghost" style="font-size:11px;padding:3px 10px" onclick="myLibShow('reading');setTimeout(()=>document.getElementById('myLibReading')?.scrollIntoView({block:'start'}),60)">and ${now.length-3} more</button>`:''}
+      </div>`; })()}
     ${(function(){
       /* SAY IT WHERE THE BOOKS ARE. The retitling tool lives in the Steward's
          Index, and the Steward's Index hangs off the Caravan Desk and nothing
@@ -13854,6 +13900,14 @@ function renderMyLibrary(keepFocus){
         ${chip('filed','✓ Sorted',filedTotal,'#7fa36b')}
         ${shelvesWith.map(s=>chip(s,'📗 '+esc(s),counts[s])).join('')}
       </div>
+      ${(()=>{ /* YOUR READING (L2): Open Library's three shelves, derived. Each is
+                 a press that narrows the list below; nothing is stored. */
+        const rc=readingCounts(books.map(b=>b.slug), data);
+        return `<div class="row" id="myLibReading" style="gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center">
+          <span class="meta" style="margin:0">Your reading:</span>
+          ${READING_SHELVES.map(s=>chip(s.key, s.icon+' '+s.label, rc[s.key])).join('')}
+          <span class="meta" style="margin:0;opacity:.75">from what you did: a page kept, a note, or ✅ Mark as read</span>
+        </div>`; })()}
       ${(show!=='all'&&show!=='unfiled'&&show!=='filed'&&counts[show]>4)
         /* Offered only while you are LOOKING at one over-full shelf, which is
            the moment you notice a batch went somewhere it should not have.
@@ -13881,7 +13935,8 @@ function renderMyLibrary(keepFocus){
         const on=!!(v.sel||{})[b.slug];
         const isUnfiled=shelfOf(b)==='Personal';
         return `<div class="card" style="cursor:default${dupe?';border-color:#e0a43c':on?'':(isUnfiled?';border-color:#8a6a3a':';border-color:#4f6b45')}${on?';box-shadow:inset 0 0 0 2px var(--gold)':''}">
-          <div class="t"><input type="checkbox" ${on?'checked':''} onchange="myLibToggle('${esc(b.slug)}')" style="width:auto;margin-right:6px"> <span title="${isUnfiled?'not filed yet':'filed'}">${isUnfiled?'📥':'✓'}</span> ${b.sharing==='copyright'?'🔒 ':b.sharing==='unknown'?'❔ ':(b.sharing==='open'||b.sharing==='pd')?'🤝 ':''}${esc(b.title||'Untitled')}${dupe?' <span class="badge" style="background:rgba(224,164,60,.14);color:#e0a43c;border-color:#e0a43c">possible duplicate</span>':''}${b.needsSort?' <span class="badge" style="background:rgba(143,180,217,.14);color:#8fb4d9;border-color:#8fb4d9" title="The librarian would not guess at this one — it is waiting for you">needs a look</span>':''}</div>
+          <div class="t"><input type="checkbox" ${on?'checked':''} onchange="myLibToggle('${esc(b.slug)}')" style="width:auto;margin-right:6px"> <span title="${isUnfiled?'not filed yet':'filed'}">${isUnfiled?'📥':'✓'}</span> ${b.sharing==='copyright'?'🔒 ':b.sharing==='unknown'?'❔ ':(b.sharing==='open'||b.sharing==='pd')?'🤝 ':''}${esc(b.title||'Untitled')}${dupe?' <span class="badge" style="background:rgba(224,164,60,.14);color:#e0a43c;border-color:#e0a43c">possible duplicate</span>':''}${b.needsSort?' <span class="badge" style="background:rgba(143,180,217,.14);color:#8fb4d9;border-color:#8fb4d9" title="The librarian would not guess at this one — it is waiting for you">needs a look</span>':''}
+            <span class="meta myLibReadingOf" style="margin:0 0 0 6px;font-size:11px">${esc(readingLine(b.slug, data))}</span></div>
           <div class="row" style="margin-top:8px;align-items:center;gap:8px;flex-wrap:wrap">
             <select id="myLibShelf_${esc(b.slug)}" onchange="movePersonalBook('${esc(b.slug)}', this.value)" style="width:auto;min-width:150px">${opts(b)}</select>
             ${sug[b.slug]?`<button class="btn" style="font-size:11px;padding:3px 10px;border-color:#7fa36b" onclick="acceptOneSuggestion('${esc(b.slug)}')" title="${esc((v.suggestWhy||{})[b.slug]||'suggested')}">✨ → ${esc(sug[b.slug])}</button>

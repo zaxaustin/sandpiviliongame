@@ -670,6 +670,18 @@ your own standing instructions, so you can watch them take effect.
   go. Anything not yet filed sits under **📥 Unfiled** so you can see the size of
   the job. Same-title duplicates are flagged.
 
+  **Your reading: 📚 To read · 📖 Reading · ✅ Read.** The three shelves every
+  online library has, kept for you from what you actually did, so there is
+  nothing to file. A book is **📖 Reading** once you turn past its first page or
+  write a note of your own in it; it is **✅ Read** only when *you* say so, with
+  **Mark as read** in the reader (in the text itself, too, beside 🎒). Pressed
+  by mistake? Press it again and it comes off. Each book on Your Shelf says
+  where you are with it ("📖 Reading · page 4"), the three chips show just those
+  books (a view: nothing moves), and **📖 Reading now** at the top opens each
+  book you are partway through at the page you left. A note the librarian
+  wrote does not count as your reading, and there is no goal and no count of
+  books per year.
+
   **✨ Have the librarian sort these** does the rest, and it works the way a
   person actually sorts — **twenty books at a time, then it stops.** Press it
   again for the next twenty. Rules run first and file the obvious ones with no

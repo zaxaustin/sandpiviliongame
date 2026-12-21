@@ -36,7 +36,7 @@
     "personalLibrary": 5,
     "planner": 6,
     "pos": 1,
-    "read": 1,
+    "read": 0,
     "readingPos": 2,
     "reviewQueue": 7,
     "saveVersion": 0,
@@ -56,5 +56,5 @@
     "waypoints": 2,
     "workshop": 10
   },
-  "total": 144
+  "total": 143
 }

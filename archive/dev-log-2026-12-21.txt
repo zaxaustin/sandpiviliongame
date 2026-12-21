@@ -654,3 +654,44 @@ Not fixed here, and said: the rmOpenNow change (the by-hand form's Open it
 now) is the same shape as the one tested but has no walk-return check of
 its own; the AI buttons in the reader still show with no AI connected
 (scout item 11); the first menu page has no Library section (scout 10).
+
+---------------------------------------------------------------------------
+L2 · TO READ · READING · READ  (branch l2-reading-shelves)
+---------------------------------------------------------------------------
+Open Library's three shelves, which every reader of an online library
+already knows, made from what the visitor DID rather than a place they
+file a book:
+  - 📖 Reading = a page past the first (readingPos > 0) or a note in YOUR
+    hand (yourBookNotes, the same rule the track record uses: the
+    librarian's note counts for nothing).
+  - ✅ Read = the one stored press (data.read[slug] = the day). Mark as read
+    now toggles; pressed again, it comes off. It is in the full text too,
+    beside 🎒: the live suite found it lived only on the summary view, and
+    you finish a book in the text, not on its cover.
+  - 📚 To read = everything else. No goal, no books-per-year, no count
+    that grades you (the sabotage on a goal word is a named check).
+Where it shows: Your Shelf (a "Your reading" chip row as VIEWS, Calibre's
+virtual libraries, nothing moves; each card's line "📖 Reading · page 4";
+📖 Reading now at the top, each one press back to the page you left) and
+the reader's header, which changes the moment you turn a page or add a
+note, without reopening.
+
+The write moved to its owner: systems/library/commands.js setRead(slug,on)
+with its revert (conflict-checked, same shape as Today/Records). overlays
+imports the FILE, not the library door, because the door re-exports
+demo-shelf.js (2.3 MB, deliberately a lazy chunk); build confirms it is
+still its own chunk. data.read: 1 → 0 writes from outside; ratchet 144 →
+143.
+
+Tests: test/systems/reading-shelves.mjs (20 checks, in npm test; the four
+rules each sabotaged and failed by name earlier today), and
+test/live/reading-shelves.mjs (three books by withBooks, by mouse through
+🚪 All rooms). Broken on purpose: the full-text ✅ removed, the header
+update removed, the Reading view's filter removed, Reading now hidden:
+5 FAILs across two runs, every one named. Pictures read: reading-1-reader
+(✅ "Read ✓" beside 🎒 in the text), reading-2-shelf (Reading now: Emma ·
+a note; chips 1 · 1 · 1; "Read on 2026-12-20" on Walden). Golden master
+re-recorded for openMyLibrary, openManageLibrary, openReader (both views):
+all intended. Regressions green: first-book, book-resume, add-by-hand,
+dogfood-walk, every-room, preflight, study-table, teacher, library-shelves,
+storage-room, empty-library.

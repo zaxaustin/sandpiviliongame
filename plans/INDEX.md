@@ -102,7 +102,7 @@ sweep.
 | THE-THREE-COURTS | not started (step 1) | outer, inner, core · the demotion list, the inner door | INFRA |
 | THE-THREE-TIERS | reference | task, quest, mission · the **quest surface** and **the sit** are unbuilt | RET |
 | THE-TUTORIAL-AND-SIGNING-IN | partial | §1–2 built · §3 signing in | RET·INFRA |
-| THE-LIBRARY-STANDARD | partial (L1 built) | copy what libraries already do: OPDS, LCC, Open Library's three shelves and lists · L2–L7 and decisions A–C open | LIB·RET |
+| THE-LIBRARY-STANDARD | partial (L1, L2 built) | copy what libraries already do: OPDS, LCC, Open Library's three shelves and lists · L3–L7 and decisions A–C open | LIB·RET |
 | THE-WELCOME-PACKET | not started | a first armful of books as the walk's reward (the hook waits in `tutorialStart()`) | RET·LIB |
 | THIRD-WALL | partial (prompt only) | what a local AI does with gaps · parts 2–4 | AI |
 | TOOL-COMMONS | reference | user-built tools, long term (Supabase parts superseded) | COM |
