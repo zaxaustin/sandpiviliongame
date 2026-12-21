@@ -515,8 +515,13 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > · ✅ Read, derived from what you did (`data/reading-shelves.js`; ✅ is the
 > one stored press, written through `systems/library/commands.js`, undoable,
 > and `data.read` now has **zero** writes from outside the Library; ratchet
-> 143). **Next: L5** (shelves fill in the world + growth badges), which needs
-> no decision; L3, L4 and L6 wait on the steward's decisions A–C in that plan.
+> 143). **L5 is built:** Your Shelf's case in the room draws one spine per
+> book you brought in (it was painted with three for everyone), ✅ shows on the
+> spine, and three growth badges are said once each
+> (`data/library-growth.js`). The steward named the principle the same day,
+> now in DESIGN-PRINCIPLES objective 2: **life is the progression, one brick
+> at a time**, and the case is a TARDIS (one tile outside, every book inside).
+> **Next:** L3, L4 and L6 wait on the steward's decisions A–C in that plan.
 >
 > **🐝 THE SWARM, 2026-12-20 (evening).** Five agents: an overlays census, a
 > code-health audit, two web researchers, and the golden-master builder.

@@ -77,4 +77,13 @@ export const BADGES = [
   { id:'first-stuck',    icon:'🕯', name:'Named the Snag',     desc:'Write down what tripped you, for whoever walks this course next.' },
   { id:'course-walked',  icon:'🎓', name:'A Course Walked',    desc:'Finish every module of a full course.' },
   { id:'course-kept',    icon:'🗂', name:'A Course on Disk',   desc:'Save a course to its own folder — plain files, yours without the Pavilion.' },
+  /* ---- THE LIBRARY'S GROWTH BADGES, 2026-12-21 (L5, plans/THE-LIBRARY-STANDARD.md).
+     "Growth badges, once each", and the steward the same day: "let life be the
+     progression … one brick at a time." Each is a brick you actually laid, said
+     once and never again, and the same size as every badge above. The fourth
+     the plan names, a shelf handed to someone, waits for L6: a badge no code
+     can grant would be a locked door painted on a wall (smoke refuses it). */
+  { id:'own-book',       icon:'📥', name:'A Book You Chose',   desc:'Bring a book into the Library yourself: a file, a drop, or a friend\'s shelf.' },
+  { id:'first-finished', icon:'✅', name:'Read to the End',    desc:'Mark a book as read. Only you know when a book is finished.' },
+  { id:'own-shelf',      icon:'🗄', name:'A Shelf of Your Own', desc:'Name a shelf of your own and put three of your books on it.' },
 ];

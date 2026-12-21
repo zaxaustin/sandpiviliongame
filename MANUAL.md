@@ -682,6 +682,16 @@ your own standing instructions, so you can watch them take effect.
   wrote does not count as your reading, and there is no goal and no count of
   books per year.
 
+  **The case fills as you do.** Your Shelf in the Library room draws one
+  spine for every book you brought in yourself, in the order you brought
+  them, and a book you marked read wears a gold band. Past what the little
+  case holds, books lie stacked on top. Like a certain blue police box it is
+  bigger on the inside: the case stays small, and pressing **E** on it opens
+  every book you have. (The demo shelf's five books are not drawn: you did
+  not choose them.) Three badges mark the first bricks, once each and never
+  again: **📥 A Book You Chose**, **✅ Read to the End**, and **🗄 A Shelf of
+  Your Own** (three of your books on a shelf you named).
+
   **✨ Have the librarian sort these** does the rest, and it works the way a
   person actually sorts — **twenty books at a time, then it stops.** Press it
   again for the next twenty. Rules run first and file the obvious ones with no

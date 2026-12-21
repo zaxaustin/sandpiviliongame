@@ -6710,6 +6710,10 @@ for (const d of SEED_LIBRARY) {
     'first-artifact':1,      // toggleStep(), and only with an attempt behind it
     'course-walked':1,       // toggleStep(), when the last module goes done
     'course-kept':1,         // saveCourseFolder(), and NOT on the quiet re-save
+    /* ---- The Library's growth badges (L5, 2026-12-21): one brick each. */
+    'own-book':1,            // noteLibraryGrowth(), after a press that brought a book in
+    'own-shelf':1,           // the same helper, after a press that filed onto a shelf you named
+    'first-finished':1,      // markRead(), and only when the press puts a book ON Read
   };
   for (const id of Object.keys(EXPECTED)) {
     const n = awards.filter(a => a === id).length;

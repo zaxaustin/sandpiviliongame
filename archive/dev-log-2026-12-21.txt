@@ -695,3 +695,47 @@ re-recorded for openMyLibrary, openManageLibrary, openReader (both views):
 all intended. Regressions green: first-book, book-resume, add-by-hand,
 dogfood-walk, every-room, preflight, study-table, teacher, library-shelves,
 storage-room, empty-library.
+
+---------------------------------------------------------------------------
+L5 · THE CASE FILLS AS YOU DO  (branch l5-shelves-fill)
+---------------------------------------------------------------------------
+The steward, mid-slice: "let life be the progression! where this is the
+ultimate grind because it is real and infinite. we are not racing to the
+sky but providing a place where we can build the foundations to reach
+there one brick at a time." Written into DESIGN-PRINCIPLES objective 2 as
+LIFE IS THE PROGRESSION: one brick is one real thing you did; no top, no
+ladder, no race, nothing crumbles while you are away. And a minute later:
+"we can make it like a tardis its bigger on the inside lol" — which is
+what the case already was, now named: one tile outside, every book inside,
+and the case must never grow a second tile or start counting.
+
+  - data/library-growth.js (Library; pure, derived, never stored):
+    shelfCase (one spine per book you brought in, the demo- books excluded,
+    ✅ as a gold band, a stack of 1–3 lying books past twelve),
+    libraryBadgesDue, ownShelfFilled (three books on a shelf you named).
+  - render.js draws the case from it. It was painted with three books for
+    everyone: the scout's "identical at 0 and 10 books".
+  - badges.js +3: own-book 📥 A Book You Chose, first-finished ✅ Read to
+    the End, own-shelf 🗄 A Shelf of Your Own. Once each, from a press:
+    noteLibraryGrowth() after a book lands (shelveAsPersonal, a friend's
+    bundle) or is filed (five filing presses); first-finished in markRead
+    only when the press puts a book ON Read. Smoke's award-site table +3.
+    The fourth the plan names (a shelf handed on) waits for L6: a badge no
+    code can grant is a door painted on a wall.
+
+Tests: test/systems/library-growth.mjs (20 checks, in npm test; five
+sabotages each failed by name: the demo counted, no read band, threshold 1,
+a write into the save, three painted). test/live/library-growth.mjs: the
+room at 0/1/3/10/415 books. First run failed its own control (83 blocks
+differ between two loads of the SAME save: candles, the statue's glow,
+Quill walking) — so the harness masks what moves on its own (83 of 17,280
+blocks, reported) and proves a fourth load identical outside the mask.
+Then every step changes 2–21 blocks clustered at the case. Against the old
+painted case: every step "0 blocks" — the scout's finding reproduced — and
+with the first-book award removed the badge check fails by name. Pictures
+read: the strip at 0/1/3/10/10-read/415. Golden master re-recorded for
+openBadges only (three new rows, intended). Regressions green: first-book,
+add-by-hand, library-shelves, empty-library, every-room, preflight,
+dogfood-walk, tutorial-stages, bundle, storage-room, calm-words,
+reading-shelves. Also: plans/OVERLAYS-SPLIT-PLAN's overlays line count
+brought to 14,833 (smoke's drift guard).

@@ -143,6 +143,15 @@ import { readingShelf, readingCounts, readingLine, READING_SHELVES, READING_KEYS
    that is deliberately a lazy chunk (loadDemoShelf's import()), and a static
    import of the door would pull it into the main bundle. */
 import * as LibraryCmd from '../systems/library/commands.js';
+import { libraryBadgesDue } from '../data/library-growth.js';
+/* L5: the Library's growth badges, after a press that may have laid the brick
+   (a book brought in, a book filed onto a shelf you named). Once each; each
+   id named literally so smoke can count where it is awarded. */
+function noteLibraryGrowth(){
+  const due=libraryBadgesDue(data);
+  if(due.includes('own-book')) awardBadge('own-book');
+  if(due.includes('own-shelf')) awardBadge('own-shelf');
+}
 import { scenes } from '../scenes.js';
 import { BADGES } from '../data/badges.js';
 import { blip, setHud, warpTo } from '../main.js';
@@ -5260,6 +5269,7 @@ export function markRead(){
   if(r.ok && !r.already){
     setHud();
     if(r.on){
+      awardBadge('first-finished');   // L5: said once, on your press, never on a page count
       logActivity('Marked "'+(d?d.title:slug)+'" as read.');
       blip(523,.09); setTimeout(()=>blip(659,.09),90); setTimeout(()=>blip(784,.14),180);
     } else logActivity('Took "'+(d?d.title:slug)+'" off Read.');
@@ -11838,6 +11848,7 @@ export function acceptBundle(){
     });
   }
   persist();
+  noteLibraryGrowth();   // a friend's books, chosen by you, are yours
   logActivity('Took '+add.length+' book'+(add.length===1?'':'s')+' from the bundle "'+(v.bundle.title||'untitled')+'".');
   blip(784,.09);
   state.bundleView=null; closeUI();
@@ -12553,6 +12564,7 @@ async function shelveAsPersonal({title, body, author, license, source, tradition
     doc:{ summary:sum, sections:sections||[], fullText, ...(pics?{pics}:{}) },
   });
   persist();
+  noteLibraryGrowth();   // L5: your first book is a brick, said once
 
   /* THE BOOK REACHES THE DATABASE NOW, AT IMPORT — not whenever somebody
      happens to open it.
@@ -13434,7 +13446,7 @@ export function acceptShelfGroup(shelf){
   });
   Object.keys(sug).forEach(s=>{ if(sug[s]===shelf) delete sug[s]; });
   state.myLibView.lastFiling = n ? { at:todayKey(), undo } : null;
-  persist();
+  persist(); noteLibraryGrowth();
   logActivity('Filed '+n+' book(s) onto '+shelf+'.');
   blip(660,.07); setTimeout(()=>blip(825,.08),80);
   renderMyLibrary();
@@ -13460,7 +13472,7 @@ export function acceptAllSuggestions(){
   });
   state.myLibView.suggested=null;
   state.myLibView.lastFiling = n ? { at:todayKey(), undo } : null;
-  persist();
+  persist(); noteLibraryGrowth();
   logActivity('Accepted the librarian’s filing for '+n+' book(s).');
   blip(660,.07); setTimeout(()=>blip(825,.08),80);
   renderMyLibrary();
@@ -13498,14 +13510,14 @@ export function dismissSuggestions(){ state.myLibView.suggested=null; renderMyLi
 export function acceptOneSuggestion(slug){
   const sug=state.myLibView.suggested||{}; if(!sug[slug]) return;
   const b=personalBooks().find(x=>x.slug===slug); if(!b) return;
-  b.tradition=sug[slug]; delete sug[slug]; persist(); renderMyLibrary();
+  b.tradition=sug[slug]; delete sug[slug]; persist(); noteLibraryGrowth(); renderMyLibrary();
 }
 export function myLibMoveSelected(){
   const to=document.getElementById('myLibMoveTo')?.value; if(!to) return;
   const sel=Object.keys(state.myLibView.sel||{}); if(!sel.length) return;
   let n=0;
   personalBooks().forEach(b=>{ if(state.myLibView.sel[b.slug]){ b.tradition=to; n++; } });
-  state.myLibView.sel={}; persist();
+  state.myLibView.sel={}; persist(); noteLibraryGrowth();
   logActivity('Filed '+n+' book(s) onto "'+to+'".'); blip(660,.07); setTimeout(()=>blip(825,.08),80);
   renderMyLibrary();
 }
@@ -14226,7 +14238,7 @@ export function setBookKind(slug, kind){
 }
 export function movePersonalBook(slug, tradition){
   const b=data.personalLibrary.find(d=>d.slug===slug); if(!b) return;
-  b.tradition=tradition; persist(); logActivity('Moved "'+b.title+'" to the '+tradition+' shelf.'); blip(660,.06);
+  b.tradition=tradition; persist(); noteLibraryGrowth(); logActivity('Moved "'+b.title+'" to the '+tradition+' shelf.'); blip(660,.06);
   if(state.ui==='mylib') renderMyLibrary(); else renderManageLibraryLegacy();
 }
 function renderManageLibraryLegacy(){ /* the old panel is gone; nothing to redraw */ }

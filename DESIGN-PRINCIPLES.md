@@ -107,6 +107,23 @@ what you did across any gap.
 **If the streak causes bugs, it may be paused** (hidden and not counted) without
 asking again. Pausing it is not removing it.
 
+**LIFE IS THE PROGRESSION. Stated 2026-12-21.** The steward, while the Library
+was learning to fill in the world:
+
+> *"in video games the idea of progression is hard to get right. what we shall
+> do is let life be the progression! where this is the ultimate grind because
+> it is real and infinite. we are not racing to the sky but providing a place
+> where we can build the foundations to reach there one brick at a time."*
+
+This is objective 2 in one sentence, and the test it gives every "game feel"
+feature is short: **one brick is one real thing you did.** A book on Your
+Shelf's case is a book you brought in; a leaf is a note you wrote; a ✅ is a
+book you said you finished. So the world shows the bricks and never the sky:
+**no top to reach, no ladder of levels, no race against anyone (yourself
+included), and nothing that crumbles while you are away.** The progression is
+infinite because life is, and it is honest because every brick is traceable to
+the act that laid it.
+
 ### 3 · Turn intentions into meaningful action
 
 > *A person might arrive wanting to learn electronics, understand a Buddhist

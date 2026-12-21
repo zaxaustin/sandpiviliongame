@@ -3,6 +3,7 @@ import { currentSeason, isNight } from './season.js';
 import { PAL, seasonPalette } from './palette.js';
 import { data } from './entities.js';
 import { growthOf } from './data/growth.js';
+import { shelfCase } from './data/library-growth.js';
 
 /* How many leaves the Greenhouse sapling shows: three to begin with, one
    more for roughly each doubling of what you have grown, at most seven.
@@ -616,14 +617,28 @@ function drawStation(st,ox,oy){
     ctx.strokeStyle='#c9b48c'; ctx.lineWidth=1; // a little grid of day cells
     for(let r=0;r<3;r++) for(let c=0;c<4;c++) ctx.strokeRect(x+S*(.26+c*.13),y+S*(.36+r*.075),S*.1,S*.055);
     ctx.fillStyle='#e0a43c'; ctx.fillRect(x+S*(.26+2*.13),y+S*.36,S*.1,S*.055); // one cell marked — today
-  } else if(st.kind==='yourshelf'){ // Your Shelf — a small personal bookcase, warmer wood than the six certified blocks, half-empty on purpose: you fill it
+  } else if(st.kind==='yourshelf'){ // Your Shelf — a small personal bookcase, warmer wood than the six certified blocks
+    /* L5, 2026-12-21: "let life be the progression … one brick at a time."
+       It used to be painted with three books whoever you were. Now ONE SPINE
+       IS ONE BOOK YOU BROUGHT IN (data/library-growth.js, derived, never
+       stored), a ✅ book wears a gold band, and past what the case holds they
+       lie stacked on top. Empty at none: the label card is the invitation. */
+    const kase=shelfCase(data);
     ctx.fillStyle='#7a5a34'; ctx.fillRect(x+S*.08,y+S*.08,S*.84,S*.86); // case
     ctx.fillStyle='#4a3520'; ctx.fillRect(x+S*.14,y+S*.16,S*.72,S*.32); // upper cubby
     ctx.fillStyle='#4a3520'; ctx.fillRect(x+S*.14,y+S*.56,S*.72,S*.32); // lower cubby
-    const yourSpines=[['#c8574a',.18],['#4a6a8a',.28],['#e0a43c',.38]]; // three books so far — room left beside them
-    for(const [c,sx] of yourSpines){ ctx.fillStyle=c; ctx.fillRect(x+S*sx,y+S*.2,S*.08,S*.26); }
-    ctx.fillStyle='#f3ead2'; ctx.fillRect(x+S*.2,y+S*.62,S*.24,S*.07); // a waiting label card in the empty lower cubby
-    ctx.fillStyle='#e0a43c'; ctx.fillRect(x+S*.36,y+S*.03,S*.28,S*.05); // a small brass nameplate on top
+    kase.spines.forEach((b,i)=>{
+      const row=i<6?0:1, col=i%6;
+      const h=S*(.2+b.tall*.03), top=y+S*(row?.86:.46)-h, sx=x+S*(.16+col*.115);
+      ctx.fillStyle=b.color; ctx.fillRect(sx,top,S*.095,h);
+      if(b.read){ ctx.fillStyle='#f0c860'; ctx.fillRect(sx,top+h*.18,S*.095,Math.max(1,S*.025)); }
+    });
+    if(kase.spines.length<=6){ ctx.fillStyle='#f3ead2'; ctx.fillRect(x+S*.2,y+S*.62,S*.24,S*.07); } // a waiting label card while the lower cubby is still empty
+    if(kase.stack){ // books lying on top, more as the library keeps going
+      const lying=['#c8574a','#4a6a8a','#7fa36b'];
+      for(let k=0;k<kase.stack;k++){ ctx.fillStyle=lying[k]; ctx.fillRect(x+S*(.6-k*.03),y+S*(.02-k*.05),S*.3,S*.05); }
+    }
+    ctx.fillStyle='#e0a43c'; ctx.fillRect(x+S*.2,y+S*.03,S*.28,S*.05); // a small brass nameplate on top
   } else if(st.kind==='notes'){ // Your Notes — an open notebook on a small stand, pages catching the light
     ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x+S*.5,y+S*.86,S*.34,S*.09,0,0,7); ctx.fill();
     ctx.fillStyle='#4a3520'; ctx.fillRect(x+S*.2,y+S*.7,S*.06,S*.18); ctx.fillRect(x+S*.74,y+S*.7,S*.06,S*.18); // legs
