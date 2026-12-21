@@ -587,3 +587,70 @@ book-resume, add-by-hand, save-safety.
 Left, as the menu agent said: 🐫 The Caravan Desk under "What you are
 carrying" reads oddly; the first page still runs past 860 px; 📜 is three
 things. Not chosen for the steward.
+
+
+==== THE LIBRARY, FOR A NEWCOMER: THE STANDARD, AND L1 ====
+
+The steward: "now we have to make sure we finish the work for that and get
+ready to set up a system for the library for me and other people. we have
+the protocols in place but they're not good for new users or have a game
+like system in place that makes this better for the frontend users."
+
+Asked three things. Answers, binding: step one of the walk is a GUIDE, and
+the welcome packet comes at graduation; the game is shelves that fill in
+the world, growth badges once each, and sharing a shelf with a friend; and
+for where books come from, "take a pause here and look at what is already
+established in online libraries and copy those existing systems".
+
+THE SCOUT (an agent, read-only, by mouse on a true first run, no AI):
+eleven frictions. The worst: the walk sends you for a book, and where to
+get one was 1,900 px down a 1,325-word panel as site names in <code>; the
+only file picker was a panel deeper in a form called "by hand"; "Open it
+now" spent the walk's way back; the 🎒 lived only in the summary view; the
+room is PIXEL-IDENTICAL at 0 and 10 books; and the Library sorts books four
+different ways at once. Its report is the source of L1 and of section 2 of
+the plan.
+
+THE RESEARCH (plans/THE-LIBRARY-STANDARD.md, with sources): OPDS (the feed
+every e-reader speaks), Gutenberg (catalogue data public domain; the site
+is for humans and robots are blocked; XML OPDS sunsets 2027), Standard
+Ebooks (single books free, full feeds a patron perk), Open Library (Want to
+read / Reading / Read, and Lists), Calibre (a named shelf is a saved search,
+not a copy), the Library of Congress classes (free; Dewey is copyrighted).
+Five layers: the record, where it sits, you and it, finding more, sharing.
+Order of work L1-L7; three decisions (A scheme, B fetch on a press, C what
+a shared shelf carries) are the steward's.
+
+L1, BUILT (branch l1-first-book):
+  - the walk's step one: "No book yet? The door below opens a short list of
+    free ones, a minute away."
+  - 📥 Bring a book in: first card "No book yet? Get a free one in a
+    minute", real links (target=_blank; electron sends them to the
+    browser) and which button to press on each site; 📁 Choose a file… on
+    the card you act on (intakePick, the drop path's own door); the
+    datasheet card and the provenance essay folded under More, not removed;
+    the stale "every classic on these shelves" line gone.
+  - one book landing (picker or a drop anywhere) offers 📖 Open it now, and
+    the drop card WAITS for an answer (Later) instead of vanishing in 9 s.
+  - 🎒 in the full-text view, kept in step with the summary's.
+  - "📖 Open it now" no longer calls closeUI() first (openReader hides the
+    panel itself), so Esc from that book is back on the walk.
+  - "By: <author>" on a book you brought in, not "Source".
+  - the welcome says the Library starts empty, on purpose, and how it fills;
+    "the desktop app holds hundreds" now reads the cap constant (500).
+  - PROTOCOLS Protocol 1 Pathway A rewritten to the app as it is.
+
+test/live/first-book.mjs (new, in CLAUDE.md's list): an EMPTY save, by
+mouse, menu → walk → its door → 📁 (a real file chooser) → Open it now →
+🎒 → Esc back on the walk; a dropped book's card waits past nine seconds;
+the welcome. Proven twice: against the old source (5 FAILs by name, then it
+halts at the missing button), and against five targeted breaks on the new
+source (the 🎒 removed, closeUI put back, the timer back, "Source", the old
+welcome): 7 FAILs, every one named. Pictures read: first-book-1-intake,
+-3-reading, -4-dropped. Golden master re-recorded for openBookIntake,
+openReader (both views), openTutorial, openWelcome: all intended.
+
+Not fixed here, and said: the rmOpenNow change (the by-hand form's Open it
+now) is the same shape as the one tested but has no walk-return check of
+its own; the AI buttons in the reader still show with no AI connected
+(scout item 11); the first menu page has no Library section (scout 10).

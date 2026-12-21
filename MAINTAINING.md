@@ -503,6 +503,18 @@ we genuinely cannot run it ourselves — and say so plainly when that's the case
 > then the overlays extraction under the ownership rule. And whatever
 > `feedback/` brings.
 >
+> **📚 THE LIBRARY, FOR A NEWCOMER (2026-12-21).** The steward: *"get ready to
+> set up a system for the library for me and other people … not good for new
+> users … copy those existing systems."* The research and the order of work
+> are [`plans/THE-LIBRARY-STANDARD.md`](plans/THE-LIBRARY-STANDARD.md) (OPDS,
+> Library of Congress classes, Open Library's three shelves and lists,
+> Calibre's saved views). **L1 is built:** step one of the walk says where a
+> free book is; 📥 Bring a book in leads with real links and a 📁 button; one
+> book landing offers 📖 Open it now; 🎒 in the full text; the way back to the
+> walk survives; "By", not "Source". **Next: L2** (the three reading shelves,
+> derived) and **L5** (shelves fill in the world + growth badges), which need
+> no decision; L3, L4 and L6 wait on the steward's decisions A–C in that plan.
+>
 > **🐝 THE SWARM, 2026-12-20 (evening).** Five agents: an overlays census, a
 > code-health audit, two web researchers, and the golden-master builder.
 > Their findings and tomorrow's order are in

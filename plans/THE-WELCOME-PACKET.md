@@ -1,5 +1,9 @@
 # The welcome packet — a first armful of books, earned
 
+> **2026-12-21:** now slice **L7** of [`THE-LIBRARY-STANDARD.md`](THE-LIBRARY-STANDARD.md).
+> The steward chose: step one of the walk is a **guide** (built, L1), and the
+> packet comes **at graduation**, carried in the shared-list format (L6).
+
 *Asked for 2026-08-10, and deliberately parked:*
 
 > *"what we are missing cause the libary is empty is a welcome packet of books,

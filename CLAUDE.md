@@ -478,6 +478,7 @@ node test/live/dogfood-walk.mjs            # the steward's morning BY MOUSE: can
 node test/live/save-safety.mjs             # an unreadable save is KEPT under its own key and said aloud, never written over
 node test/live/calm-words.mjs              # the badge covers no panel title and waits while you type; the calendar's line is a fact with its press
 node test/live/book-resume.mjs             # read to p.4 by mouse, reload, reopen: it lands on p.4 and SAYS so on screen; opening alone writes nothing
+node test/live/first-book.mjs             # an EMPTY Library by mouse: the walk says where a free book is, 📁 picks it, it opens, 🎒 carries it, Esc is back on the walk
 node test/live/add-by-hand.mjs             # the shelf picker starts Unfiled; one book and a batch land there; 📖 Open it now opens the text
 node test/live/panel-snapshots.mjs         # every panel's HTML vs test/snapshots/panels.json: a verbatim move leaves it IDENTICAL (--record only for an intended change)
 node test/live/track-record.mjs            # 📜 your track record by mouse: a mirror, your direction on a press, every line a door

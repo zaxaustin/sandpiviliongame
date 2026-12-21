@@ -39,8 +39,8 @@ you have:
 - **Its source** — the exact page/URL it came from, not "I found it online."
 
 This is the one step nothing here can automate, because it isn't data entry —
-it's a person standing behind a claim. Every existing book on the shelves
-passed this bar; so does yours.
+it's a person standing behind a claim. Every book that enters the *shared*
+commons passes this bar.
 
 **One exception, and it's important: Your Shelf (personal, 👤) needs none of
 this.** A book you add just for *yourself* — your own copy, never redistributed —
@@ -78,7 +78,7 @@ most free-book sites actually hand you (Standard Ebooks, Gutenberg's "EPUB"
 download, most library exports). You do **not** have to format anything by
 hand:
 
-- **`.epub`** — just drop it on the Caravan Desk (Pathway A below). The game
+- **`.epub`** — just drop it onto the window, anywhere (Pathway A below). The game
   unpacks it right there — no conversion, no terminal, no upload — reading the
   book's own chapter order and dropping the title-page/colophon boilerplate
   automatically. (An EPUB is really a zip of chapter files; the Pavilion reads
@@ -91,41 +91,41 @@ hand:
 
 ### Pathway A — no terminal (inside the game)
 
-For when you just want to add a book without touching a command line.
+For when you just want a book on your shelf. *Rewritten 2026-12-21 to match
+the app; the old version walked you to a desk in the Workshop that you no
+longer need.*
 
-1. Get an **`.epub`** or **`.txt`** of the book from a source above.
-2. In the game, walk to the **Workshop** and face the **Caravan Desk**
-   (west pillar); press **E**.
-3. Choose **"+ Add a text by hand,"** and **drag your `.epub` (or `.txt`)
-   onto the drop zone**. An EPUB is unpacked in the game on the spot — title
-   and author fill themselves in from the book's own metadata.
-4. **Pick its shelf** (the Tradition dropdown — e.g. Classics for *Paradise
-   Lost*), and, if it came from a known source, confirm the license that
-   filled itself in. That shelf is where the book will actually appear.
-5. **Press "📚 Add to my Library now."** That's the whole local path — no
-   database, no container, no terminal, no review-queue detour. The book
-   appears **immediately on the shelf you chose** (findable by walking to it,
-   and in the Index search), marked **👤** as your own addition. It also
-   gathers on **Your Shelf**, the case by the reading nook. In the **desktop
-   app** its full text is stored as a plain file in the app's own data folder;
-   in a browser it lives inside your save (very large books need the desktop
-   app).
-   - **Want a shared, certified commons instead?** Use **"Send to review
-     queue"** — the book waits in the Steward Review Queue until *approved*,
-     the multi-person path where texts are vetted before shelving. (An
-     unrecognized drop source routes to a Research Desk project, "Caravan
-     Drops," rather than the shared queue.)
+1. **Open 📥 Bring a book in.** It is the walk's first step (☰ → 🚶 A walk
+   through the Pavilion), the table beside Your Shelf in the Library, or ☰ →
+   🚪 All rooms.
+2. **No book yet?** The first card, *No book yet? Get a free one in a minute*,
+   links Standard Ebooks, Project Gutenberg, SuttaCentral, arXiv and PubMed
+   Central. Find a book and press its **EPUB** download (Standard Ebooks:
+   *Compatible epub*; Gutenberg: *EPUB3*, or *Plain Text UTF-8*). It lands in
+   your Downloads folder.
+3. **Press 📁 Choose a file…** and pick it, **or drag it onto the window
+   anywhere**: you do not need to be on any particular screen. A whole pile at
+   once works too.
+4. **It lands on Your Shelf, in the 📥 Unfiled pile**, marked 👤 as yours, and
+   says so, with **📖 Open it now**. Title and author are read from the file.
+   Sort it onto a shelf later, by hand or with the librarian (📕 Your Shelf →
+   ✨ Have the librarian sort these).
+5. **To type a text in instead** (a chapter you copied, something you wrote):
+   *＋ Add a text by hand*. Paste it, give it a title, and press
+   **📚 Add to my Library now**. The shelf picker starts on Unfiled.
 
-**The provenance split, stated plainly:** a book you shelve this way is
-**personal — yours, marked 👤, kept apart from the certified shelves.** The
-six certified shelf blocks carry texts whose license and source a steward has
-stood behind; Your Shelf carries what *you* brought in, on your own judgment.
-Both are first-class citizens of the Library (the Index lists them, Quill
-knows them) — the label just always tells the truth about who vouched.
+Where the text is kept: in the **desktop app**, as a plain `.txt` file in the
+app's own data folder (500 books by default, and you can raise it); in a
+**browser**, inside your save, which holds about nine.
 
-*This pathway handles `.epub` and `.txt` in the game directly. PDF-in-the-game
-and writing straight to `library-inbox/` are real browser limits — use Pathway
-B (or the `pdf-to-text.py` / `epub-to-text.py` converters) for those.*
+**The provenance split, stated plainly:** a book you bring in this way is
+**personal: yours, marked 👤.** It needs no licence and no source, ever.
+Provenance is asked only on the **shared** path (*Send to review queue
+instead*, on the by-hand form), where you are vouching for something others
+will rely on. The label always tells the truth about who vouched.
+
+*PDF needs one step first: `python tools/caravan/pdf-to-text.py <file.pdf>`
+turns it into text you can drop in.*
 
 ### Pathway B — the maintainer's path into the *shared* catalog
 

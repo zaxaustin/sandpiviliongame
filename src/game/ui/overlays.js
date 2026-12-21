@@ -4204,7 +4204,7 @@ export function openWelcome(){
   document.getElementById('welcomePanel').innerHTML = `
     <button class="xbtn" onclick="closeUI()">Esc ✕</button>
     <h2>🧭 Welcome to the Sand Pavilion</h2>
-    <div class="meta">A small world you walk around in — a Library with real, readable books, a Study
+    <div class="meta">A small world you walk around in — a Library you fill with books you choose, a Study
       for planning your day, a Workshop where a butler helps you run it. It looks like a game because
       a game is a good shape for a place. Everything saves to this device; nothing phones home.</div>
     <div class="card" style="cursor:default;margin:12px 0;border-color:#e0a43c">
@@ -4219,7 +4219,8 @@ export function openWelcome(){
       (worst case, you close a panel and try again — nothing here breaks by clicking around) ·
       <b>M</b> to sit for a while.</p>
     <h3>Three doors worth knowing</h3>
-    <p><b>The Library</b> — south of the Grounds. Face any shelf, press E, read a whole real book.
+    <p><b>The Library</b> — south of the Grounds. <b>It starts empty, on purpose</b>: the walk's first
+      step brings in a book you pick (free ones are a minute away), and then any shelf you face opens it.
       The small case by the reading nook is <b>Your Shelf</b>: books you bring in yourself.<br>
       <b>The Study</b> — through the Library, or its own south door. The Writing Desk plans your day;
       the Course Board holds the long paths.<br>
@@ -4449,7 +4450,9 @@ export function openReader(slug){
     // title of every dragged-in book. Say nothing rather than say that. (2026-08-02)
     `<b>${esc(d.tradition||'Personal')}</b>`
     + (d.license?` · License: <b>${esc(d.license)}</b>`:'')
-    + (d.attribution?` · Source: <b>${esc(d.attribution)}</b>`:'')
+    /* a book you brought in carries its AUTHOR here (read from the file), and
+       "Source: Epictetus" read as where it came from (the library scout) */
+    + (d.attribution?` · ${d.personal?'By':'Source'}: <b>${esc(d.attribution)}</b>`:'')
     + (d.source_url?`<br>${esc(d.source_url)}`:'')
     /* WHAT THIS BOOK BROUGHT WITH IT — said only when there is something to
        say. A book with pictures shows its count; a book without says nothing,
@@ -4516,8 +4519,8 @@ export function openReader(slug){
   // connected — clicking without one gives a plain "connect a local AI" nudge
   // (see aiBookImpression) rather than the button silently not existing.
   { const ib=document.getElementById('rdImpressionBtn'); if(ib) ib.style.display='inline-block'; }
-  const carryBtn=document.getElementById('rdCarryBtn');
-  if(carryBtn) carryBtn.textContent = isCarrying(carryList(),'book',slug) ? '🎒 Carrying' : '🎒 Take with you';
+  for(const carryBtn of document.querySelectorAll('#rdCarryBtn, #rdFullCarryBtn'))   // the summary's and the full text's
+    carryBtn.textContent = isCarrying(carryList(),'book',slug) ? '🎒 Carrying' : '🎒 Take with you';
   document.getElementById('rdFullTextBtn').style.display = d.doc.fullText ? 'inline-block' : 'none';
   document.getElementById('rdSummaryView').style.display='block';
   document.getElementById('rdFullTextView').style.display='none';
@@ -5398,7 +5401,7 @@ function renderBookPhone(){
 function emptyLibraryOnRamp(){
   const bridge = typeof window!=='undefined' && window.desktopBridge;
   const where = !bridge
-    ? 'In a browser tab the text is kept inside the save itself, so only a few books fit — the desktop app holds hundreds.'
+    ? 'In a browser tab the text is kept inside the save itself, so only a few books fit — the desktop app holds '+DEFAULT_LOCAL_BOOK_CAP+' by default, and you can raise it.'
     : (Store.dbAvailable && Store.dbAvailable())
       ? 'Your books go to local Docker storage, where there is no practical limit.'
       : 'Your books are written as real files on this machine.';
@@ -5420,9 +5423,8 @@ function emptyLibraryOnRamp(){
     <button class="btn ghost" onclick="openReviewQueue()">🐫 The Caravan Desk</button>
   </div>
   <div class="meta" style="margin-top:8px;opacity:.8">
-    Not sure where to get one? <b>Project Gutenberg</b>, <b>Standard Ebooks</b> and
-    <b>the Internet Archive</b> are all free, legal and plain downloads —
-    📥 Bring a book in lists them with links.</div>
+    Not sure where to get one? <b>Standard Ebooks</b> and <b>Project Gutenberg</b> are
+    free, legal and plain downloads — 📥 Bring a book in has the links, first thing.</div>
   ${/* ★ THE SAME THREE HABITS, NAMED IN THE ROOM WHERE THE FIRST ONE HAPPENS
         (2026-09-04). Today's Tasks offers a first week when its board is empty;
         this is the other end of that, because standing in front of an empty
@@ -11606,7 +11608,7 @@ async function acceptDropAnywhere(fileList){
   toast.innerHTML='Reading…';
   clearTimeout(dropToastTimer);
   const openOn=(state.ui==='reader') ? state.currentDoc : null;
-  await bulkShelveDroppedFiles(files, toast);
+  const landed = await bulkShelveDroppedFiles(files, toast);
   if(state.ui==='mylib') renderMyLibrary();       // if the shelf is open, show it arrive
   /* THE PAGE HAS TO ACTUALLY BECOME THE BOOK — but you have to say so.
 
@@ -11633,7 +11635,20 @@ async function acceptDropAnywhere(fileList){
       </div>`;
     return;   // an offer that vanishes after nine seconds is a dead end
   }
+  if(landed && landed.slug) return;   // it offers 📖 Open it now / Later: an offer that vanishes is a dead end
   dropToastTimer=setTimeout(()=>toast.classList.remove('on'), 9000);
+}
+/* 📁 on the intake's first card (2026-12-21): card 1 called dragging "the
+   whole method", and the only file picker was one panel deeper, in a form
+   titled "by hand". The same door as a drop: a bundle or a course opens its
+   own panel; books shelve Unfiled and say so here, on the card. */
+export async function intakePick(event){
+  const files=[...(event.target.files||[])];
+  event.target.value='';
+  if(!files.length) return;
+  if(files.length===1 && /\.(json|md|markdown)$/i.test(files[0].name)) return acceptDropAnywhere(files);
+  const msg=document.getElementById('intakePickMsg'); if(!msg) return;
+  await bulkShelveDroppedFiles(files, msg);
 }
 /* Did a personal copy of the book we are looking at just arrive? Matched on
    the normalised title, because the slugs differ by construction — a personal
@@ -11937,14 +11952,14 @@ async function bulkShelveDroppedFiles(files, msg){
      opens straight to it whenever there is a pile. */
   const tradition=document.getElementById('rmTradition')?.value || 'Personal';
   const batch=supported.length>1;
-  let added=0; const failed=[];
+  let added=0, lastSlug=null; const failed=[];
   for(let i=0;i<supported.length;i++){
     const f=supported[i];
     msg.textContent=`Adding ${i+1} of ${supported.length}${batch?'':' to the '+tradition+' shelf'}… (${added} shelved so far) — “${f.name}”`;
     try{
       const b=await parseBookFile(f);
       const res=await shelveAsPersonal({ title:b.title, body:b.body, author:b.author||'', license:'', source:'', tradition });
-      if(res && res.ok) added++; else failed.push(f.name+(res&&res.reason?' — '+res.reason:''));
+      if(res && res.ok){ added++; lastSlug=res.slug; } else failed.push(f.name+(res&&res.reason?' — '+res.reason:''));
     }catch(e){ failed.push(f.name+' — '+String(e&&e.message||'unreadable')); }
   }
   logActivity('Bulk-added '+added+' personal book(s) to the '+tradition+' shelf.');
@@ -11962,8 +11977,15 @@ async function bulkShelveDroppedFiles(files, msg){
     `<br>All ${added} went to <b>${esc(tradition)}</b>. Was this batch really all one subject? `
     + `<button class="btn ghost" style="font-size:11px;padding:2px 8px" onclick="unfileShelf('${esc(tradition)}')">`
     + `↩ Send them to the unsorted pile</button> — then the librarian can file them one by one.`);
-  else if(unfiled) parts.push('They are in the unsorted pile, which is where the librarian works: <b>📕 Your Shelf → ✨ Have the librarian sort these</b>.');
+  else if(unfiled && batch) parts.push('They are in the unsorted pile, which is where the librarian works: <b>📕 Your Shelf → ✨ Have the librarian sort these</b>.');
+  /* ONE BOOK, ONE DOOR (2026-12-21, the library scout). A single book landed
+     with "✓ Added 1 book" and no way to it: the next thing anyone wants is
+     to open it, and the toast that said so vanished in nine seconds. */
+  const one = added===1 && supported.length===1 && lastSlug;
+  if(one) parts.push(`<div class="row" style="margin-top:6px;gap:6px"><button class="btn" id="dropOpenNow" style="font-size:11.5px;padding:3px 10px" onclick="dismissDropToast();continueBook('${jsq(lastSlug)}')">📖 Open it now</button>`
+    + (msg.id==='dropToast' ? `<button class="btn ghost" style="font-size:11.5px;padding:3px 10px" onclick="dismissDropToast()">Later</button>` : '') + `</div>`);
   msg.innerHTML=parts.join(' ');
+  return { added, slug: one ? lastSlug : null };
 }
 /* SEND A WHOLE SHELF BACK TO THE PILE — 2026-08-03, and the reason is worth
    keeping: a batch of 100+ books went onto one shelf in a single drop, and
@@ -12632,7 +12654,10 @@ export async function shelveManualFormNow(){
      a success line with no way to the thing is a dead end (S4). */
   if(msg) msg.innerHTML='“'+esc(title)+'” is in your Library now — '
     +(res.shelf==='Personal' ? 'in your <b>Unfiled</b> pile, ready to sort' : 'on the <b>'+esc(res.shelf)+'</b> shelf')
-    +', marked 👤 as your own. <button class="btn" id="rmOpenNow" style="font-size:12px;padding:4px 10px;margin-left:4px" onclick="closeUI();continueBook(\''+jsq(res.slug)+'\')">📖 Open it now</button>';
+    +', marked 👤 as your own. <button class="btn" id="rmOpenNow" style="font-size:12px;padding:4px 10px;margin-left:4px" onclick="continueBook(\''+jsq(res.slug)+'\')">📖 Open it now</button>';
+    /* no closeUI() first (2026-12-21): openReader hides this panel itself, and
+       closeUI would spend the walk's way back, so Esc from the book you were
+       sent to fetch dropped a newcomer in the open world (the library scout) */
   // A short cooldown on the button — a clear "done, don't double-add" beat.
   const btn=document.getElementById('shelveNowBtn');
   shelveNowCooldown=true;
@@ -13972,10 +13997,35 @@ export function openBookIntake(){
       required, nothing sent anywhere. You have <b>${mine}</b> book${mine===1?'':'s'} of your own so far.</div>
     ${destinationLine()}
 
-    <div class="card" style="cursor:default;margin-top:12px;border-color:#7fa36b">
-      <div class="t" style="color:#7fa36b;font-size:15px">1 · Drag the file onto this window</div>
-      <div class="s" style="margin-top:6px">That is the whole method. A <b>.txt</b> or an <b>.epub</b>, dragged
-        from your Downloads folder and dropped <b>anywhere on the Pavilion</b> — you do not need to be on this
+    ${/* FIRST, FOR SOMEONE WITH NO BOOK YET (2026-12-21). The library scout
+          started where a newcomer starts, with no file at all, and the answer
+          to "where do I get one?" was 1,900 px down, after an essay on
+          provenance, as site names in <code> that could not be pressed. The
+          shelf starts empty on purpose; the way to fill it must not be hidden.
+          Real links: the desktop app hands them to your browser
+          (electron/main.cjs setWindowOpenHandler), it never navigates away. */''}
+    <div class="card" id="intakeWhere" style="cursor:default;margin-top:12px;border-color:#c9a86a">
+      <div class="t" style="color:#e0a43c;font-size:15px">No book yet? Get a free one in a minute</div>
+      <div class="s" style="margin-top:6px">These are free, legal, and need no account. Find a book you want, press
+        its <b>EPUB</b> download, and it lands in your Downloads folder. Then come back and press
+        <b>📁 Choose a file</b> below, or drag it onto this window.</div>
+      <div class="s" style="margin-top:8px">📚 <a class="link" href="https://standardebooks.org/ebooks" target="_blank" rel="noopener noreferrer">Standard Ebooks</a>:
+        the classics, beautifully set. Press <b>Compatible epub</b>.</div>
+      <div class="s" style="margin-top:5px">📚 <a class="link" href="https://www.gutenberg.org/ebooks/search/?sort_order=downloads" target="_blank" rel="noopener noreferrer">Project Gutenberg</a>:
+        70,000+ books. Press <b>EPUB3</b>, or <b>Plain Text UTF-8</b>.</div>
+      <div class="s" style="margin-top:5px">🪷 <a class="link" href="https://suttacentral.net" target="_blank" rel="noopener noreferrer">SuttaCentral</a>:
+        the Buddhist canon in modern translation, free to share.</div>
+      <div class="s" style="margin-top:5px">🔬 <a class="link" href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv</a> and
+        <a class="link" href="https://pmc.ncbi.nlm.nih.gov" target="_blank" rel="noopener noreferrer">PubMed Central</a>: open research papers.</div>
+    </div>
+
+    <div class="card" style="cursor:default;margin-top:10px;border-color:#7fa36b">
+      <div class="t" style="color:#7fa36b;font-size:15px">1 · Choose the file, or drag it onto this window</div>
+      <input type="file" id="intakeFilePick" accept=".txt,.epub,.md,.markdown,.json" multiple style="display:none" onchange="intakePick(event)">
+      <div class="row" style="margin-top:8px"><button class="btn" id="intakePickBtn" onclick="document.getElementById('intakeFilePick').click()">📁 Choose a file…</button></div>
+      <div id="intakePickMsg" class="meta"></div>
+      <div class="s" style="margin-top:6px">A <b>.txt</b> or an <b>.epub</b>. You can also drag it
+        from your Downloads folder and drop it <b>anywhere on the Pavilion</b> — you do not need to be on this
         screen, or in the Library, or anywhere in particular. It lands on your shelf and is readable at once.</div>
       <div class="s" style="margin-top:6px">Drop a whole pile at once if you like. This is the way in that
         works for <i>every</i> website, even the ones with no tidy button — if your browser can download it,
@@ -14002,6 +14052,11 @@ export function openBookIntake(){
         <b>☀ Today</b> notice when you have brought one in and never pulled it apart.</div>
     </div>
 
+    ${/* FOLDED, NOT REMOVED (2026-12-21): a datasheet, a paper book, and the
+          long account of where books come from are real and stay one press
+          away. They were the bulk of 1,325 words between a newcomer and the
+          question they came with. */''}
+    <details style="margin-top:10px"><summary class="meta" style="cursor:pointer">More: a datasheet, a book you own on paper, and where books may come from</summary>
     <div class="card" style="cursor:default;margin-top:10px;border-color:#8fb4d9">
       <div class="t" style="color:#8fb4d9">3 · A datasheet, or a book you own on paper</div>
       <div class="s" style="margin-top:5px">Both go in the same way, and both get set on <b>📕 Your Shelf</b> under
@@ -14046,19 +14101,7 @@ export function openBookIntake(){
         public domain, open-access science, government publications — and organising it well is the actual
         scarce thing.</div>
     </div>
-
-    <h3 style="margin-top:18px">Where to get books worth having</h3>
-    <div class="meta">All free, all legal, all plain downloads — no account anywhere.</div>
-    <div class="card" style="cursor:default;margin-top:8px">
-      <div class="s"><b>Project Gutenberg</b> — <code>gutenberg.org</code> · 70,000+ public-domain books.
-        Choose <b>"Plain Text UTF-8"</b> and it drops straight in. Every classic on these shelves that shows
-        only a summary is there in full.</div>
-      <div class="s" style="margin-top:6px"><b>Standard Ebooks</b> — <code>standardebooks.org</code> · the same
-        classics, carefully typeset. Take the <b>.epub</b>.</div>
-      <div class="s" style="margin-top:6px"><b>SuttaCentral</b> — <code>suttacentral.net</code> · the Pali canon
-        in modern translation.</div>
-      <div class="s" style="margin-top:6px"><b>arXiv</b> and <b>PubMed Central</b> — open research papers.</div>
-    </div>
+    </details>
 
     <h3 style="margin-top:18px">Where they actually go</h3>
     <div class="meta">No mystery, and worth knowing before you put real work in.</div>
@@ -14290,8 +14333,8 @@ export function toggleInventory(slug){
     if(!r.already){ awardBadge('first-carry'); logActivity('Packed a book to carry with you.'); }
   }
   persist();
-  const btn=document.getElementById('rdCarryBtn');
-  if(btn) btn.textContent = isCarrying(carryList(),'book',slug) ? '🎒 Carrying' : '🎒 Take with you';
+  for(const btn of document.querySelectorAll('#rdCarryBtn, #rdFullCarryBtn'))
+    btn.textContent = isCarrying(carryList(),'book',slug) ? '🎒 Carrying' : '🎒 Take with you';
 }
 /* Set down everything whose thing is gone. One press, and it says what it did
    rather than tidying up behind your back. */
@@ -14637,7 +14680,7 @@ Object.assign(window, {
   openComputer, saveLastChatReplyToArchive, sendSebastianPlanToToday,
   openRequests, addRequest, removeRequest,
   openInventory, toggleInventory, currentDocSlug, suggestInventoryCategories,
-  openReviewQueue, newReviewImportForm, newReviewManualForm, newSCSearchForm, backToReviewList, importReviewCandidates, submitManualReviewItem, handleBookDrop, handleBookFilePick,
+  openReviewQueue, newReviewImportForm, newReviewManualForm, newSCSearchForm, backToReviewList, importReviewCandidates, submitManualReviewItem, handleBookDrop, handleBookFilePick, intakePick,
   shelvePersonalBook, shelveManualFormNow, removePersonalBook, openWelcome,
   loadDemoShelf, unloadDemoShelf, demoShelfLoaded,
   openManageLibrary, movePersonalBook,

@@ -82,8 +82,12 @@ export const STAGES = [
     beats: [
       { id: 'book',
         text: 'Bring one book in',
-        note: 'A .txt or .epub, dragged onto the window. Nothing is uploaded and no licence is needed — '
-            + 'it is your copy, on your machine.',
+        /* STEP ONE IS A GUIDE (the steward, 2026-12-21): someone with no book
+           file is told where a free one is, in the same breath. The door
+           opens 📥 Bring a book in, whose first card has the links. */
+        note: 'No book yet? The door below opens a short list of free ones, a minute away. '
+            + 'A .txt or .epub, chosen or dragged onto the window. Nothing is uploaded and no licence '
+            + 'is needed — it is your copy, on your machine.',
         place: 'intake',
         prove: s => s.catalogueCount > 0 },
       { id: 'note',

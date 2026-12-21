@@ -206,6 +206,9 @@
       <span class="meta" id="rdFullTextPageNum" style="margin:0"></span>
       <button class="btn ghost" onclick="fullTextNextPage()">Next →</button>
       <button class="btn ghost" onclick="minimizeReader()" title="Close the book and walk around — it keeps reading aloud">📕 Pocket &amp; walk</button>
+      <!-- 🎒 here too (2026-12-21): the walk sends a newcomer straight into the
+           text, and the only 🎒 lived in the summary view behind "← Back" -->
+      <button class="btn ghost" id="rdFullCarryBtn" onclick="toggleInventory(currentDocSlug())">🎒 Take with you</button>
       <button class="btn ghost" onclick="backToSummary()">← Back to the summary</button>
     </div>
   </div>

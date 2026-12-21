@@ -583,16 +583,22 @@ your own standing instructions, so you can watch them take effect.
   2026-08-10.)*
 - **Your own books — the short version: drag the file onto the window.** A
   `.txt` or `.epub` dropped **anywhere on the Pavilion**, from any screen, lands
-  on your own shelf and is readable at once. You do not have to be in a
+  on your own shelf and is readable at once, and when it is one book, the card
+  that says so offers **📖 Open it now** and waits until you answer (*Later*
+  puts it away). You do not have to be in a
   particular room, or on a particular panel. That is the whole method, and it
   works for every website in the world — if your browser can download it, the
   Pavilion can shelve it.
 - **📥 Bring a Book In** — the intake table in the **Library**, standing right
-  beside Your Shelf. This is the place to start if you're not sure how any of
-  this works: it explains dropping a file, offers the type-it-in-by-hand form,
-  lists where to actually get free books (Project Gutenberg, Standard Ebooks,
-  SuttaCentral, arXiv), and tells you **exactly which folder on your disk** the
-  text ends up in. (The **Caravan Desk** in the Workshop is still there, and is
+  beside Your Shelf, and the walk's first step. This is the place to start if
+  you're not sure how any of this works. Its **first card is for someone with no
+  book yet**: links to Standard Ebooks, Project Gutenberg, SuttaCentral, arXiv
+  and PubMed Central, and which download button to press on each. Then
+  **📁 Choose a file…** (or drag it onto the window), and it says it landed,
+  with **📖 Open it now**. The rest of the panel offers the type-it-in-by-hand
+  form and tells you **exactly which folder on your disk** the text ends up
+  in; a datasheet, a paper book and where books may come from are one press
+  away under *More*. (The **Caravan Desk** in the Workshop is still there, and is
   now the specialist end of the same job — the review queue and importing a
   batch fetched by a connector.)
 - **The longer form** — at the **Caravan Desk** (Workshop) or via *Add a text by
